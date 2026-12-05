@@ -543,7 +543,12 @@ les refontes sont acceptées.
   | 0,3 | -1,4 % | 2,1° |
   Pleine vitesse : les roues patinent (odo trop longue, robot qui tourne à droite). Lent : reste un biais
   systématique, odo -1,2 % (= diamètre x1,012, comme la calibration lente) et ~2°/m vers la droite (roue gauche
-  ~1,2 % plus « grande » que la droite, ou un patin qui frotte d'un côté). Solution robuste : échelle tirée des positions connues des
+  ~1,2 % plus « grande » que la droite, ou un patin qui frotte d'un côté).
+- **Firmware moteurs flashé (8f966dc)** : `DRIVE_ACCEL_MM_S2` 750 -> 450, début de rampe progressif
+  (`setLinearAcceleration`, `LINEAR_ACCEL_MM` 20), les deux roues réglées puis lancées coup sur coup (l'équipe voyait
+  les moteurs démarrer en décalé). Même mètre : **1,0 : -0,77 % / 3,2° et -0,73 % / 3,3°** (avant : +2,0 % / 7,1°) ;
+  0,3 : -1,42 % / 1,5°. Reste ~1,5°/m et -1,4 % à basse vitesse (biais mécanique / diamètres) et ~2° de plus en
+  pleine vitesse (glissement résiduel). `deploy.sh esp` relance maintenant le programme après le flash. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -570,8 +575,8 @@ les refontes sont acceptées.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
-- [ ] Firmware moteurs : accélération plus douce (`DRIVE_ACCEL_MM_S2` 750 -> ~450) + début de rampe progressif
-      (`setLinearAcceleration` de FastAccelStepper), flasher, refaire `tools/essai_metre.py` à 1,0.
+- [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
+      drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
 - [ ] Puis biais à basse vitesse : diamètre x1,012 et écart gauche/droite ~1,2 % (ou frottement d'un patin).
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
