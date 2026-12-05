@@ -179,9 +179,11 @@ cmd_esp() {
     ssh_robot "mkdir -p $remote_dir"
     run scp "${ROBOT_SSH_OPTS[@]}" "$merged" "$ROBOT:$remote_dir/merged.bin"
 
-    # Arrêt du launcher (et de main_robot qui tient le port série), flash, relance même en cas d'échec
+    # Arrêt du launcher (et de main_robot qui tient le port série), flash, relance même en cas d'échec ;
+    # si le programme tournait, témoin pour que le launcher le relance (comme cmd_robot)
     log "ESP $env : flash sur $port"
-    ssh_robot "sudo systemctl stop robot_launcher; sudo fuser -k $port 2>/dev/null; sleep 0.5; " \
+    ssh_robot "if pgrep -f '[m]ain_robot.py' >/dev/null; then touch $ROBOT_DIR/.relance_apres_maj; fi;" \
+        "sudo systemctl stop robot_launcher; sudo fuser -k $port 2>/dev/null; sleep 0.5; " \
         "python3 ~/$ROBOT_ESPTOOL --chip esp32 --port $port --baud 460800 write_flash -z" \
         "--flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 $remote_dir/merged.bin;" \
         "rc=\$?; sudo systemctl start robot_launcher; exit \$rc"
