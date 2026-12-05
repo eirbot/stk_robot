@@ -158,6 +158,29 @@ def echelle_tags_table(compute_pos):
     return out
 
 
+# Calibration de l'objectif (tools/cameraCalibration.py : mire ChArUco 7x5, cases 38,4 mm, DICT_6X6_250) :
+# images pleine résolution, tournées de 180° comme celles que voit detectArucos, dans datas/calibration_images
+CALIB_IMAGES_DIR = VISION_SRC.parents[1] / "datas" / "calibration_images"
+_charuco = None
+
+
+def capture_calibration(image):
+    """Enregistre une image de calibration ; renvoie le nombre de coins de la mire détectés (>= 4 : exploitable)."""
+    global _charuco
+    if _charuco is None:
+        board = cv2.aruco.CharucoBoard((7, 5), 38.4, 30.8, cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_6X6_250))
+        _charuco = cv2.aruco.CharucoDetector(board)
+    corners = _charuco.detectBoard(image)[0]
+    n = 0 if corners is None else len(corners)
+    CALIB_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    nom = CALIB_IMAGES_DIR / time.strftime("calib_%Y%m%d_%H%M%S.png")
+    cv2.imwrite(str(nom), image)
+    total = len(list(CALIB_IMAGES_DIR.glob("*.png")))
+    print(f"[CALIB] {nom.name} : {n} coins de mire ({total} images)", flush=True)
+    return {"status": "ok", "fichier": nom.name, "coins": n, "exploitable": n >= 4,
+            "taille": [image.shape[1], image.shape[0]], "total_images": total}
+
+
 def table_to_base(pos_m, theta_deg):
     """Pose computePosition (m, degrés) -> repère table/robot (mm, degrés), cf. core/frames.py."""
     return camera_to_table(pos_m[0], pos_m[1], theta_deg)
@@ -176,6 +199,8 @@ class StreamFrameBuffer:
         self.preset_label = CAMERA_PRESETS["4K"]["label"]
         self.pending_preset = None
         self.status = {}
+        self.capture_event = None   # threading.Event : la boucle enregistre l'image suivante
+        self.capture_result = None
 
     @staticmethod
     def _encode(img):
@@ -222,6 +247,20 @@ class StreamFrameBuffer:
         with self.lock:
             self.current_preset = key
             self.preset_label = label
+
+    def request_capture(self, timeout=5.0):
+        """Calibration de l'objectif : la boucle principale enregistre l'image suivante (voir capture_calibration)."""
+        ev = threading.Event()
+        with self.lock:
+            self.capture_event, self.capture_result = ev, None
+        if not ev.wait(timeout):
+            return {"status": "error", "error": "pas d'image dans le délai"}
+        return self.capture_result
+
+    def pop_capture(self):
+        with self.lock:
+            ev, self.capture_event = self.capture_event, None
+            return ev
 
     def get_status(self):
         with self.lock:
@@ -296,6 +335,9 @@ class VisionHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/status":
             self._json(frame_buffer.get_status())
+
+        elif path == "/api/capture":
+            self._json(frame_buffer.request_capture())
 
         elif path == "/api/toggle_aruco":
             state = None
@@ -509,6 +551,13 @@ def main():
             continue
 
         detector.changeImage(frame)  # Applique la rotation 180° de la caméra
+        ev = frame_buffer.pop_capture()
+        if ev is not None:
+            try:
+                frame_buffer.capture_result = capture_calibration(detector.image)
+            except Exception as e:  # noqa: BLE001
+                frame_buffer.capture_result = {"status": "error", "error": str(e)}
+            ev.set()
         detector.detect()
         raw_ids = [] if detector.detected_ids is None else [int(i) for i in np.ravel(detector.detected_ids)]
         corners = detector.detected_corners if raw_ids else []
