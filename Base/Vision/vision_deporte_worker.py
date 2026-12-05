@@ -56,9 +56,8 @@ HAUTEUR_PIERRE_MM = 110.0   # pierres posées à plat : la face du haut d'une pi
 _c = TAILLE_TAG_PIERRE_MM / 2
 arucoDirectory[str(TAG_ID_PIERRE)] = np.array([[-_c, _c, 0.0], [_c, _c, 0.0], [_c, -_c, 0.0], [-_c, -_c, 0.0]])
 TABLE_TAG_IDS = (20, 21, 22, 23)
-# Tags de la table : 96 mm mesurés (vision_deporte les déclare à 100 mm -> distances +4 %, vérifié le 2026-10-27 :
-# 1 000 mm au mètre lus ~1 040 par la caméra)
-TAILLE_TAG_TABLE_MM = float(os.environ.get("VISION_TAG_TABLE_MM", "96"))
+# Tags de la table : 100 mm (vinyle officiel posé fin 2026 ; les anciens tags imprimés faisaient 96 mm)
+TAILLE_TAG_TABLE_MM = float(os.environ.get("VISION_TAG_TABLE_MM", "100"))
 _t = TAILLE_TAG_TABLE_MM / 2
 for _id in TABLE_TAG_IDS:
     arucoDirectory[str(_id)] = np.array([[-_t, _t, 0.0], [_t, _t, 0.0], [_t, -_t, 0.0], [-_t, -_t, 0.0]])
