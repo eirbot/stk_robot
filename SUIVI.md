@@ -569,7 +569,10 @@ les refontes sont acceptées.
   robot pivote à gauche). N'explique pas directement la dérive à droite en roulant (les pas à pas imposent la
   rotation), mais signe d'une roue gauche pas saine (roulement, moyeu qui frotte, roue voilée / axe de travers,
   cf. moyeux qui plient en octobre) -> diamètre effectif différent possible. **Décision : mécanique d'abord, pas de
-  diamètre par roue dans le firmware tant que la roue n'est pas réparée.** Solution robuste : échelle tirée des positions connues des
+  diamètre par roue dans le firmware tant que la roue n'est pas réparée.**
+  Explication de l'équipe : **le robot est plus lourd à gauche** (pas fini, poids pas équilibré) -> plus de charge
+  et de frottement sur le patin gauche. La répartition du frottement entre patins change donc encore : **les
+  réglages fins d'odométrie (diamètre par roue, dérive de cap) sont à refaire quand le robot sera fini et équilibré.** Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -598,6 +601,9 @@ les refontes sont acceptées.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
+- [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
+      (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
+      le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
 - [ ] **Prochaine étape** : réparer la roue gauche (roulement, moyeu, voile, parallélisme ; pièces alu si prêtes),
       puis `tools/essai_metre.py 1000 -600 90 1000 400 90 0.3 --recaler` (et à 1,0). Si la dérive (~1,5°/m à
       droite) et le -1,4 % restent : diamètre par roue dans le firmware (gauche ~x1,018, droite ~x1,009, à
