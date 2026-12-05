@@ -534,7 +534,16 @@ les refontes sont acceptées.
   glissement d'une roue en pleine vitesse ? -> **la caméra (pose_table) est validée au réglet en X et en Y**.
 - **Fusion bloquée après ce glissement** : avec cam_sigma 2 mm la caméra était rejetée pour toujours (la variance
   ne grandit qu'en roulant). Corrigé (7e4863c, déployé sur le robot) : variance x `inflation_rejet` (1,3) à chaque
-  image hors de la porte ; test `test_reprise_apres_glissement`. Solution robuste : échelle tirée des positions connues des
+  image hors de la porte ; test `test_reprise_apres_glissement`.
+- **Glissement selon la vitesse** (`tools/essai_metre.py`, mètre en Y (1000,-600) -> (1000,400), caméra = référence ;
+  `vitesse` du GoTo manuel = facteur vitesse ET accélération de l'ESP) :
+  | vitesse | odo / caméra | rotation non vue par l'odo |
+  | 1,0 | +2,0 % | 7,1° |
+  | 0,5 | -1,0 % | 3,2° |
+  | 0,3 | -1,4 % | 2,1° |
+  Pleine vitesse : les roues patinent (odo trop longue, robot qui tourne à droite). Lent : reste un biais
+  systématique, odo -1,2 % (= diamètre x1,012, comme la calibration lente) et ~2°/m vers la droite (roue gauche
+  ~1,2 % plus « grande » que la droite, ou un patin qui frotte d'un côté). Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -561,8 +570,9 @@ les refontes sont acceptées.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
-- [ ] Odométrie : ±2 % d'un mètre à l'autre et cap qui dérive (caméra : -1,5 à -6,6° par mètre, odo ~0) ->
-      glissement en pleine vitesse ? Refaire un mètre à vitesse réduite (facteur du G) et comparer.
+- [ ] Firmware moteurs : accélération plus douce (`DRIVE_ACCEL_MM_S2` 750 -> ~450) + début de rampe progressif
+      (`setLinearAcceleration` de FastAccelStepper), flasher, refaire `tools/essai_metre.py` à 1,0.
+- [ ] Puis biais à basse vitesse : diamètre x1,012 et écart gauche/droite ~1,2 % (ou frottement d'un patin).
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
