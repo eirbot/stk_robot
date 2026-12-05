@@ -493,7 +493,14 @@ les refontes sont acceptées.
   groupe `video` (l'accès venait de la session graphique, absente) -> `sudo usermod -aG video based` à faire.
 - Horloge de la base fausse (27 oct. au lieu du 5 déc.) : à remettre à l'heure (pas de NTP sans internet).
 - PC : `stk.eirbot` ne se résolvait pas. NetworkManager `LAN-Maison` : `ipv4.dns-search ~eirbot` ajouté ;
-  l'interface varlink de systemd-resolved était bloquée (NSS en attente) -> redémarrer `systemd-resolved`.
+  l'interface varlink de systemd-resolved était bloquée -> `/etc/hosts` du PC (stk/base/robot.eirbot).
+- **Essai 1 m (patins, vinyle)** : odométrie ESP 997,7 mm pour **989 mm réels** (+0,9 %, sous le seuil de 1 %) ;
+  caméra 1 037 mm (**+4,9 %**) ; cap : odo +1,2°, caméra -0,8° (à recouper). GoTo d'approche : 50 mm trop loin.
+  Cause probable côté vision : `computePosition` ne tire l'échelle QUE du tag robot (70 mm déclarés,
+  `detectArucos.py`, posé à 450,4 mm) ; les tags de table ne fixent que l'origine et l'orientation, leur taille
+  (96/100) ne change presque rien aux distances (l'explication « 96 mm » du 2026-10-27 était fausse).
+  Tag robot réel ~66,7 mm si c'est lui -> à mesurer. Solution robuste : échelle tirée des positions connues des
+  tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
 1. Déployer base (`./Base/build.sh` sur la base : Go modifié ; **`uv sync` à la racine du dépôt sur la base**, avec
