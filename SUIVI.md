@@ -524,7 +524,11 @@ les refontes sont acceptées.
   entraxe x1,0168). Réglages vision_odom appliqués sur le robot (seulement là) : latence 0,075, cam_sigma 2 mm /
   0,2°, odo_sigma 12,5 mm/m, 0,87°/m, 1,53°/tour, latence_sigma 0,01. Rejeu : 0,9 % de rejets.
   Résultat de la calibration : seulement sur la page Debug (pas dans launcher_debug.log) ; recalcul hors ligne :
-  `reglage_fusion.analyser` + `calibration.resume` sur `logs/localisation/loc_*.csv` après le dernier `s`. Solution robuste : échelle tirée des positions connues des
+  `reglage_fusion.analyser` + `calibration.resume` sur `logs/localisation/loc_*.csv` après le dernier `s`.
+- **Mètre en X au réglet** ((496, -4) -> (1505, 1), pleine vitesse) : réel **1 010 mm**, caméra (pose_table)
+  **1 009,3 (-0,07 %)**, odo 1 004,1 (-0,6 %), ancienne vision 1 060,6 (+5 %). Odo : -0,6 % en X, +0,9 % au premier
+  mètre en Y -> variation d'un essai à l'autre (glissement aux accélérations), moyenne ~0 : **diamètre des roues
+  gardé**. Cap : caméra -1,8°, odo -0,4° sur le mètre (même écart qu'en Y) : à comprendre. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -551,8 +555,8 @@ les refontes sont acceptées.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
-- [ ] Échelle odo vs caméra selon la direction : +1,25 % sur le carré, -0,6 % sur 1 m en Y -> essai au réglet en X
-      (et en Y) avant de toucher diamètre / entraxe du firmware.
+- [ ] Mètre en Y au réglet avec pose_table (validée au réglet en X seulement) ; écart de cap caméra / odo
+      (~1,5° par mètre, la caméra tourne plus) : tag robot pas à plat ? glissement ? entraxe ?
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
