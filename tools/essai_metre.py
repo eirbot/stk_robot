@@ -74,4 +74,5 @@ def main():
     print(f"odo/caméra {100*(do/dc-1):+.2f} %   écart de cap odo-caméra {(o1[2]-o0[2])-(c1[2]-c0[2]):+.2f}°")
 
 
-main()
+if __name__ == "__main__":
+    main()

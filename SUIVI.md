@@ -548,7 +548,13 @@ les refontes sont acceptées.
   (`setLinearAcceleration`, `LINEAR_ACCEL_MM` 20), les deux roues réglées puis lancées coup sur coup (l'équipe voyait
   les moteurs démarrer en décalé). Même mètre : **1,0 : -0,77 % / 3,2° et -0,73 % / 3,3°** (avant : +2,0 % / 7,1°) ;
   0,3 : -1,42 % / 1,5°. Reste ~1,5°/m et -1,4 % à basse vitesse (biais mécanique / diamètres) et ~2° de plus en
-  pleine vitesse (glissement résiduel). `deploy.sh esp` relance maintenant le programme après le flash. Solution robuste : échelle tirée des positions connues des
+  pleine vitesse (glissement résiduel). `deploy.sh esp` relance maintenant le programme après le flash.
+- **Rotation sur place** (`tools/essai_rotation.py`, quarts de tour en (1000, 0)) : 5 tours à 0,3 : odo/caméra
+  **+0,19 %** ; 2 tours à 1,0 : +0,27 % -> **entraxe juste** (339,3, x1,002 au plus), pas de glissement en rotation.
+  Centre stable : le tag décrit un cercle de ~3 mm (tag à ~3 mm de l'axe), aucune dérive. La rotation ne voit
+  presque pas une différence de diamètre gauche/droite (1 % -> ~1 mm de décalage du centre).
+  -> Les ~1,5°/m vers la droite en ligne droite lente viennent d'un écart de diamètre gauche/droite (~0,9 %) ou d'un
+  patin qui freine d'un côté ; le -1,4 % de distance, du diamètre moyen. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
