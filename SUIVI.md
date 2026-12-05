@@ -517,7 +517,14 @@ les refontes sont acceptées.
   biais des bords + flou au bord de l'image ?) : sans effet sur la position, à comprendre.
   Positions des tags de table dans `pose_table.TAGS_TABLE` : 20 (600,-900), 21 (600,900), 22 (1400,-900), 23 (1400,900).
   Adversaires et pierres : encore par computePosition (échelle +5-7 %) -> à porter sur pose_table.
-  Cap : sur l'essai, caméra -2,6 à -3,5° de rotation, odo -0,1° : à recouper. Solution robuste : échelle tirée des positions connues des
+  Cap : sur l'essai, caméra -2,6 à -3,5° de rotation, odo -0,1° : à recouper.
+- **Calibration lente de la fusion avec la nouvelle vision** (carré 400 mm autour de (983, 155), 157 s, 2 543 images) :
+  latence 0,075 s, bruit caméra **0,23 mm / 0,10°**, rotations odo +0,43 %, distances caméra/odo +1,25 %
+  (contredit l'essai 1 m : -0,6 % ; réglet : odo +0,9 %) -> **facteurs firmware NON appliqués** (diamètre x1,0125,
+  entraxe x1,0168). Réglages vision_odom appliqués sur le robot (seulement là) : latence 0,075, cam_sigma 2 mm /
+  0,2°, odo_sigma 12,5 mm/m, 0,87°/m, 1,53°/tour, latence_sigma 0,01. Rejeu : 0,9 % de rejets.
+  Résultat de la calibration : seulement sur la page Debug (pas dans launcher_debug.log) ; recalcul hors ligne :
+  `reglage_fusion.analyser` + `calibration.resume` sur `logs/localisation/loc_*.csv` après le dernier `s`. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -544,7 +551,8 @@ les refontes sont acceptées.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
-- [ ] Refaire la calibration lente de la fusion avec la nouvelle vision (bruit caméra 0,1 mm : `cam_sigma` à revoir).
+- [ ] Échelle odo vs caméra selon la direction : +1,25 % sur le carré, -0,6 % sur 1 m en Y -> essai au réglet en X
+      (et en Y) avant de toucher diamètre / entraxe du firmware.
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
