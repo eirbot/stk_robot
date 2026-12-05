@@ -503,7 +503,21 @@ les refontes sont acceptées.
   `/api/status` (8082) : distances entre tags de table vues par la caméra = +1,5 à +6 % des positions de
   `tools/utils.py` (20-22 : 849 pour 800, 21-23 : 812). Attention : `mean_robust` modifie en place les positions de
   `allPoses` (origine estimée par chaque tag, qui divergent de ~90 mm). Reste à mesurer l'écart réel des tags sur
-  le vinyle ; si conforme -> intrinsèques/distorsion de la caméra à refaire, ou `vision_odom.repere` (échelle ~0,953). Solution robuste : échelle tirée des positions connues des
+  le vinyle : 20-21 = 1 798, 20-22 = 800 (conforme).
+- **Calibration de l'objectif refaite** (mire ChArUco A4 tenue près de la caméra, page http://stk.eirbot:8082/calib,
+  `Base/Vision/calibrer_objectif.py`, 23 images, RMS 0,74 px) : presque identique à l'ancienne (fx +0,7 %, cy
+  corrigé pour l'image tournée de 180°). Fichier `cameraParams.npz` du sous-module, **sur la base seulement**
+  (anciens sauvegardés à côté + `~/cameraParams_avant_20261205.npz`). L'objectif n'expliquait pas les 5 %.
+- **Cause réelle** : distances déduites de la taille apparente des tags (bords détectés ~1,2 px à l'intérieur :
+  tags de table vus à 97,5 mm). **Nouvelle pose du robot** `Base/Vision/pose_table.py` (+ `test/test_pose_table.py`) :
+  caméra par les 16 coins des tags de table (solvePnP, coins sous-pixel), tag robot projeté sur le plan Z = 453 mm.
+  Caméra calculée à 1 542 mm (mesurée ~1 540). Bruit à l'arrêt 0,1 mm (ancienne : 3-7 mm). Essai 1 m (odo réf.) :
+  **nouvelle +0,3 %, ancienne +7,2 %**. En service : `VISION_METHODE=table` (défaut ; `historique` pour revenir),
+  `/api/status` donne les deux (`table`, `historique`, `table_infos`). Côté du tag robot vu 63-68 mm (70 réels :
+  biais des bords + flou au bord de l'image ?) : sans effet sur la position, à comprendre.
+  Positions des tags de table dans `pose_table.TAGS_TABLE` : 20 (600,-900), 21 (600,900), 22 (1400,-900), 23 (1400,900).
+  Adversaires et pierres : encore par computePosition (échelle +5-7 %) -> à porter sur pose_table.
+  Cap : sur l'essai, caméra -2,6 à -3,5° de rotation, odo -0,1° : à recouper. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -529,7 +543,8 @@ les refontes sont acceptées.
 - [ ] Rotation sur place : déplacement de ~40 mm du point suivi (voir Intégration 2026-10-27), sans doute le glissement.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
-- [ ] Vérifier la taille réelle du tag du robot (70 mm déclarés) ; hauteur caméra calculée 1 507 vs 1 550 mesurés.
+- [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
+- [ ] Refaire la calibration lente de la fusion avec la nouvelle vision (bruit caméra 0,1 mm : `cam_sigma` à revoir).
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
