@@ -218,8 +218,10 @@ class ZmqClient(threading.Thread):
 
     def _on_goto(self, payload):
         x, y, theta = float(payload.get("x", 0)), float(payload.get("y", 0)), float(payload.get("theta", 0))
+        # vitesse : facteur ]0, 1] sur vitesses et accélérations de l'ESP (essais de glissement)
+        vitesse = min(1.0, max(0.05, float(payload.get("vitesse", 1.0))))
         # Thread séparé : la réception ZMQ ne doit pas attendre la fin du déplacement (STOP)
-        threading.Thread(target=self._run_manual_goto, args=(x, y, theta), daemon=True).start()
+        threading.Thread(target=self._run_manual_goto, args=(x, y, theta, vitesse), daemon=True).start()
 
     def _on_vision_pose(self, payload):
         try:
@@ -278,11 +280,11 @@ class ZmqClient(threading.Thread):
         if shared.loc.on_camera(mesure[0], x, y, theta)["ok"]:
             shared.refresh_robot_pos()
 
-    def _run_manual_goto(self, x, y, theta):
+    def _run_manual_goto(self, x, y, theta, vitesse=1.0):
         try:
             if hardware.esp:
                 # Coordonnées manuelles absolues : pas de symétrie JAUNE
-                hardware.esp.goto(x, y, theta, manual=True)
+                hardware.esp.goto(x, y, theta, manual=True, vitesse=vitesse)
             else:
                 print(f"[ZMQ CLIENT] GOTO simulé ({x}, {y}, {theta})")
         except Exception as e:
