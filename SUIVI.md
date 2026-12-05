@@ -604,7 +604,7 @@ les refontes sont acceptées.
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
-- [ ] **Prochaine étape** : réparer la roue gauche (roulement, moyeu, voile, parallélisme ; pièces alu si prêtes),
+- [ ] **Prochaine étape** : vérifier quand même la roue gauche (roulement, moyeu, voile ; le freinage vient sans doute surtout du poids),
       puis `tools/essai_metre.py 1000 -600 90 1000 400 90 0.3 --recaler` (et à 1,0). Si la dérive (~1,5°/m à
       droite) et le -1,4 % restent : diamètre par roue dans le firmware (gauche ~x1,018, droite ~x1,009, à
       recalculer). Ensuite seulement, éventuellement accélération 450 -> ~300 si le glissement en pleine vitesse
