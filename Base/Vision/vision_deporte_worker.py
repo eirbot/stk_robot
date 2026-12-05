@@ -158,26 +158,22 @@ def echelle_tags_table(compute_pos):
     return out
 
 
-# Calibration de l'objectif (tools/cameraCalibration.py : mire ChArUco 7x5, cases 38,4 mm, DICT_6X6_250) :
-# images pleine résolution, tournées de 180° comme celles que voit detectArucos, dans datas/calibration_images
+# Calibration de l'objectif (calibrer_objectif.py, mire ChArUco A4) : images pleine résolution, tournées de 180°
+# comme celles que voit detectArucos, dans vision_deporte/datas/calibration_images
 CALIB_IMAGES_DIR = VISION_SRC.parents[1] / "datas" / "calibration_images"
-_charuco = None
 
 
 def capture_calibration(image):
-    """Enregistre une image de calibration ; renvoie le nombre de coins de la mire détectés (>= 4 : exploitable)."""
-    global _charuco
-    if _charuco is None:
-        board = cv2.aruco.CharucoBoard((7, 5), 38.4, 30.8, cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_6X6_250))
-        _charuco = cv2.aruco.CharucoDetector(board)
-    corners = _charuco.detectBoard(image)[0]
+    """Enregistre une image de calibration ; renvoie le nombre de coins de la mire détectés (>= 8 : exploitable)."""
+    from calibrer_objectif import detecter_mire
+    corners, _ = detecter_mire(image)
     n = 0 if corners is None else len(corners)
     CALIB_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     nom = CALIB_IMAGES_DIR / time.strftime("calib_%Y%m%d_%H%M%S.png")
     cv2.imwrite(str(nom), image)
     total = len(list(CALIB_IMAGES_DIR.glob("*.png")))
     print(f"[CALIB] {nom.name} : {n} coins de mire ({total} images)", flush=True)
-    return {"status": "ok", "fichier": nom.name, "coins": n, "exploitable": n >= 4,
+    return {"status": "ok", "fichier": nom.name, "coins": n, "exploitable": n >= 8,
             "taille": [image.shape[1], image.shape[0]], "total_images": total}
 
 
