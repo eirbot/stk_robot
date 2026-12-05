@@ -528,7 +528,13 @@ les refontes sont acceptées.
 - **Mètre en X au réglet** ((496, -4) -> (1505, 1), pleine vitesse) : réel **1 010 mm**, caméra (pose_table)
   **1 009,3 (-0,07 %)**, odo 1 004,1 (-0,6 %), ancienne vision 1 060,6 (+5 %). Odo : -0,6 % en X, +0,9 % au premier
   mètre en Y -> variation d'un essai à l'autre (glissement aux accélérations), moyenne ~0 : **diamètre des roues
-  gardé**. Cap : caméra -1,8°, odo -0,4° sur le mètre (même écart qu'en Y) : à comprendre. Solution robuste : échelle tirée des positions connues des
+  gardé**. Cap : caméra -1,8°, odo -0,4° sur le mètre (même écart qu'en Y) : à comprendre.
+- **Mètre en Y au réglet** ((998, -624) -> (1040, 356)) : réel **982 mm**, caméra **980,9 (-0,1 %)**, odo 1 000,2
+  (+1,9 %). La caméra voit le robot tourner de -6,6° et dériver de 42 mm vers X+, l'odo rien (cap constant) :
+  glissement d'une roue en pleine vitesse ? -> **la caméra (pose_table) est validée au réglet en X et en Y**.
+- **Fusion bloquée après ce glissement** : avec cam_sigma 2 mm la caméra était rejetée pour toujours (la variance
+  ne grandit qu'en roulant). Corrigé (7e4863c, déployé sur le robot) : variance x `inflation_rejet` (1,3) à chaque
+  image hors de la porte ; test `test_reprise_apres_glissement`. Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -555,8 +561,8 @@ les refontes sont acceptées.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
-- [ ] Mètre en Y au réglet avec pose_table (validée au réglet en X seulement) ; écart de cap caméra / odo
-      (~1,5° par mètre, la caméra tourne plus) : tag robot pas à plat ? glissement ? entraxe ?
+- [ ] Odométrie : ±2 % d'un mètre à l'autre et cap qui dérive (caméra : -1,5 à -6,6° par mètre, odo ~0) ->
+      glissement en pleine vitesse ? Refaire un mètre à vitesse réduite (facteur du G) et comparer.
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
