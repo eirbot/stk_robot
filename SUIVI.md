@@ -5,6 +5,16 @@ les refontes sont acceptées.
 
 ## État du dépôt
 
+- **2026-12-05 (vinyle posé, robot sur patins)** : tout est commité et poussé sur `base_deporte`.
+  **Base** : `Base/Vision/` (vision_deporte_worker.py, pose_table.py, calibrer_objectif.py) copié par scp (la base
+  n'a pas accès à GitHub : son dépôt git est en retard, ne pas y faire de `git pull` sans réseau) ; nouvelle
+  calibration de l'objectif (`cameraParams.npz` du sous-module, sur la base seulement) ; `~/.config/uv/uv.toml`
+  `offline = true` ; `based` dans le groupe `video` ; horloge remise à l'heure. Base Go non recompilée (inchangée).
+  **Robot** : code Rasp déployé (deploy.sh, commit 7e4863c + zmq_client vitesse), **ESP moteurs flashé (8f966dc)**,
+  réglages vision_odom de la calibration lente dans son config.json (seulement là). Pages utiles :
+  http://stk.eirbot:8082/calib (photos de calibration), `/api/status` (8082 : poses `table` / `historique`).
+  PC : `/etc/hosts` contient stk/base/robot.eirbot (systemd-resolved bloquait le domaine `.eirbot`).
+
 - **Orange Pi Zero 2W (essai d'un ami, 2026-11-07)** : `root@10.133.78.237` (sur son wifi), code Rasp mis à jour
   dans `/root/Rasp` (rsync comme deploy.sh, config.json gardée ; ancienne version en `/root/Rasp.old`), `/dev/lidar`
   -> ttyUSB0. LiDAR C1 OK avec le driver actuel : 10 tours/s, aucun octet perdu, paquets LDR2 lus par
@@ -554,7 +564,12 @@ les refontes sont acceptées.
   Centre stable : le tag décrit un cercle de ~3 mm (tag à ~3 mm de l'axe), aucune dérive. La rotation ne voit
   presque pas une différence de diamètre gauche/droite (1 % -> ~1 mm de décalage du centre).
   -> Les ~1,5°/m vers la droite en ligne droite lente viennent d'un écart de diamètre gauche/droite (~0,9 %) ou d'un
-  patin qui freine d'un côté ; le -1,4 % de distance, du diamètre moyen. Solution robuste : échelle tirée des positions connues des
+  patin qui freine d'un côté ; le -1,4 % de distance, du diamètre moyen.
+- **Roue gauche qui freine** (robot poussé à la main, moteurs coupés : la roue gauche s'arrête plus vite et le
+  robot pivote à gauche). N'explique pas directement la dérive à droite en roulant (les pas à pas imposent la
+  rotation), mais signe d'une roue gauche pas saine (roulement, moyeu qui frotte, roue voilée / axe de travers,
+  cf. moyeux qui plient en octobre) -> diamètre effectif différent possible. **Décision : mécanique d'abord, pas de
+  diamètre par roue dans le firmware tant que la roue n'est pas réparée.** Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
@@ -583,7 +598,11 @@ les refontes sont acceptées.
 - [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
-- [ ] Puis biais à basse vitesse : diamètre x1,012 et écart gauche/droite ~1,2 % (ou frottement d'un patin).
+- [ ] **Prochaine étape** : réparer la roue gauche (roulement, moyeu, voile, parallélisme ; pièces alu si prêtes),
+      puis `tools/essai_metre.py 1000 -600 90 1000 400 90 0.3 --recaler` (et à 1,0). Si la dérive (~1,5°/m à
+      droite) et le -1,4 % restent : diamètre par roue dans le firmware (gauche ~x1,018, droite ~x1,009, à
+      recalculer). Ensuite seulement, éventuellement accélération 450 -> ~300 si le glissement en pleine vitesse
+      (~2° de plus qu'à 0,3) gêne.
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
       refaire sur une surface qui accroche, accélérations plus douces (`ACCEL` firmware) si ça glisse en match.
