@@ -41,9 +41,16 @@ constexpr bool DIR_HIGH_FORWARD_LEFT = true;
 // --- GoTo : vitesses et accélérations (profil trapèze de FastAccelStepper) ----
 // Valeurs reprises de l'ancien firmware, exprimées dans leurs vraies unités.
 constexpr float DRIVE_SPEED_MM_S = 1000.0f;     // ligne droite
-constexpr float DRIVE_ACCEL_MM_S2 = 750.0f;
+// 750 -> 450 le 2026-12-05 : à 750 les roues patinent au démarrage sur les patins (frottement sec) ;
+// mètre en Y : +2 % de distance et 7° de rotation que l'odométrie ne voit pas (3° avec un facteur 0,5)
+constexpr float DRIVE_ACCEL_MM_S2 = 450.0f;
 constexpr float ROTATE_SPEED_DEG_S = 236.0f;    // rotation sur place (700 mm/s par roue)
 constexpr float ROTATE_ACCEL_DEG_S2 = 177.0f;
+
+// Début de rampe progressif (FastAccelStepper setLinearAcceleration) : l'accélération monte de 0 à sa
+// valeur sur cette distance de roue, au lieu d'un saut d'effort qui fait décrocher les patins et patiner
+// les roues. Vitesse de passage à l'accélération constante : sqrt(1,5 x a x d) (~116 mm/s à 450 mm/s²).
+constexpr float LINEAR_ACCEL_MM = 20.0f;
 
 // Décélération des arrêts (H, obstacle, fin de consigne de vitesse). Plus fort que
 // l'accélération pour s'arrêter court, sans faire patiner les roues : à régler sur la table.

@@ -26,16 +26,16 @@ FastAccelStepper* attach(uint8_t step_pin, uint8_t dir_pin, bool dir_high_forwar
   return s;
 }
 
-// Mouvement relatif d'une roue ; `ratio` = part de sa distance par rapport à la roue la plus longue
-bool moveWheel(FastAccelStepper* s, int32_t steps, float ratio, float speed_mm_s, float accel_mm_s2) {
-  if (steps == 0) return true;
+// Profil d'une roue ; `ratio` = part de sa distance par rapport à la roue la plus longue
+void prepareWheel(FastAccelStepper* s, float ratio, float speed_mm_s, float accel_mm_s2) {
   s->setSpeedInHz(toStepsRate(speed_mm_s * ratio));
   s->setAcceleration(static_cast<int32_t>(toStepsRate(accel_mm_s2 * ratio)));
-  return s->move(steps) == MOVE_OK;
+  s->setLinearAcceleration(toStepsRate(config::LINEAR_ACCEL_MM * ratio));
 }
 
 void runWheel(FastAccelStepper* s, float speed_mm_s, float accel_mm_s2) {
   s->setAcceleration(static_cast<int32_t>(toStepsRate(accel_mm_s2)));
+  s->setLinearAcceleration(toStepsRate(config::LINEAR_ACCEL_MM));
   if (std::fabs(speed_mm_s) < 0.5f) {  // moins d'un pas toutes les ~0,1 s : arrêt
     s->stopMove();
     return;
@@ -63,8 +63,12 @@ bool Steppers::move(int32_t left_steps, int32_t right_steps, float speed_mm_s, f
   if (longest == 0) return true;
   const float ratio_left = static_cast<float>(std::abs(left_steps)) / longest;
   const float ratio_right = static_cast<float>(std::abs(right_steps)) / longest;
-  const bool ok_left = moveWheel(left_, left_steps, ratio_left, speed_mm_s, accel_mm_s2);
-  const bool ok_right = moveWheel(right_, right_steps, ratio_right, speed_mm_s, accel_mm_s2);
+  // Les deux roues sont d'abord entièrement réglées, puis lancées coup sur coup : un démarrage
+  // décalé fait tourner le robot (vu le 2026-12-05), et les patins le laissent ensuite glisser
+  if (left_steps != 0) prepareWheel(left_, ratio_left, speed_mm_s, accel_mm_s2);
+  if (right_steps != 0) prepareWheel(right_, ratio_right, speed_mm_s, accel_mm_s2);
+  const bool ok_left = left_steps == 0 || left_->move(left_steps) == MOVE_OK;
+  const bool ok_right = right_steps == 0 || right_->move(right_steps) == MOVE_OK;
   if (!ok_left || !ok_right) {
     stop();
     return false;
