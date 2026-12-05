@@ -98,6 +98,20 @@ class TestCamera(unittest.TestCase):
         self.assertFalse(res["ok"])
         _close(self, loc.pose(), (1000.0, 0.0, 0.0))
 
+    def test_reprise_apres_glissement(self):
+        # Sigmas serrés (calibration du 2026-12-05) : après un glissement de 46 mm / 6,6° robot arrêté,
+        # la caméra doit finir par être acceptée (avant : rejetée pour toujours).
+        cfg = {"latence_s": 0.0, "cam_sigma_mm": 2.0, "cam_sigma_deg": 0.2, "odo_sigma_mm_par_m": 12.5,
+               "odo_sigma_deg_par_m": 0.87, "latence_sigma_s": 0.01}
+        loc = Localisation(lambda: cfg)
+        loc.reset((1000.0, -600.0, 90.0), t=0.0)
+        for i in range(1, 11):
+            loc.on_odom(i * 0.1, 1000.0, -600.0 + i * 100.0, 90.0)
+        acceptees = [loc.on_camera(2.0 + k * 0.05, 1046.0, 400.0, 83.4)["ok"] for k in range(40)]
+        self.assertFalse(acceptees[0])
+        self.assertTrue(any(acceptees))
+        _close(self, loc.pose(), (1046.0, 400.0, 83.4), tol=3.0)
+
     def test_gain_force_robot_immobile(self):
         loc = Localisation(lambda: {"latence_s": 0.0})
         loc.reset((1000.0, 0.0, 0.0), t=0.0)

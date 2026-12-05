@@ -91,6 +91,7 @@
         "odo_sigma_deg_par_tour": 3.0,
         "odo_sigma_mm_par_m": 20.0,
         "porte_sigma": 4.0,
+        "inflation_rejet": 1.3,
         "rattrapage_deg": 3,
         "rattrapage_mm": 25,
         "rattrapages_max": 1,

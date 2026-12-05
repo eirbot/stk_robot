@@ -19,7 +19,11 @@ Incertitudes (écarts-types, config vision_odom)
   - caméra : `cam_sigma_mm`, `cam_sigma_deg`, plus l'erreur due à la gigue de latence
     (`latence_sigma_s` x vitesse au moment de l'image).
   Une mesure trop loin de l'estimation (`porte_sigma` écarts-types, ou au-delà de
-  `ecart_max_mm` / `ecart_max_deg`) est rejetée : mauvaise détection.
+  `ecart_max_mm` / `ecart_max_deg`) est rejetée : mauvaise détection. Chaque rejet hors de la porte
+  multiplie la variance par `inflation_rejet` : une image isolée reste rejetée, mais si la caméra
+  insiste (glissement réel des roues, robot poussé), la porte s'ouvre en quelques images. Sans ça, à
+  l'arrêt la variance ne grandit plus et la caméra est rejetée pour toujours (vu le 2026-12-05 :
+  46 mm / 6,6° après 1 m avec cam_sigma 2 mm).
 """
 
 import bisect
@@ -39,6 +43,7 @@ DEFAULTS = {
     "odo_sigma_deg_par_m": 1.0,
     "odo_sigma_deg_par_tour": 3.0,
     "porte_sigma": 4.0,
+    "inflation_rejet": 1.3,   # variance x ce facteur à chaque image hors de la porte (reprise après glissement)
     "ecart_max_mm": 300.0,
     "ecart_max_deg": 30.0,
     "sigma_init_mm": 10.0,
@@ -185,6 +190,9 @@ class Localisation:
             if gain is None:
                 porte = cfg["porte_sigma"]
                 if ecart > porte * math.sqrt(self._p_xy + r_xy) or abs(eth) > porte * math.sqrt(self._p_th + r_th):
+                    f = max(1.0, float(cfg["inflation_rejet"]))
+                    self._p_xy = min(self._p_xy * f, P_MAX_MM2)
+                    self._p_th = min(self._p_th * f, P_MAX_DEG2)
                     return self._result(False, "hors de la porte statistique", ecart, eth)
                 k_xy = self._p_xy / (self._p_xy + r_xy)
                 k_th = self._p_th / (self._p_th + r_th)
