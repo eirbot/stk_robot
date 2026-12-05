@@ -86,7 +86,7 @@ def main():
     erreurs = []
     for o, p, r, t, nom in zip(objets, points, rvecs, tvecs, noms):
         proj, _ = cv2.projectPoints(o, r, t, K, dist)
-        erreurs.append((float(np.sqrt(np.mean(np.sum((proj - p) ** 2, axis=2)))), nom))
+        erreurs.append((float(np.sqrt(np.mean(np.sum((proj.reshape(-1, 2) - p.reshape(-1, 2)) ** 2, axis=1)))), nom))
     for e, nom in sorted(erreurs, reverse=True)[:5]:
         print(f"  pire : {nom} {e:.2f} px")
     print(f"fx {K[0, 0]:.1f}  fy {K[1, 1]:.1f}  cx {K[0, 2]:.1f}  cy {K[1, 2]:.1f}")
