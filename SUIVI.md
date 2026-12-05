@@ -1,10 +1,42 @@
 # Suivi du projet — à lire en début de session, à mettre à jour en fin de tâche
 
-Dernière mise à jour : 2026-10-27. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
+Dernière mise à jour : 2026-12-05. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
 les refontes sont acceptées.
 
 ## État du dépôt
 
+- **Orange Pi Zero 2W (essai d'un ami, 2026-11-07)** : `root@10.133.78.237` (sur son wifi), code Rasp mis à jour
+  dans `/root/Rasp` (rsync comme deploy.sh, config.json gardée ; ancienne version en `/root/Rasp.old`), `/dev/lidar`
+  -> ttyUSB0. LiDAR C1 OK avec le driver actuel : 10 tours/s, aucun octet perdu, paquets LDR2 lus par
+  `core/obstacles.py`. Pas encore d'ESP : `main_robot.py` complet pas essayé. Attention : deux lecteurs de
+  `/dev/lidar` en même temps (vieux driver resté lancé) = tours coupés en deux et vides.
+- **Dépôt séparé `~/Documents/Eirbot/robot_autonome` (2026-11-07)**, pour l'autre équipe (Orange Pi) :
+  copie de `Rasp/` + `ESP/` + tests, sans base ni web ni écran (plus de ZMQ, webview, MJPEG, caméra
+  zénithale, calibration, plan de la base ; `ihm/` -> `shared.py` + `taches.py`, localisation = odométrie
+  seule, check-list écrite dans la console, `tools/robot_sim.py --strat X` lance un match simulé).
+  Partie dynamique retirée aussi : plus de stratégie dynamique (decision, jouer), ni d'aller()
+  (planificateur, suivi de trajectoire, suivi des adversaires), ni de temps de match appris / retour_fin :
+  seulement goto() en ligne droite + arrêt LiDAR de l'ESP. `Rasp/LiDAR/voir_lidar.py` : vue terminal des
+  points LiDAR (ssh, lance le driver, état d'évitement). 133 tests Python + 63 firmware OK.
+  **Déployé sur l'Orange Pi le 2026-11-07** dans `/root/Rasp`. La carte SD a été reflashée (Armbian neuf,
+  `Rasp.old` / `Rasp.stk` perdus) : redéployé à 18 h, règle udev `/dev/lidar` et `g++` réinstallés,
+  `voir_lidar.py` OK (10 tours/s). Un objet fixe à ~118 mm vers 7° (structure du robot ?) met
+  l'évitement en STOP permanent : à vérifier.
+  `Rasp/flash_esp.sh` (PlatformIO dans ~/.pio-venv, compile / flashe moteurs ou actionneurs) + deploy.sh copie
+  `ESP/` dans `Rasp/ESP` : déployé, python3-venv installé, mais l'Orange Pi a disparu du réseau pendant le
+  premier build (LiDAR remplacé par l'ESP32 à ce moment) : build jamais vérifié sur la carte.
+  Suite (soir du 2026-11-07) : système corrompu (dbus, cat), reflash, puis corruption silencieuse sans coupure
+  (254 fichiers pip abîmés, fichiers de /root/Rasp remplacés par des données aléatoires, alors que la relecture
+  immédiate, la RAM et le CPU sont OK) : **carte SD « MSSD0 » (manfid 0xc9) défectueuse ou contrefaite**,
+  à remplacer. Build PlatformIO sur la carte jamais abouti.
+  **2026-11-10 : nouvelle carte SD 64 Go (« SN64G »)**, Armbian neuf préparé depuis le PC (wifi, root, clé
+  `id_ed25519`, udev `/dev/lidar`, code dans `/root/Rasp`), Orange Pi = `root@10.253.75.237`. `g++`,
+  `python3-venv`, `f3` installés. Test f3 : 56 Go écrits, 34 premiers Go relus intacts (fin du journal
+  perdue), aucune corruption ensuite (dpkg --verify, rsync -c de Rasp/). LiDAR et ESP32 pas encore branchés,
+  build PlatformIO toujours pas essayé. L'ESP32 a une puce CP2102 10c4:ea60 (série 0001),
+  comme le LiDAR : règles udev à distinguer (port USB physique ou numéro de série). LiDAR : `lidar.montage.sens = -1` correct (l'inversion
+  gauche/droite venait d'une vieille config sans `montage`, défaut sens +1). Toujours rien de commité. `git init` fait, **rien de commité**, pas encore déployé sur l'Orange Pi
+  (qui a toujours le code stk_robot dans `/root/Rasp`).
 - **2026-10-27 : tout déployé sur le robot** (commit 499e237 : base, code Rasp, ESP moteurs NOUVEAU firmware flashé,
   config.json du robot fusionnée avec celle du dépôt ; ancienne sauvegardée en `config.json.bak_20261027` sur le robot).
   ESP actionneurs non reflashé (code inchangé, seulement déplacé). Robot = 192.168.10.89 (`rasp3a`, `ssh robot`). Commité et poussé le 2026-10-27 : seuils batterie, bouton
@@ -453,6 +485,16 @@ les refontes sont acceptées.
 - Watchdog ESP déclenché si un match démarre pendant l'ouverture de l'écran local (Python bloqué > 300 ms).
 - Debug > Robot : bouton **« Odométrie = caméra »** (commande zmq `recalage_camera`, refusée en match).
 
+### Vinyle de la table posé (2026-12-05)
+- Tags de table officiels de **100 mm** : `TAILLE_TAG_TABLE_MM` remis à 100 (commit f222fd1), copié sur la base
+  par scp (la base n'a pas accès à GitHub : `git pull` y échoue). Robot sur patins : calibration à refaire.
+- Vision de la base plantée au démarrage : `uv run --with pyzmq` voulait joindre pypi (base sans internet) ->
+  `offline = true` dans `~/.config/uv/uv.toml` de la base. Puis caméra non ouvrable : `based` n'est pas dans le
+  groupe `video` (l'accès venait de la session graphique, absente) -> `sudo usermod -aG video based` à faire.
+- Horloge de la base fausse (27 oct. au lieu du 5 déc.) : à remettre à l'heure (pas de NTP sans internet).
+- PC : `stk.eirbot` ne se résolvait pas. NetworkManager `LAN-Maison` : `ipv4.dns-search ~eirbot` ajouté ;
+  l'interface varlink de systemd-resolved était bloquée (NSS en attente) -> redémarrer `systemd-resolved`.
+
 ## Essais robot prévus (dans l'ordre)
 1. Déployer base (`./Base/build.sh` sur la base : Go modifié ; **`uv sync` à la racine du dépôt sur la base**, avec
    internet, pour l'env du planificateur) et robot ; **copier dans le config.json du robot** les sections `camera`,
@@ -474,7 +516,8 @@ les refontes sont acceptées.
 - [ ] Calibration auto (sur une surface qui accroche) (Debug > Robot), essai LiDAR gauche/droite (point 3 des
       essais), évitement réel, `aller()` avec adversaire / pierre, `aligner_tag`, match complet avec tirette.
 - [ ] Rotation sur place : déplacement de ~40 mm du point suivi (voir Intégration 2026-10-27), sans doute le glissement.
-- [ ] Après les pièces en alu : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
+- [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
+- [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
 - [ ] Vérifier la taille réelle du tag du robot (70 mm déclarés) ; hauteur caméra calculée 1 507 vs 1 550 mesurés.
 - [ ] Dérive de cap ~13°/m (robot qui tire à gauche) : roues à vérifier, ou diamètre par roue dans le firmware.
 - [ ] Glissement des roues : la calibration auto mesure odo vs caméra, un glissement fausse diamètre / entraxe ;
