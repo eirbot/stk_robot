@@ -163,6 +163,31 @@ def echelle_tags_table(compute_pos):
 CALIB_IMAGES_DIR = VISION_SRC.parents[1] / "datas" / "calibration_images"
 
 
+PAGE_CALIB = """<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Calibration objectif</title>
+<style>body{font-family:sans-serif;margin:0;background:#111;color:#eee;text-align:center}
+img{width:100%;max-height:60vh;object-fit:contain;background:#000}
+button{font-size:2em;padding:.6em 1.2em;margin:.5em;border-radius:12px;border:0;background:#ff9300;color:#000}
+button:disabled{opacity:.5}#res{font-size:1.3em;min-height:1.5em}.ok{color:#6f6}.ko{color:#f66}
+#hist{font-family:monospace;font-size:.9em;opacity:.8}</style></head><body>
+<img src="/stream_raw" alt="caméra">
+<div><button id="b" onclick="cap()">📷 Photo</button></div>
+<div id="res">Mire immobile, puis Photo (ou barre d'espace)</div><div id="hist"></div>
+<script>
+let bons=0;
+async function cap(){const b=document.getElementById('b');b.disabled=true;
+ const r=document.getElementById('res');r.textContent='...';
+ try{const d=await (await fetch('/api/capture')).json();
+  if(d.status!=='ok'){r.className='ko';r.textContent=d.error;return;}
+  if(d.exploitable)bons++;
+  r.className=d.exploitable?'ok':'ko';
+  r.textContent=(d.exploitable?'OK ':'Inutilisable ')+d.coins+' coins / 24 \u2014 '+bons+' bonnes photos';
+  document.getElementById('hist').innerHTML=d.fichier+' : '+d.coins+'<br>'+document.getElementById('hist').innerHTML;
+ }catch(e){r.className='ko';r.textContent='Erreur : '+e}finally{b.disabled=false}}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();cap()}});
+</script></body></html>"""
+
+
 def capture_calibration(image):
     """Enregistre une image de calibration ; renvoie le nombre de coins de la mire détectés (>= 8 : exploitable)."""
     from calibrer_objectif import detecter_mire
@@ -331,6 +356,14 @@ class VisionHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/status":
             self._json(frame_buffer.get_status())
+
+        elif path == "/calib":
+            body = PAGE_CALIB.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
         elif path == "/api/capture":
             self._json(frame_buffer.request_capture())
