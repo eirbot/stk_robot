@@ -139,6 +139,25 @@ def hauteur_camera_mm(compute_pos):
     return round(float(poses["cam"][0][2] - np.mean(tables)) * 1000.0)
 
 
+def echelle_tags_table(compute_pos):
+    """Contrôle d'échelle : distances entre tags de table vus par la caméra / distances connues
+    (tools/utils.py posArucoTable), en mm. {"20-21": [mesurée, connue], ...} ; {} si pas assez de tags."""
+    from tools.utils import posArucoTable
+    poses = getattr(compute_pos, "allPoses", {}) or {}
+    vus = [str(i) for i in TABLE_TAG_IDS if str(i) in poses]
+    # mean_robust (tools/utils.py) soustrait EN PLACE R_tag @ position_connue aux positions de allPoses :
+    # on la rajoute pour retrouver le centre du tag (le reste = estimation de l'origine de la table par ce tag)
+    centres = {k: np.asarray(poses[k][0]) + Rotation.from_quat(poses[k][1], scalar_first=True).as_matrix()
+               @ np.asarray(posArucoTable[k]) for k in vus}
+    out = {}
+    for a_i, a in enumerate(vus):
+        for b in vus[a_i + 1:]:
+            mes = np.linalg.norm(centres[a] - centres[b]) * 1000.0
+            ref = np.linalg.norm(np.asarray(posArucoTable[a]) - np.asarray(posArucoTable[b])) * 1000.0
+            out[f"{a}-{b}"] = [round(float(mes), 1), round(float(ref), 1)]
+    return out
+
+
 def table_to_base(pos_m, theta_deg):
     """Pose computePosition (m, degrés) -> repère table/robot (mm, degrés), cf. core/frames.py."""
     return camera_to_table(pos_m[0], pos_m[1], theta_deg)
@@ -544,6 +563,7 @@ def main():
             "height": h,
             "detected_ids": raw_ids,
             "hauteur_camera_mm": hauteur_camera_mm(compute_pos) if robot else None,
+            "distances_tags_table_mm": echelle_tags_table(compute_pos) if robot else {},
         })
 
 

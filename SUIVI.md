@@ -499,7 +499,11 @@ les refontes sont acceptées.
   Cause probable côté vision : `computePosition` ne tire l'échelle QUE du tag robot (70 mm déclarés,
   `detectArucos.py`, posé à 450,4 mm) ; les tags de table ne fixent que l'origine et l'orientation, leur taille
   (96/100) ne change presque rien aux distances (l'explication « 96 mm » du 2026-10-27 était fausse).
-  Tag robot réel ~66,7 mm si c'est lui -> à mesurer. Solution robuste : échelle tirée des positions connues des
+  Tag robot mesuré : 70 mm, à 453 mm (OK) -> ce n'est pas lui. Diagnostic ajouté : `distances_tags_table_mm` dans
+  `/api/status` (8082) : distances entre tags de table vues par la caméra = +1,5 à +6 % des positions de
+  `tools/utils.py` (20-22 : 849 pour 800, 21-23 : 812). Attention : `mean_robust` modifie en place les positions de
+  `allPoses` (origine estimée par chaque tag, qui divergent de ~90 mm). Reste à mesurer l'écart réel des tags sur
+  le vinyle ; si conforme -> intrinsèques/distorsion de la caméra à refaire, ou `vision_odom.repere` (échelle ~0,953). Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
 ## Essais robot prévus (dans l'ordre)
