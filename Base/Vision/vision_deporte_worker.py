@@ -587,6 +587,37 @@ def ecran_branche():
     return any(p.read_text().strip() == "connected" for p in statuts)
 
 
+# Tapis de jeu de l'année (celui de la carte 3D) à la place de celui du modèle de vision_deporte (2026)
+TAPIS_DE_JEU = Path(__file__).resolve().parents[1] / "Web" / "static" / "img" / "table_2027.jpg"
+TEXTURE_TAPIS = "table_vinyle_tex"
+
+
+def remplacer_tapis(cp, image_path=TAPIS_DE_JEU, nom=TEXTURE_TAPIS):
+    """Remplace en mémoire la texture du tapis du viewer MuJoCo (sous-module intact). MuJoCo garde l'image
+    telle quelle (lignes de haut en bas, RGB) : même taille exigée (3000 x 2000)."""
+    import mujoco
+    m = cp.model
+    i = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_TEXTURE, nom)
+    img = cv2.imread(str(image_path))
+    if i < 0 or img is None:
+        print(f"[MUJOCO] Tapis non remplacé (texture {nom} ou image {image_path} introuvable)", flush=True)
+        return False
+    w, h, c, a = int(m.tex_width[i]), int(m.tex_height[i]), int(m.tex_nchannel[i]), int(m.tex_adr[i])
+    if img.shape[:2] != (h, w) or c not in (3, 4):
+        print(f"[MUJOCO] Tapis non remplacé : image {img.shape[1]}x{img.shape[0]}, texture {w}x{h}", flush=True)
+        return False
+    rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    tex = m.tex_data[a:a + w * h * c].reshape(h, w, c)
+    tex[..., :3] = rgb
+    if c == 4:
+        tex[..., 3] = 255
+    viewer = getattr(cp, "viewer", None)
+    if viewer is not None:
+        viewer.update_texture(i)
+    print(f"[MUJOCO] Tapis de jeu : {image_path.name}", flush=True)
+    return True
+
+
 def make_compute_position():
     if VIEWER_ON and not ecran_branche():
         print("[MUJOCO] Aucun écran branché : poursuite sans affichage.", flush=True)
@@ -595,6 +626,10 @@ def make_compute_position():
         try:
             cp = computePosition(mujocoOn=True)
             print(f"[MUJOCO] Viewer ouvert sur {os.environ.get('DISPLAY')}", flush=True)
+            try:
+                remplacer_tapis(cp)
+            except Exception as e:  # noqa: BLE001  (affichage seul : la vision continue)
+                print(f"[MUJOCO] Tapis non remplacé : {e}", flush=True)
             return cp
         except Exception as e:
             print(f"[MUJOCO] Viewer indisponible ({e}), poursuite sans affichage.", flush=True)
