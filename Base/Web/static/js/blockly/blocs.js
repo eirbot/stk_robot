@@ -195,20 +195,7 @@ Blockly.Blocks['play_sound'] = {
     }
 };
 
-// --- DÉPLACEMENT AVEC ÉVITEMENT, CAMÉRA EMBARQUÉE, TEMPS DE MATCH (Rasp/strat/actions.py) ---
-Blockly.Blocks['robot_aller'] = {
-    init: function () {
-        this.appendDummyInput()
-            .appendField("Aller (évitement) à X").appendField(new Blockly.FieldNumber(1000), "X")
-            .appendField("Y").appendField(new Blockly.FieldNumber(0), "Y")
-            .appendField("θ").appendField(new Blockly.FieldNumber(0), "THETA");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(200);
-        this.setTooltip("Chemin calculé par le robot (A*) autour des obstacles, de l'adversaire et des points LiDAR ; replanifié en route.");
-    }
-};
-
+// --- CAMÉRA EMBARQUÉE, TEMPS DE MATCH (Rasp/strat/actions.py) ---
 Blockly.Blocks['robot_aligner_tag'] = {
     init: function () {
         this.appendDummyInput()
@@ -289,9 +276,6 @@ Blockly.Python.forBlock['prendre_tous_kaplas'] = function (block) {
 Blockly.Python.forBlock['play_animation'] = function (block) { return `robot.play_animation("${block.getFieldValue('ANIM_NAME')}")\n`; };
 Blockly.Python.forBlock['play_sound'] = function (block) { return `robot.play_sound("${block.getFieldValue('SOUND_NAME')}")\n`; };
 
-Blockly.Python.forBlock['robot_aller'] = function (block) {
-    return `robot.aller(${block.getFieldValue('X')}, ${block.getFieldValue('Y')}, ${block.getFieldValue('THETA')})\n`;
-};
 Blockly.Python.forBlock['robot_aligner_tag'] = function (block) {
     return `robot.aligner_tag(ids=[${block.getFieldValue('ID')}], distance_mm=${block.getFieldValue('DIST')})\n`;
 };

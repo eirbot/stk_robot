@@ -9,8 +9,6 @@ from utils import AudioManager
 from core.config_store import ConfigError, ConfigStore
 from core.match_state import MatchError, MatchState, TEAM_COLORS
 from core.localisation import Localisation
-from core.planif import Chaleur
-from core.navigation import Navigateur
 from utils.loc_recorder import LocRecorder
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -80,15 +78,6 @@ vision_poses = deque(maxlen=60)
 
 # Robots adverses vus par la caméra zénithale : id -> (t, x, y, vx, vy) (repère table, mm, mm/s)
 adversaires = {}
-# Heat map de l'adversaire pour le planificateur (core/planif.py)
-chaleur = Chaleur()
-# Dernier chemin planifié (strat/actions.py : aller) : {"points": [[x, y]...], "cible": [x, y, theta]}
-plan_courant = None
-# Planification : la base envoie ses plans (Base/Planif) ; le robot garde un navigateur de secours,
-# alimenté par les mêmes observations (adversaires, pierres, LiDAR), si la base se tait.
-navigateur = Navigateur(cfg.get("planif", {}))
-plan_base = None      # (heure de réception, message « plan » de la base)
-pierres = []          # [(x, y, theta)] vues par la caméra zénithale (dernière image)
 # Événements de stratégie (goto, plan, action, retour...) : boîte noire + base
 evenements = deque(maxlen=1000)
 
@@ -107,18 +96,15 @@ def adversaires_recents(age_max_s=1.0, now=None):
 
 
 def noter_adversaire(id_, x, y, t):
-    """Nouvelle observation d'un adversaire : vitesse lissée, heat map (5 Hz max par robot)."""
+    """Nouvelle observation d'un adversaire (caméra zénithale) : vitesse lissée (boîte noire, affichage)."""
     prec = adversaires.get(id_)
     vx = vy = 0.0
     if prec and 0.02 < t - prec[0] < 1.0:
         a = 0.3
         vx = (1 - a) * prec[3] + a * (x - prec[1]) / (t - prec[0])
         vy = (1 - a) * prec[4] + a * (y - prec[2]) / (t - prec[0])
-    if prec is None or t - prec[0] >= 0.2:
-        chaleur.observer(x, y, t)
     if prec is None or t - prec[0] >= 0.02:
         adversaires[id_] = (t, x, y, vx, vy)
-    navigateur.observer_vision({"adversaires": [{"id": id_, "x": x, "y": y}]}, t)
 
 # Fusion odométrie ESP + caméra : robot_pos est la pose fusionnée (repère table),
 # l'ESP garde son propre repère (cf. core/localisation.py)
@@ -140,7 +126,7 @@ pose_connue_t = None
 
 def pose_fiable(sigma_max_mm=150.0):
     """Pose fusionnée (x, y, theta) si on peut s'y fier (set_pos fait ou caméra acceptée, incertitude
-    raisonnable), sinon None. Sert à ce qui raisonne dans le repère table (filtre LiDAR, planificateur)."""
+    raisonnable), sinon None. Sert à ce qui raisonne dans le repère table (filtre LiDAR)."""
     pose = loc.pose()
     if pose is None or (pose_connue_t is None and not loc.stats.get("acceptees")):
         return None

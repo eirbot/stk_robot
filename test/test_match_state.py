@@ -48,7 +48,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.config = ConfigStore(os.path.join(self.dir.name, "config.json"))
-        self.config.update({"strat_mode": "STATIC", "static_strat": "3b_pouss_plus"})
+        self.config.update({"static_strat": "3b_pouss_plus"})
         self.clock = FakeClock()
         self.fx = RecordingEffects()
         self.state = {}

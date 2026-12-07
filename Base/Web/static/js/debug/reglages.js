@@ -51,25 +51,10 @@ async function toggleLidar() {
     });
 }
 
-// Envoi modifications de la stratégie
-// Envoi modifs stratégie + Mise à jour VISUELLE immédiate
+// Choix de la stratégie du match (le menu garde le choix tant que le robot ne l'a pas confirmé)
 async function updateStratConfig() {
-    const mode = document.getElementById('strat-mode').value;
     const file = document.getElementById('strat-select').value;
-
-    // --- PARTIE AJOUTÉE : Gestion visuelle locale ---
-    // On force l'affichage sans attendre le retour du serveur/socket
-    const box = document.getElementById('static-strat-box');
-    if (box) {
-        box.style.display = (mode === 'STATIC') ? 'block' : 'none';
-    }
-    // -----------------------------------------------
-
-    // Envoi au robot (le menu garde le choix tant que le robot ne l'a pas confirmé)
-    if (!await sendConfigEdit('strat-mode', 'strat_mode', mode)) return;
-    if (mode === 'STATIC' && file) {
-        await sendConfigEdit('strat-select', 'static_strat', file);
-    }
+    if (file) await sendConfigEdit('strat-select', 'static_strat', file);
 }
 
 

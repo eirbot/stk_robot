@@ -44,22 +44,10 @@ window.socket.on('state_update', (state) => {
 
     if (stratEl && stratSel) {
         const config = state.config || window.localConfig || {};
-        const mode = state.strat_mode ?? config.strat_mode ?? 'DYNAMIC';
-
-        if (mode === 'STATIC') {
-            stratEl.style.display = 'none';
-            stratSel.style.display = 'inline-block';
-            stratSel.style.color = "#FF9800";
-
-            syncSelect(stratSel, state.strat_id ?? config.static_strat ?? null);
-
-        } else {
-            stratEl.style.display = 'inline-block';
-            stratSel.style.display = 'none';
-
-            setText(stratEl, 'DYNAMIQUE (Auto)');
-            stratEl.style.color = "#ccc";
-        }
+        stratEl.style.display = 'none';
+        stratSel.style.display = 'inline-block';
+        stratSel.style.color = "#FF9800";
+        syncSelect(stratSel, state.strat_id ?? config.static_strat ?? null);
     }
 
     // --- 4b. MODE TEST (rappel visible : à ne pas laisser en compétition) ---

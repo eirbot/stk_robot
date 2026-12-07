@@ -1,6 +1,6 @@
 # Suivi du projet — à lire en début de session, à mettre à jour en fin de tâche
 
-Dernière mise à jour : 2026-12-05. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
+Dernière mise à jour : 2026-12-07. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
 les refontes sont acceptées.
 
 ## État du dépôt
@@ -575,26 +575,31 @@ les refontes sont acceptées.
   réglages fins d'odométrie (diamètre par roue, dérive de cap) sont à refaire quand le robot sera fini et équilibré.** Solution robuste : échelle tirée des positions connues des
   tags de table (homographie du plan), indépendante des tailles.
 
+### A* et stratégie dynamique retirés (2026-12-07, à la demande de l'équipe)
+- Supprimés : `core/planif.py` (A*), `navigation.py`, `suivi.py` (suivi de trajectoire), `suivi_adversaire.py`
+  (Kalman), `decision.py` ; `aller()`, `jouer()` et le plan dans `strat/actions.py` ; stratégies `demo_dynamique`,
+  `essai_aller` ; `Base/Planif/`, `Base/Web/planif.go` (prise ZMQ 5557, messages plan / carte_planif) ; section
+  `planif` de config.json ; bloc Blockly « Aller (évitement) » ; chemins et carte de coûts sur la carte 3D
+  (`map/plan.js` -> `map/vision.js` : adversaires et pierres vus par la caméra seulement) ; mode de stratégie
+  STATIQUE / DYNAMIQUE (`strat_mode`) : la stratégie est le fichier choisi (`static_strat`) ; `tools/video_simu.py`
+  et Pillow. Tests correspondants supprimés ; `test_deplacement_dynamique` -> `test_retour_fin` (goto + retour).
+- Gardés : `goto()` + arrêt LiDAR de l'ESP, modèle de temps de match (`temps_match.py` : `retour_fin`,
+  `si_temps`, durées apprises ; `executer_retour` fait maintenant un `goto`), suivi des adversaires vus par la
+  caméra (`shared.adversaires`, boîte noire / Replay). Replay sait encore afficher les `plan` des anciennes boîtes noires.
+- 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
+
 ## Essais robot prévus (dans l'ordre)
-1. Déployer base (`./Base/build.sh` sur la base : Go modifié ; **`uv sync` à la racine du dépôt sur la base**, avec
-   internet, pour l'env du planificateur) et robot ; **copier dans le config.json du robot** les sections `camera`,
-   `lidar` (montage, filtre_table, marge_table_mm), `planif` (dont `execution`).
-2. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
-3. LiDAR : objet posé à gauche du robot -> vérifier sur la carte 3D que les points rouges sont à gauche (sinon
-   `lidar.montage.sens: -1` ou `angle`) ; quelqu'un le long de la bordure pendant un GoTo -> pas d'arrêt.
-4. Calibration auto (Debug > Robot, carré 500) -> appliquer, noter les facteurs firmware.
-5. `aller()` : d'abord `planif.execution = "goto"` (comportement connu), puis `"suivi"` à vitesse réduite
-   (`planif.v_max_mm_s` 300) ; obstacle, pierre (tag 13 posé à plat), autre robot avec un tag 1-10 : chemin,
-   prédiction et carte de coûts sur la carte 3D ; couper la base en route -> le robot continue (plan embarqué).
-6. Caméra embarquée : tag 13 imprimé sur une boîte, bouton Tags, `aligner_tag` (mesurer au réglet).
-7. Match `demo_dynamique` avec chrono court (mode test off) : retour à temps, puis Replay du match.
+1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
+2. LiDAR : quelqu'un le long de la bordure pendant un GoTo -> pas d'arrêt ; objet devant -> arrêt puis reprise.
+3. Caméra embarquée : tag 13 imprimé sur une boîte, bouton Tags, `aligner_tag` (mesurer au réglet).
+4. Match complet avec une stratégie Blockly et chrono court (mode test off) : `retour_fin` à temps, puis Replay.
 
 ## À faire
 
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).
 - [ ] Calibration auto (sur une surface qui accroche) (Debug > Robot), essai LiDAR gauche/droite (point 3 des
-      essais), évitement réel, `aller()` avec adversaire / pierre, `aligner_tag`, match complet avec tirette.
+      essais), évitement réel (arrêt LiDAR), `aligner_tag`, match complet avec tirette.
 - [ ] Rotation sur place : déplacement de ~40 mm du point suivi (voir Intégration 2026-10-27), sans doute le glissement.
 - [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
@@ -621,15 +626,6 @@ les refontes sont acceptées.
 - [ ] Recharger / vérifier la batterie (alerte < 17 V, avertissement et rétablissement > 17,5 V depuis le 2026-10-27 ; seuils dans `core/preflight.py`).
 - [ ] Caméra : calibrer (`tools/calibrer_camera_robot.py`), mesurer `camera.montage` (position, tangage) et la
       **taille réelle du tag 13** des pierres (50 mm mis par défaut, le règlement ne la donne pas).
-- [ ] Robot simulé (`tools/robot_sim.py`) : pas de LiDAR ni d'adversaire simulés -> le planificateur n'y voit
-      que les obstacles fixes. Ajouter un adversaire qui bouge pour tester `aller()` / `jouer()` en simulation.
-- [ ] `planif.obstacles` : saisir les éléments fixes de la table 2027 (château, remparts, douves...) ; les pierres
-      vues par le LiDAR deviennent des obstacles : approcher avec `aller()` à distance, puis `aligner_tag`.
-- [ ] Suivi continu : régler `v_max_mm_s`, `a_max_mm_s2`, `a_lat_max_mm_s2`, anticipation sur le vrai robot
-      (pas à pas : vérifier qu'il ne décroche pas) ; latence réelle base -> robot à mesurer (plan.t vs réception).
-- [ ] Test automatique de la chaîne base <-> planificateur (aujourd'hui : essai manuel, cf. « Navigation »).
-- [ ] Rotation sur place aux points de passage : le planificateur garantit le passage du robot de profil
-      (215 mm), pas sa rotation (rayon ~310 mm autour du point de référence) près d'un obstacle.
 
 ### Code
 ### Revue de code firmware -> Rasp -> base (2026-10-24, rien de corrigé)

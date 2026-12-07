@@ -30,7 +30,7 @@ function parseSequence(firstBlock, currentX, currentY, currentTheta) {
 
             queue.push({ type: 'start', x: simX, y: simY, theta: simTheta, blockId: blockId });
         }
-        else if (currentBlock.type === 'robot_goto' || currentBlock.type === 'robot_aller') {
+        else if (currentBlock.type === 'robot_goto') {
             let rawX = parseInt(currentBlock.getFieldValue('X'));
             let rawY = parseInt(currentBlock.getFieldValue('Y'));
             let rawTheta = parseInt(currentBlock.getFieldValue('THETA'));

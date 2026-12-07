@@ -59,7 +59,6 @@ def _str(v):
 # clé (notation pointée) -> (valeur par défaut, validateur)
 SCHEMA = {
     "team":           ("BLEUE", _one_of("BLEUE", "JAUNE")),
-    "strat_mode":     ("STATIC", _one_of("STATIC", "DYNAMIC")),
     "static_strat":   (None, _str_or_none),
     "test_mode":      (False, _bool),
     "lidar_mode":     ("MATCH", _one_of("OFF", "MATCH", "HOMOLOGATION")),

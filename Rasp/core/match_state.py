@@ -37,7 +37,7 @@ TEAM_COLORS = {"BLEUE": "COLOR:0,0,255", "JAUNE": "COLOR:255,160,0"}
 # Clés de l'état publiées vers la base (snapshot)
 PUBLISHED_KEYS = (
     "fsm_state", "match_running", "match_finished", "timer_str", "tirette", "tirette_msg",
-    "team", "strat_mode", "static_strat", "strat_id", "test_mode", "bat_low",
+    "team", "static_strat", "strat_id", "test_mode", "bat_low",
 )
 
 
@@ -98,13 +98,10 @@ class MatchState:
         """Champs d'état dérivés de la config (équipe, strat, mode test)."""
         cfg = self.config
         self.state["team"] = cfg.get("team")
-        self.state["strat_mode"] = cfg.get("strat_mode")
         self.state["static_strat"] = cfg.get("static_strat")
         self.state["test_mode"] = bool(cfg.get("test_mode"))
-        if cfg.get("strat_mode") == "STATIC" and cfg.get("static_strat"):
-            self.state["strat_id"] = cfg.get("static_strat")
-        else:
-            self.state["strat_id"] = cfg.get("strat_id", 1)
+        # Stratégie du match : celle choisie (fichier de strat/strategies/) ; plus de mode dynamique
+        self.state["strat_id"] = cfg.get("static_strat")
 
     def _alert_active(self):
         """Une alerte visible sur les LEDs (batterie, tirette, armé, match) masque la couleur d'équipe."""
@@ -263,7 +260,7 @@ class MatchState:
         """Applique des modifications de config (dict pointé). Les clés du match sont refusées
         pendant un match. Renvoie les clés modifiées. Lève MatchError / ConfigError."""
         with self._lock:
-            match_keys = {"team", "strat_mode", "static_strat", "test_mode", "strat_id"}
+            match_keys = {"team", "static_strat", "test_mode", "strat_id"}
             if match_keys & set(changes):
                 self._require_not_running("Changement d'équipe / de stratégie / du mode test")
             old_team = self.state.get("team")

@@ -2,7 +2,7 @@
 (qui le lit par ssh : Base/Web/media.go). Démarrée / arrêtée par main_robot.py avec le match.
 
 logs/telemetry/match_<date>.jsonl, une ligne JSON par enregistrement :
-  {"type": "entete", "debut": heure, "equipe", "strategie", "planif": {...}, "lidar_montage": {...}}
+  {"type": "entete", "debut": heure, "equipe", "strategie", "lidar_montage": {...}}
   {"type": "f", "t": temps de match (s), "x", "y", "th", "fsm", "v", "i", "obs": état d'évitement,
    "sig": incertitude de la pose (mm), "cam": [x, y, th] pose caméra zénithale récente ou absent,
    "adv": [[x, y], ...] adversaires, "lidar": [[x, y], ...] (une image sur deux)}       10 Hz
@@ -52,7 +52,7 @@ class TelemetryLogger:
             return
         self.running = True
         self._ecrire({"type": "entete", "debut": time.time(), "equipe": shared.state.get("team"),
-                      "strategie": shared.state.get("strat_id"), "planif": shared.cfg.get("planif", {}),
+                      "strategie": shared.state.get("strat_id"),
                       "lidar_montage": shared.cfg.get("lidar", {}).get("montage")})
         print(f"[LOGGER] Boîte noire : {self.chemin}")
         self.thread = threading.Thread(target=self._loop, daemon=True, name="boite_noire")

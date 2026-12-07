@@ -69,7 +69,7 @@ type Pierre struct {
 	Nb    int     `json:"nb"` // pierres dans la pile (hauteur du tag / 110 mm)
 }
 
-// Robot adverse vu par la caméra zénithale (repère table, mm) : planificateur du robot
+// Robot adverse vu par la caméra zénithale (repère table, mm) : carte, boîte noire du robot
 type Adversaire struct {
 	ID    int     `json:"id"`
 	X     float64 `json:"x"`
@@ -94,7 +94,6 @@ type FullState struct {
 
 	// Miroir de l'état publié par le robot (robot_state, cf. robotstate.go)
 	TiretteMsg    string            `json:"tirette_msg"`
-	StratMode     string            `json:"strat_mode"`
 	StaticStrat   interface{}       `json:"static_strat"`
 	StratID       interface{}       `json:"strat_id"`
 	TestMode      bool              `json:"test_mode"`

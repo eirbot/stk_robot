@@ -95,7 +95,7 @@ class TestIntegrationRobot(unittest.TestCase):
         cfg_path = os.path.join(cls.tmp.name, "config.json")
         with open(os.path.join(RASP, "config.json"), encoding="utf-8") as f:
             cfg = json.load(f)
-        cfg.update({"team": "BLEUE", "strat_mode": "STATIC", "static_strat": "test_integration",
+        cfg.update({"team": "BLEUE", "static_strat": "test_integration",
                     "test_mode": False, "music_enabled": False,
                     "audio": {**cfg.get("audio", {}), "enabled": False},
                     "vision_odom": {**cfg.get("vision_odom", {}), "enregistrer": False}})

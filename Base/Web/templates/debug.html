@@ -17,8 +17,8 @@
     <script src="/static/js/win95.js?v=15" defer></script>
     <script src="/static/js/tux.js?v=1" defer></script>
     <!-- Page Debug : un fichier par sujet (static/js/debug/), portée globale partagée -->
-    <script src="/static/js/debug/page.js?v=2" defer></script>
-    <script src="/static/js/debug/reglages.js?v=2" defer></script>
+    <script src="/static/js/debug/page.js?v=3" defer></script>
+    <script src="/static/js/debug/reglages.js?v=3" defer></script>
     <script src="/static/js/debug/journaux.js?v=2" defer></script>
     <script src="/static/js/debug/maintenance.js?v=1" defer></script>
     <script src="/static/js/debug/diagnostic.js?v=1" defer></script>
@@ -54,16 +54,8 @@
             <div class="card">
                 <h2 class="card-title">Stratégie &amp; modules</h2>
                 <div class="stack">
-                    <div class="field">
-                        <label class="field-label" for="strat-mode">Mode stratégie</label>
-                        <select id="strat-mode" onchange="updateStratConfig()">
-                            <option value="DYNAMIC">Dynamique (Auto)</option>
-                            <option value="STATIC">Statique (Blockly)</option>
-                        </select>
-                    </div>
-
-                    <div id="static-strat-box" class="field" style="display:none;">
-                        <label class="field-label" for="strat-select">Fichier Blockly</label>
+                    <div id="static-strat-box" class="field">
+                        <label class="field-label" for="strat-select">Stratégie (fichier Blockly)</label>
                         <select id="strat-select" onchange="updateStratConfig()">
                             <option value="" disabled selected>Chargement...</option>
                         </select>

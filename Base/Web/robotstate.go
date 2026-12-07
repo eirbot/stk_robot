@@ -79,7 +79,6 @@ func applyRobotSnapshot(snap RobotSnapshot) {
 		globalState.TimerStr = snapString(s, "timer_str", globalState.TimerStr)
 		globalState.Team = snapString(s, "team", globalState.Team)
 		globalState.TiretteMsg = snapString(s, "tirette_msg", globalState.TiretteMsg)
-		globalState.StratMode = snapString(s, "strat_mode", globalState.StratMode)
 		globalState.StaticStrat = s["static_strat"]
 		globalState.StratID = s["strat_id"]
 		globalState.TestMode = snapBool(s, "test_mode", globalState.TestMode)

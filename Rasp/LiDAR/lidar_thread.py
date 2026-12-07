@@ -8,7 +8,7 @@ gens autour de la table), pas les pierres. Distances = de balise à balise, donc
 
 Config `lidar` : `montage` (cf. core/obstacles.py), `filtre_table` (True : points hors de la table
 ignorés quand la pose est fiable), `marge_table_mm`. Les points restants (repère table) sont
-publiés dans shared.lidar_points pour le planificateur et la boîte noire.
+publiés dans shared.lidar_points pour la carte et la boîte noire.
 
 Le thread lance / arrête aussi le driver C++ selon `lidar_mode` (OFF : capteur arrêté).
 """
@@ -72,7 +72,6 @@ class LidarCollisionThread(threading.Thread):
         shared.lidar_points = [(round(x), round(y)) for _, x, y in obstacles.sector_points(scan, pose, montage)] \
             if pose is not None else []
         shared.lidar_points_t = now
-        shared.navigateur.observer_lidar(shared.lidar_points, now)
         return scan
 
     def _send_frame(self, scan):
