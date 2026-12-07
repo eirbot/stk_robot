@@ -81,32 +81,67 @@ import pose_table  # noqa: E402  (Base/Vision : pose par les tags de table, sans
 
 # Méthode de la pose envoyée au robot : "table" (pose_table.py, échelle par la géométrie de la table)
 # (essai 1 m du 2026-12-05 : +0,3 %) ou "historique" (computePosition : distances déduites de la taille
-# apparente des tags, +7 % sur le même essai). Adversaires et pierres : encore par computePosition.
+# apparente des tags, +7 % sur le même essai). Adversaires et pierres suivent la même méthode.
 METHODE_POSE = os.environ.get("VISION_METHODE", "table")
 CAP_TAG_ROBOT_DEG = float(os.environ.get("VISION_CAP_TAG_ROBOT_DEG", "0"))   # bord 0->1 du tag / avant du robot
 _orientations_table = {}
 
 
+# Tag des robots adverses : même support réglementaire que le nôtre, donc même hauteur par défaut
+HAUTEUR_TAG_ADVERSAIRE_MM = float(os.environ.get("VISION_HAUTEUR_TAG_ADVERSAIRE_MM", str(pose_table.HAUTEUR_TAG_ROBOT_MM)))
+
+
 def pose_par_table(image, ids, corners, params):
-    """(robot (x, y, theta) ou None, infos de contrôle) par pose_table ; None, {} si moins de 2 tags de table."""
+    """(robot (x, y, theta) ou None, infos de contrôle, scène) par pose_table ; scène = (ids, coins affinés,
+    caméra, K, dist) pour les adversaires et les pierres, None si la caméra n'est pas située (< 2 tags de table)."""
     ids = [int(i) for i in ids]
     if sum(i in TABLE_TAG_IDS for i in ids) < 2:
-        return None, {}
+        return None, {}, None
     gris = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
     coins = pose_table.affiner_coins(gris, np.asarray(corners).reshape(-1, 4, 2))
     K, dist = params["cameraMatrix"], params["distCoeffs"]
     cam = pose_table.pose_camera(ids, coins, K, dist, _orientations_table or None)
     if cam is None:
-        return None, {}
+        return None, {}, None
     if len(cam["orientations"]) == 4:
         _orientations_table.update(cam["orientations"])
     infos = {"camera_mm": [round(v) for v in cam["position_mm"]], "erreur_px": round(cam["erreur_px"], 2)}
-    if cam["erreur_px"] > pose_table.ERREUR_MAX_PX or TAG_ID_ROBOT not in ids:
-        return None, infos
+    if cam["erreur_px"] > pose_table.ERREUR_MAX_PX:
+        return None, infos, None
+    scene = (ids, coins, cam, K, dist)
+    if TAG_ID_ROBOT not in ids:
+        return None, infos, scene
     x, y, theta, cote = pose_table.pose_robot(coins[ids.index(TAG_ID_ROBOT)], cam, K, dist,
                                               cap_offset_deg=CAP_TAG_ROBOT_DEG)
     infos["cote_tag_robot_mm"] = round(cote, 1)   # contrôle : ~70 (un peu moins : bords détectés à l'intérieur)
-    return (x, y, theta), infos
+    return (x, y, theta), infos, scene
+
+
+def adversaires_par_table(scene):
+    """Robots adverses (tags ADVERSAIRE_TAG_IDS) : centre du tag par les rayons sur son plan, repère table/robot."""
+    ids, coins, cam, K, dist = scene
+    out = []
+    for k, i in enumerate(ids):
+        if i in ADVERSAIRE_TAG_IDS:
+            x, y, cap, _, _ = pose_table.tag_a_plat(coins[k], cam, K, dist, HAUTEUR_TAG_ADVERSAIRE_MM)
+            out.append({"id": i, "x": round(x, 1), "y": round(y, 1), "theta": round((cap + 180) % 360 - 180, 1)})
+    return out
+
+
+def pierres_par_table(scene):
+    """Piles de pierres (tag 13 sur le dessus) : [{x, y, z, theta, nb}], theta = axe long de la boîte."""
+    ids, coins, cam, K, dist = scene
+    out = []
+    for k, i in enumerate(ids):
+        if i != TAG_ID_PIERRE:
+            continue
+        r = pose_table.pile_de_pierres(coins[k], cam, K, dist, TAILLE_TAG_PIERRE_MM, HAUTEUR_PIERRE_MM)
+        if r is None or any(math.hypot(r[0] - p["x"], r[1] - p["y"]) < 80 for p in out):
+            continue
+        x, y, cap, nb = r
+        out.append({"x": round(x, 1), "y": round(y, 1), "z": nb * HAUTEUR_PIERRE_MM,
+                    "theta": round((cap + PIERRE_AXE_TAG_DEG + 180) % 360 - 180, 1), "nb": nb})
+    return out
 
 
 def _vers_table(compute_pos, pos_monde, R_monde_tag):
@@ -635,9 +670,10 @@ def main():
                 robot = table_to_base(result[0], float(result[1]))
         robot_historique = robot
         try:
-            robot_table, infos_table = pose_par_table(detector.image, raw_ids, corners, detector.cameraParams)
+            robot_table, infos_table, scene_table = pose_par_table(detector.image, raw_ids, corners,
+                                                                   detector.cameraParams)
         except Exception as e:  # noqa: BLE001
-            robot_table, infos_table = None, {"erreur": str(e)}
+            robot_table, infos_table, scene_table = None, {"erreur": str(e)}, None
         if METHODE_POSE == "table":
             robot = robot_table
 
@@ -648,10 +684,14 @@ def main():
             compute_pos.viewer.sync()
 
         if robot is not None:
+            if METHODE_POSE == "table":
+                adversaires, pierres = adversaires_par_table(scene_table), pierres_par_table(scene_table)
+            else:
+                adversaires = adversaires_table(compute_pos)
+                pierres = pierres_table(compute_pos, detector.detectedArucos, known_ids)
             msg = {"type": "vision_update",
                    "data": {"x": robot[0], "y": robot[1], "theta": robot[2], "detected": True,
-                            "adversaires": adversaires_table(compute_pos),
-                            "pierres": pierres_table(compute_pos, detector.detectedArucos, known_ids)}}
+                            "adversaires": adversaires, "pierres": pierres}}
             try:
                 push.send_json(msg, flags=zmq.NOBLOCK)
             except zmq.Again:

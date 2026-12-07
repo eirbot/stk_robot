@@ -85,6 +85,29 @@ class TestPoseTable(unittest.TestCase):
         self.assertIsNotNone(cam)
         np.testing.assert_allclose(cam["position_mm"], [-20, 200, 1540], atol=5.0)
 
+    def test_pile_de_pierres(self):
+        """Hauteur de la pile déduite de la taille du tag (50 mm), position exacte par les rayons sur ce plan."""
+        ids, coins = scene()
+        cam = pt.pose_camera(ids, coins, K, DIST)
+        for nb, (x, y, cap) in ((1, (1500.0, -1000.0, 20.0)), (3, (700.0, 1100.0, -60.0)), (6, (1000.0, 0.0, 90.0))):
+            t = math.radians(cap)
+            R = np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
+            base = np.array([[-25.0, 25.0], [25.0, 25.0], [25.0, -25.0], [-25.0, -25.0]])
+            tag = np.column_stack([base @ R.T + (x, y), np.full(4, nb * 110.0)])
+            px = projeter(tag, *camera()) + np.random.default_rng(nb).normal(0, 0.3, (4, 2))
+            with self.subTest(nb=nb):
+                r = pt.pile_de_pierres(px, cam, K, DIST, 50.0)
+                self.assertEqual(r[3], nb)
+                self.assertAlmostEqual(r[0], x, delta=3)
+                self.assertAlmostEqual(r[1], y, delta=3)
+                self.assertAlmostEqual(r[2], cap, delta=1)
+
+    def test_pierre_vue_de_cote_ignoree(self):
+        ids, coins = scene()
+        cam = pt.pose_camera(ids, coins, K, DIST)
+        tag = np.array([[1200.0, -25.0, 80.0], [1200.0, 25.0, 80.0], [1200.0, 25.0, 30.0], [1200.0, -25.0, 30.0]])
+        self.assertIsNone(pt.pile_de_pierres(projeter(tag, *camera()), cam, K, DIST, 50.0))
+
     def test_pas_assez_de_tags(self):
         ids, coins = scene()
         self.assertIsNone(pt.pose_camera([20, 2], coins[[0, 4]], K, DIST))

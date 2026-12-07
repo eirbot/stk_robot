@@ -95,18 +95,44 @@ def rayons_sur_plan(points_img, cam, K, dist, z_mm):
     return o + d * s[:, None]
 
 
+def tag_a_plat(coins_tag, cam, K, dist, hauteur_mm):
+    """Tag posé à plat à hauteur_mm : centre (x, y), cap degrés (bord coin 0 -> coin 1), côté moyen (mm) et
+    régularité (plus petit côté / plus grand : ~1 pour un tag bien à plat, moins s'il est de biais)."""
+    q = rayons_sur_plan(np.asarray(coins_tag).reshape(4, 2), cam, K, dist, hauteur_mm)
+    centre = q.mean(axis=0)
+    ax = (q[1] - q[0]) + (q[2] - q[3])          # bord haut + bord bas : direction x du tag
+    cap = math.degrees(math.atan2(ax[1], ax[0]))
+    cotes = np.linalg.norm(q - np.roll(q, 1, axis=0), axis=1)
+    return float(centre[0]), float(centre[1]), cap, float(np.mean(cotes)), float(cotes.min() / cotes.max())
+
+
 def pose_robot(coins_tag_robot, cam, K, dist, hauteur_mm=HAUTEUR_TAG_ROBOT_MM, decalage_mm=DECALAGE_TAG_ROBOT_MM,
                cap_offset_deg=0.0):
     """Pose (x, y, theta degrés) du robot dans le repère table depuis les 4 coins image de son tag.
     cap_offset_deg : angle entre le premier bord du tag (coin 0 -> coin 1) et l'avant du robot."""
-    q = rayons_sur_plan(np.asarray(coins_tag_robot).reshape(4, 2), cam, K, dist, hauteur_mm)
-    centre = q.mean(axis=0)
-    ax = (q[1] - q[0]) + (q[2] - q[3])          # bord haut + bord bas : direction x du tag
-    theta = math.degrees(math.atan2(ax[1], ax[0])) + cap_offset_deg
+    cx, cy, cap, cote, _ = tag_a_plat(coins_tag_robot, cam, K, dist, hauteur_mm)
+    theta = cap + cap_offset_deg
     th = math.radians(theta)
     dx, dy = decalage_mm
-    x = centre[0] - (dx * math.cos(th) - dy * math.sin(th))
-    y = centre[1] - (dx * math.sin(th) + dy * math.cos(th))
+    x = cx - (dx * math.cos(th) - dy * math.sin(th))
+    y = cy - (dx * math.sin(th) + dy * math.cos(th))
     theta = (theta + 180.0) % 360.0 - 180.0
-    cote = float(np.mean(np.linalg.norm(q - np.roll(q, 1, axis=0), axis=1)))
     return x, y, theta, cote
+
+
+def pile_de_pierres(coins_tag, cam, K, dist, cote_tag_mm, hauteur_pierre_mm=110.0, nb_max=6, regularite_min=0.9):
+    """Tag sur le dessus d'une pile de pierres : (x, y, cap degrés, nb) ou None (tag vu de biais : face de côté).
+    La hauteur de la pile n'est pas connue : on garde le nombre de pierres nb (dessus à nb x 110 mm) pour
+    lequel le tag, ramené sur ce plan, a sa vraie taille ; la position vient alors des rayons sur ce plan.
+    Une face de côté, ramenée sur un plan horizontal, donne un rectangle (côtés dans un rapport <= 0,82
+    au bord de la table, synthèse de test_pose_table) : rejetée sous regularite_min."""
+    meilleur = None
+    for nb in range(1, nb_max + 1):
+        x, y, cap, cote, reg = tag_a_plat(coins_tag, cam, K, dist, nb * hauteur_pierre_mm)
+        ecart = abs(cote / cote_tag_mm - 1.0)
+        if meilleur is None or ecart < meilleur[0]:
+            meilleur = (ecart, x, y, cap, nb, reg)
+    _, x, y, cap, nb, reg = meilleur
+    if reg < regularite_min:
+        return None
+    return x, y, (cap + 180.0) % 360.0 - 180.0, nb
