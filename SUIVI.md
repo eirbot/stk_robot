@@ -591,6 +591,13 @@ les refontes sont acceptées.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
 - Déployé le 2026-12-07 (base et robot).
 
+### Tapis de jeu 2027 (2026-12-07)
+- `docu/playmat.zip` (table.svg, table_FINALE_1.0.pdf, game_elements.svg, accessoires) -> `Base/Web/static/img/table_2027.jpg`
+  (3000 x 2000, depuis le PDF) : fond de la simulation Blockly et texture de la carte 3D (remplace celle du modèle
+  MuJoCo de vision_deporte via `EirbotMujoco.load(..., {textures})`, sous-module intact). Même disposition que 2026 :
+  tags de table aux mêmes places, rien à changer pour la vision. Déployé sur la base (fichiers statiques, pas de
+  recompilation). Reste en 2026 : la page Règles (`static/img/regles/`) et le viewer MuJoCo de la base.
+
 ### Horloges et vision adversaires / pierres (2026-12-07)
 - **Horloges** : ni la base (RTC en 2023 au démarrage) ni le robot n'ont internet. Chaque page de l'IHM
   (`theme.js`) envoie l'heure du navigateur (`POST /api/heure`, `Base/Web/heure.go`) ; écart > 30 s : la base se
