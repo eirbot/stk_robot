@@ -6,6 +6,7 @@ import subprocess
 import time
 import hardware
 import ihm.shared as shared
+from core.localisation import image_en_retard
 from utils.system_info import get_voltage_float, get_battery_current, get_ip
 
 def _read_code_version():
@@ -40,6 +41,7 @@ class ZmqClient(threading.Thread):
         
         self.running = True
         self._last_refusal = 0.0
+        self._derniere_image = 0.0   # réception de la dernière image caméra (images en retard)
         self.last_sent_state = {}
         self.last_publish_time = 0.0
         self.force_publish = True
@@ -246,7 +248,8 @@ class ZmqClient(threading.Thread):
         except (KeyError, TypeError, ValueError):
             return
         shared.vision_poses.append(mesure)
-        self._fuse_camera(mesure)
+        dt, self._derniere_image = mesure[0] - self._derniere_image, mesure[0]
+        self._fuse_camera(mesure, fusionner=not image_en_retard(dt))
         # Robots adverses vus par la même image (Base/Vision/vision_deporte_worker.py)
         for adv in payload.get("adversaires") or []:
             try:
@@ -278,13 +281,13 @@ class ZmqClient(threading.Thread):
                 shared.send_log("Odométrie = caméra : échec (robot vu par la caméra et immobile ?)", "err")
         threading.Thread(target=recaler, daemon=True, name="recalage_camera").start()
 
-    def _fuse_camera(self, mesure):
+    def _fuse_camera(self, mesure, fusionner=True):
         """Pose caméra zénithale -> correction continue de la pose (core/localisation.py)."""
         from core import frames
         repere = shared.cfg.get("vision_odom", {}).get("repere", {})
         x, y, theta = frames.apply_camera_repere(mesure[1], mesure[2], mesure[3], repere)
         shared.loc_log.write("c", mesure[0], x, y, theta)
-        if not shared.loc.enabled() or shared.loc.pose() is None:
+        if not fusionner or not shared.loc.enabled() or shared.loc.pose() is None:
             return
         if shared.loc.on_camera(mesure[0], x, y, theta)["ok"]:
             shared.refresh_robot_pos()

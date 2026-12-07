@@ -1,0 +1,12 @@
+#!/bin/sh
+# NetworkManager (dispatcher.d) : coupe le « bgscan » de wpa_supplicant à chaque connexion Wi-Fi du robot.
+# NetworkManager règle bgscan = simple:30:-70:86400 (balayage toutes les 30 s si le signal est sous -70 dBm,
+# une fois par jour sinon) ; le pilote de la clé Wi-Fi (rtl8852cu) ne remonte pas la force du signal, d'où un
+# balayage des 64 canaux toutes les 30 s : 2 s sans aucun paquet, puis une rafale (caméra zénithale reçue en
+# retard, fusion et calibration faussées ; mesuré le 2026-12-07). Le robot ne change pas de point d'accès en
+# cours de route : sans bgscan, il ne balaie plus qu'à la reconnexion. Installé par Rasp/init.sh.
+[ "$2" = "up" ] || exit 0
+case "$1" in wl*) ;; *) exit 0 ;; esac
+id=$(wpa_cli -i "$1" status 2>/dev/null | sed -n 's/^id=//p')
+[ -n "$id" ] && wpa_cli -i "$1" set_network "$id" bgscan '""' >/dev/null
+exit 0

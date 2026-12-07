@@ -64,6 +64,8 @@ WantedBy=multi-user.target
 EOF
 
 sudo systemctl daemon-reload
+# Wi-Fi : pas de balayage périodique (2 s sans paquets toutes les 30 s), cf. le script
+sudo install -m 755 -o root -g root "$PROJECT_DIR/systemd/90-stk-wifi-sans-bgscan" /etc/NetworkManager/dispatcher.d/
 sudo systemctl enable robot_launcher.service
 sudo systemctl restart robot_launcher.service
 echo " -> Service robot_launcher installé et redémarré."

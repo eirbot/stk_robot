@@ -15,8 +15,9 @@ VRAI = {"latence": 0.25, "gigue": 0.02, "cam_mm": 6.0, "cam_deg": 0.8,
         "echelle_d": 1.02, "echelle_r": 0.99}
 
 
-def enregistrement(seed=3, duree=150.0):
-    """Robot qui tourne, roule, s'arrête ; odométrie à 50 Hz, caméra à 15 Hz en retard."""
+def enregistrement(seed=3, duree=150.0, trous_wifi=False):
+    """Robot qui tourne, roule, s'arrête ; odométrie à 50 Hz, caméra à 15 Hz en retard.
+    trous_wifi : toutes les 32 s, 2 s sans réception puis les images en attente d'un coup (robot, 2026-12-07)."""
     rng = random.Random(seed)
     vrai = [1000.0, 0.0, 0.0]
     odo = list(vrai)
@@ -69,6 +70,8 @@ def enregistrement(seed=3, duree=150.0):
             prochain_img = t + 1 / 15
             p = passe[-1][1]
             t_recu = t + VRAI["latence"] + rng.gauss(0, VRAI["gigue"])
+            if trous_wifi and 10.0 <= t_recu % 32.0 < 12.0:
+                t_recu += 12.0 - t_recu % 32.0 + rng.uniform(0, 0.005)   # rafale à la fin du trou
             events.append(("c", t_recu, p[0] + rng.gauss(0, VRAI["cam_mm"]), p[1] + rng.gauss(0, VRAI["cam_mm"]),
                            rf.angle_diff_deg(p[2] + rng.gauss(0, VRAI["cam_deg"]), 0)))
     events.sort(key=lambda e: e[1])
@@ -92,6 +95,13 @@ class TestReglerFusion(unittest.TestCase):
     def test_echelles(self):
         d = self.rapport["derive"]
         # échelle = caméra / odométrie : l'inverse de l'erreur de l'odométrie
+        self.assertAlmostEqual(d["echelle_distance"], 1 / VRAI["echelle_d"], delta=0.005)
+        self.assertAlmostEqual(d["echelle_rotation"], 1 / VRAI["echelle_r"], delta=0.01)
+
+    def test_rafales_apres_trous_wifi_ignorees(self):
+        _, rapport = rf.analyser(enregistrement(trous_wifi=True), {"latence_s": 0.5})
+        d = rapport["derive"]
+        self.assertAlmostEqual(rapport["latence_s"], VRAI["latence"], delta=0.03)
         self.assertAlmostEqual(d["echelle_distance"], 1 / VRAI["echelle_d"], delta=0.005)
         self.assertAlmostEqual(d["echelle_rotation"], 1 / VRAI["echelle_r"], delta=0.01)
 

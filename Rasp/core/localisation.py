@@ -51,6 +51,15 @@ DEFAULTS = {
 }
 
 HISTORY_S = 2.0          # historique d'odométrie gardé pour la compensation de latence
+# Images caméra datées à la réception : après un trou du réseau (Wi-Fi bloqué 2 s, 2026-12-07), les images en
+# attente arrivent en rafale, toutes en retard. Écartées : la première après un trou et celles de la rafale.
+RAFALE_S = 0.015
+TROU_S = 0.5
+
+
+def image_en_retard(dt_s):
+    """dt_s : temps depuis la réception de l'image caméra précédente."""
+    return dt_s < RAFALE_S or dt_s > TROU_S
 P_MAX_MM2 = 500.0 ** 2   # plafonds de variance : au-delà, l'estimation ne veut plus rien dire
 P_MAX_DEG2 = 45.0 ** 2
 

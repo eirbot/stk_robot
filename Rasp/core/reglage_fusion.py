@@ -9,7 +9,7 @@ import bisect
 import math
 
 from core.frames import angle_diff_deg
-from core.localisation import DEFAULTS, Localisation
+from core.localisation import DEFAULTS, Localisation, image_en_retard
 
 FENETRE_S = 0.6        # écart entre deux images comparées
 FENETRE_LONGUE_S = 2.0  # pour la dérive (plus de distance, moins de bruit caméra relatif)
@@ -100,7 +100,15 @@ class Odo:
 
 
 def cameras(events):
-    return [e[1:] for e in events if e[0] == "c"]
+    """Images caméra, sans celles reçues en retard (rafale après un trou du réseau, cf. image_en_retard)."""
+    out, prec = [], None
+    for e in events:
+        if e[0] != "c":
+            continue
+        if prec is not None and not image_en_retard(e[1] - prec):
+            out.append(e[1:])
+        prec = e[1]
+    return out
 
 
 def _pairs(cams, fenetre):
@@ -234,7 +242,7 @@ def estimer_derive(odo, cams, latence, sig_cam_mm, sig_cam_deg):
 # --- Rejeu ---
 def rejouer(events, cfg):
     loc = Localisation(lambda: cfg)
-    nis, started = [], False
+    nis, started, prec_cam = [], False, None
     for kind, t, x, y, th in events:
         if kind == "s":
             loc.reset((x, y, th), t=t)
@@ -244,7 +252,11 @@ def rejouer(events, cfg):
                 loc.reset((x, y, th), t=t)   # pas de set_pos enregistré : on part de l'odométrie
                 started = True
             loc.on_odom(t, x, y, th)
-        elif kind == "c" and started:
+        elif kind == "c":
+            en_retard = prec_cam is None or image_en_retard(t - prec_cam)   # comme ihm/zmq_client.py
+            prec_cam = t
+            if not started or en_retard:
+                continue
             r = loc.on_camera(t, x, y, th)
             if r["ok"]:
                 nis.append(r["nis"])

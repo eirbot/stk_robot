@@ -607,6 +607,16 @@ les refontes sont acceptées.
   en Y -0,16 %, 3 tours -0,03 %, centre de rotation stable à ~8 mm. Reste une dérive de cap de 0,7 à 1,8°/m vers la
   gauche (poids), à reprendre quand le robot sera équilibré. Un premier essai en Y a donné +21° de cap : non
   reproduit ensuite (cause inconnue, patinage ?).
+- **Calibration lente (19:50) d'abord incohérente** (distances +4,2 %, odo_sigma 150 mm/m) : le Wi-Fi du robot se
+  coupait **2 s toutes les 32 s** (balayage des 64 canaux par `wpa_supplicant`, `bgscan simple:30:-70:86400` : le pilote
+  `rtl8852cu` ne remonte pas le signal, -22 dBm en réalité). Les images caméra en attente arrivaient en rafale, datées
+  à la réception -> comparées à la mauvaise odométrie. La base, elle, envoyait régulièrement (vérifié depuis le PC).
+  Corrigé : `bgscan` coupé (à chaud, et script `Rasp/systemd/90-stk-wifi-sans-bgscan` pour NetworkManager, installé
+  par `init.sh` ; **pas encore installé sur le robot**, cf. À faire) ; images en retard (< 15 ms après la précédente
+  ou > 0,5 s de trou) écartées de la fusion (`zmq_client`), de l'analyse et du rejeu (`localisation.image_en_retard`,
+  testé). Analyse refaite : distances -0,26 %, rotations +0,23 % (cohérent avec les essais 1 m, firmware inchangé),
+  latence 0,076 s, bruit caméra 0,22 mm / 0,08°. **Appliqué sur le robot** (config.json, seulement là) :
+  latence 0,076, odo_sigma 2,6 mm/m (au lieu de 12,5), 0,67°/m, 0,82°/tour.
 - Coupures par le watchdog de l'ESP (« liaison Rasp perdue > 300 ms ») : une au moment où le robot s'est remis à
   l'heure, deux autres sans doute pendant le flash. Pas gênant hors match, mais à vérifier qu'un `date -s` ne
   bloque pas la Rasp (la remise à l'heure n'a lieu que hors match).
@@ -631,13 +641,10 @@ les refontes sont acceptées.
       contre mètre ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
-- [ ] Fusion : `vision_odom.odo_sigma_mm_par_m` (12,5, config.json du robot) date d'avant la correction du
-      diamètre. Calibration lente relancée le 2026-12-07 19:50 (carré 400 autour de (1000, 0), 177 s, 3 337 images) :
-      résultat **incohérent, non appliqué** : distances +4,2 %, rotations +2,4 %, odo_sigma 150 mm/m et 11°/m,
-      facteur diamètre 0,96, alors que les essais 1 m dédiés donnent -0,02 / -0,16 % et la rotation -0,03 %. Pose
-      finale odo contre caméra : seulement ~30 mm et ~6° d'écart sur toute la séquence. Bruit caméra 0,22 mm / 0,08°,
-      latence 0,075 s (inchangés). -> examiner `core/reglage_fusion.analyser` (estimation des distances / rotations
-      par incréments) sur `logs/localisation/loc_2026-12-07_19-36-47.csv` (après le dernier `s`) avant de s'y fier.
+- [ ] **Wi-Fi du robot** : installer une fois le script qui coupe le balayage périodique (cf. Fait 2026-12-07) :
+      `ssh robot 'sudo install -m 755 -o root -g root ~/Documents/robot_stk/systemd/90-stk-wifi-sans-bgscan /etc/NetworkManager/dispatcher.d/'`
+      puis vérifier : `ssh robot 'timeout 70 /sbin/iw event -t | grep -c "scan started"'` -> 0 (aujourd'hui coupé
+      à la main jusqu'à la prochaine reconnexion).
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
