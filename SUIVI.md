@@ -5,13 +5,15 @@ les refontes sont acceptées.
 
 ## État du dépôt
 
-- **2026-12-05 (vinyle posé, robot sur patins)** : tout est commité et poussé sur `base_deporte`.
-  **Base** : `Base/Vision/` (vision_deporte_worker.py, pose_table.py, calibrer_objectif.py) copié par scp (la base
-  n'a pas accès à GitHub : son dépôt git est en retard, ne pas y faire de `git pull` sans réseau) ; nouvelle
-  calibration de l'objectif (`cameraParams.npz` du sous-module, sur la base seulement) ; `~/.config/uv/uv.toml`
-  `offline = true` ; `based` dans le groupe `video` ; horloge remise à l'heure. Base Go non recompilée (inchangée).
-  **Robot** : code Rasp déployé (deploy.sh, commit 7e4863c + zmq_client vitesse), **ESP moteurs flashé (8f966dc)**,
-  réglages vision_odom de la calibration lente dans son config.json (seulement là). Pages utiles :
+- **2026-12-07** : tout est commité, poussé (`base_deporte`) **et déployé** (base et robot à 0bc0eb9).
+  **Base** : dépôt à jour par `git bundle` (pas de GitHub sur la base : `git bundle create f.bundle <commit base>..base_deporte`,
+  scp, `git pull ~/f.bundle base_deporte`), Go recompilé ; calibration de l'objectif (`cameraParams.npz` du
+  sous-module, sur la base seulement) ; `~/.config/uv/uv.toml` `offline = true` ; `based` dans le groupe `video`.
+  **À faire une fois** : `ssh -t base 'sudo ~/Documents/stk_robot/Base/install_service.sh'` (installe
+  `stk_heure` + règle sudoers pour la remise à l'heure automatique ; sans ça elle échoue, cf. journal `[HEURE]`).
+  **Robot** : code Rasp déployé (deploy.sh ; les fichiers supprimés du dépôt ont été retirés à la main :
+  deploy.sh ne supprime rien), **ESP moteurs flashé (8f966dc)**, réglages vision_odom de la calibration lente
+  dans son config.json (seulement là). Pages utiles :
   http://stk.eirbot:8082/calib (photos de calibration), `/api/status` (8082 : poses `table` / `historique`).
   PC : `/etc/hosts` contient stk/base/robot.eirbot (systemd-resolved bloquait le domaine `.eirbot`).
 
@@ -587,9 +589,19 @@ les refontes sont acceptées.
   `si_temps`, durées apprises ; `executer_retour` fait maintenant un `goto`), suivi des adversaires vus par la
   caméra (`shared.adversaires`, boîte noire / Replay). Replay sait encore afficher les `plan` des anciennes boîtes noires.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
-- **Pas encore déployé** (commits c7e0868 + 743801a ; c7e0868 seul est incomplet) : robot éteint ; base : Go modifié
-  -> `./Base/build.sh` sur la base. La base n'a pas GitHub : passer par un `git bundle` (ou rsync) et remettre
-  d'abord les fichiers `Base/Vision/*.py` copiés par scp (`git checkout --`) pour que le pull passe.
+- Déployé le 2026-12-07 (base et robot).
+
+### Horloges et vision adversaires / pierres (2026-12-07)
+- **Horloges** : ni la base (RTC en 2023 au démarrage) ni le robot n'ont internet. Chaque page de l'IHM
+  (`theme.js`) envoie l'heure du navigateur (`POST /api/heure`, `Base/Web/heure.go`) ; écart > 30 s : la base se
+  met à l'heure (`sudo stk_heure`, installé par `install_service.sh`) puis l'envoie au robot (message `heure`), qui
+  se met à l'heure hors match seulement (chrono en `time.time()`). L'écran du robot n'est pas une source.
+- **Adversaires et pierres par `pose_table`** (plus par la taille apparente des tags, +5-7 %) : adversaires =
+  centre du tag par les rayons sur le plan de leur tag (`VISION_HAUTEUR_TAG_ADVERSAIRE_MM`, 453 par défaut :
+  à vérifier dans le règlement) ; pierres = nombre de la pile (plan à nb x 110 mm où le tag a sa vraie taille,
+  `VISION_TAG_PIERRE_MM` 50 à mesurer), position par les rayons sur ce plan, faces de côté rejetées. Testé sur
+  images synthétiques ; pas encore avec un vrai tag adverse ou une vraie pierre.
+- Roues : l'équipe confirme qu'elles sont symétriques ; la dérive vient du poids (robot plus lourd à gauche).
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
@@ -604,16 +616,18 @@ les refontes sont acceptées.
 - [ ] Calibration auto (sur une surface qui accroche) (Debug > Robot), essai LiDAR gauche/droite (point 3 des
       essais), évitement réel (arrêt LiDAR), `aligner_tag`, match complet avec tirette.
 - [ ] Rotation sur place : déplacement de ~40 mm du point suivi (voir Intégration 2026-10-27), sans doute le glissement.
-- [ ] Base : ajouter `based` au groupe `video`, remettre l'horloge à l'heure.
+- [ ] Base : lancer une fois `sudo Base/install_service.sh` (remise à l'heure automatique), puis ouvrir une page
+      de l'IHM depuis un PC : journal base `[HEURE] Base remise à l'heure`, `date` sur le robot juste.
 - [ ] Après les pièces en alu (patins posés 2026-12-05) : refaire l'essai 1 m (odo vs caméra, échelle corrigée) puis la calibration lente.
-- [ ] Porter adversaires / pierres sur `pose_table` ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
+- [ ] Vision : poser un tag adverse (1-10) et une pierre (tag 13, piles de 1 à 3) : position sur la carte 3D
+      contre mètre ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
-- [ ] **Prochaine étape** : vérifier quand même la roue gauche (roulement, moyeu, voile ; le freinage vient sans doute surtout du poids),
-      puis `tools/essai_metre.py 1000 -600 90 1000 400 90 0.3 --recaler` (et à 1,0). Si la dérive (~1,5°/m à
+- [ ] **Quand le robot sera équilibré** (roues symétriques, confirmé le 2026-12-07) :
+      `tools/essai_metre.py 1000 -600 90 1000 400 90 0.3 --recaler` (et à 1,0). Si la dérive (~1,5°/m à
       droite) et le -1,4 % restent : diamètre par roue dans le firmware (gauche ~x1,018, droite ~x1,009, à
       recalculer). Ensuite seulement, éventuellement accélération 450 -> ~300 si le glissement en pleine vitesse
       (~2° de plus qu'à 0,3) gêne.
