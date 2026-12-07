@@ -632,7 +632,12 @@ les refontes sont acceptées.
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
 - [ ] Fusion : `vision_odom.odo_sigma_mm_par_m` (12,5, config.json du robot) date d'avant la correction du
-      diamètre : relancer la calibration lente pour l'abaisser.
+      diamètre. Calibration lente relancée le 2026-12-07 19:50 (carré 400 autour de (1000, 0), 177 s, 3 337 images) :
+      résultat **incohérent, non appliqué** : distances +4,2 %, rotations +2,4 %, odo_sigma 150 mm/m et 11°/m,
+      facteur diamètre 0,96, alors que les essais 1 m dédiés donnent -0,02 / -0,16 % et la rotation -0,03 %. Pose
+      finale odo contre caméra : seulement ~30 mm et ~6° d'écart sur toute la séquence. Bruit caméra 0,22 mm / 0,08°,
+      latence 0,075 s (inchangés). -> examiner `core/reglage_fusion.analyser` (estimation des distances / rotations
+      par incréments) sur `logs/localisation/loc_2026-12-07_19-36-47.csv` (après le dernier `s`) avant de s'y fier.
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
