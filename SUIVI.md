@@ -587,6 +587,9 @@ les refontes sont acceptées.
   `si_temps`, durées apprises ; `executer_retour` fait maintenant un `goto`), suivi des adversaires vus par la
   caméra (`shared.adversaires`, boîte noire / Replay). Replay sait encore afficher les `plan` des anciennes boîtes noires.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
+- **Pas encore déployé** (commits c7e0868 + 743801a ; c7e0868 seul est incomplet) : robot éteint ; base : Go modifié
+  -> `./Base/build.sh` sur la base. La base n'a pas GitHub : passer par un `git bundle` (ou rsync) et remettre
+  d'abord les fichiers `Base/Vision/*.py` copiés par scp (`git checkout --`) pour que le pull passe.
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
