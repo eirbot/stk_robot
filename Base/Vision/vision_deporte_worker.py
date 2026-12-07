@@ -78,6 +78,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Rasp"))
 from core.frames import camera_to_table  # noqa: E402
 
 import pose_table  # noqa: E402  (Base/Vision : pose par les tags de table, sans taille apparente)
+import video_match  # noqa: E402  (vidéos du match, brute et avec l'interface)
 
 # Méthode de la pose envoyée au robot : "table" (pose_table.py, échelle par la géométrie de la table)
 # (essai 1 m du 2026-12-05 : +0,3 %) ou "historique" (computePosition : distances déduites de la taille
@@ -359,6 +360,7 @@ class StreamFrameBuffer:
 
 
 frame_buffer = StreamFrameBuffer()
+enregistreur = video_match.EnregistreurMatch()
 
 
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
@@ -430,6 +432,16 @@ class VisionHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        elif path == "/api/record":
+            # Vidéos du match : appelé par base_stk (Base/Web/video.go) au début et à la fin du match
+            cmd = query.get("cmd", [""])[0]
+            if cmd == "start":
+                self._json(enregistreur.demarrer(query.get("nom", [""])[0]))
+            elif cmd == "stop":
+                self._json(enregistreur.arreter())
+            else:
+                self._json(enregistreur.etat())
 
         elif path == "/api/capture":
             self._json(frame_buffer.request_capture())
@@ -738,6 +750,12 @@ def main():
 
         raw = detector.image
         annotated = annotate(raw.copy(), corners, raw_ids, robot, fps, preset_key, table_seen)
+        if enregistreur.actif:
+            if TAG_ID_ROBOT in raw_ids:
+                centre = np.asarray(corners[raw_ids.index(TAG_ID_ROBOT)]).reshape(4, 2).mean(axis=0)
+                enregistreur.trajectoire.append((int(centre[0]), int(centre[1])))
+            enregistreur.dessiner_trajectoire(annotated)
+            enregistreur.ajouter(raw, annotated)
         frame_buffer.update(raw, annotated, {
             "connected": True,
             "simulated": False,
@@ -759,6 +777,7 @@ def main():
             "historique": [round(v, 1) for v in robot_historique] if robot_historique else None,
             "table": [round(v, 1) for v in robot_table] if robot_table else None,
             "table_infos": infos_table,
+            "video": enregistreur.etat(),
         })
 
 

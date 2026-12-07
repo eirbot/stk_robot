@@ -17,7 +17,7 @@
     <script src="/static/js/win95.js?v=15" defer></script>
     <script src="/static/js/tux.js?v=1" defer></script>
     <!-- Page Debug : un fichier par sujet (static/js/debug/), portée globale partagée -->
-    <script src="/static/js/debug/page.js?v=3" defer></script>
+    <script src="/static/js/debug/page.js?v=4" defer></script>
     <script src="/static/js/debug/reglages.js?v=3" defer></script>
     <script src="/static/js/debug/journaux.js?v=2" defer></script>
     <script src="/static/js/debug/maintenance.js?v=1" defer></script>
@@ -74,6 +74,11 @@
                     <label class="check">
                         <input type="checkbox" id="test-mode" onchange="updateLidarConfig('test_mode', this.checked)">
                         Mode test (pas d'arrêt à 100 s)
+                    </label>
+
+                    <label class="check" title="Caméra de la base : une vidéo brute et une avec l'interface (tags, robot, trajectoire), dans Base/Vision/videos">
+                        <input type="checkbox" id="video-match" onchange="updateLidarConfig('video_match', this.checked)">
+                        Vidéo du match (brute + interface)
                     </label>
 
                     <div class="toggle-pair">

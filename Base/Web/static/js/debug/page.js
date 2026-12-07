@@ -119,6 +119,8 @@ window.socket.on('state_update', (state) => {
         // Mode test
         const testModeBox = document.getElementById('test-mode');
         if (testModeBox) testModeBox.checked = !!c.test_mode;
+        const videoBox = document.getElementById('video-match');
+        if (videoBox) videoBox.checked = !!c.video_match;
 
         // Stratégie du match (fichier de Rasp/strat/strategies/)
         syncSelect(document.getElementById('strat-select'), c.static_strat || null);

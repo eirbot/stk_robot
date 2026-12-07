@@ -61,6 +61,7 @@ SCHEMA = {
     "team":           ("BLEUE", _one_of("BLEUE", "JAUNE")),
     "static_strat":   (None, _str_or_none),
     "test_mode":      (False, _bool),
+    "video_match":    (False, _bool),   # vidéos du match par la caméra de la base (Base/Web/video.go)
     "lidar_mode":     ("MATCH", _one_of("OFF", "MATCH", "HOMOLOGATION")),
     "music_enabled":  (True, _bool),
     "leds_enabled":   (True, _bool),

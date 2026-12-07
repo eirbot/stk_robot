@@ -22,6 +22,8 @@ Base/Web/.zmq/
 *.fiber.gz
 *.fiber.br
 Base/Vision/build/
+# Vidéos des matchs (video_match.py), sur la base seulement
+Base/Vision/videos/
 Base/Vision/vision_worker
 
 # Binaire du serveur web : recompilé sur la base par Base/build.sh

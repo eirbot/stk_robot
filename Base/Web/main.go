@@ -88,6 +88,7 @@ func main() {
 	// Lancement de l'écoute du robot en tâche de fond
 	go pipelineReceptionRobot()
 	go watchRobotLink()
+	go surveillerVideoMatch()
 
 	// Démarrage automatique du module de vision si la caméra USB est branchée
 	// STK_NO_VISION=1 : pas de démarrage auto de la caméra (tests, PC de dev avec webcam)
