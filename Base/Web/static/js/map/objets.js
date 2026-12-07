@@ -77,7 +77,10 @@ function createTable() {
 // autour de Z puis une translation de +1000 en Y (cf. robotToThree).
 function loadMujocoTable(fallback, gridGroup) {
     if (!window.EirbotMujoco) return;
-    EirbotMujoco.load('/models/table/table.xml', { shadows: true }).then(model => {
+    // Tapis de jeu : celui de l'année (Base/Web/static/img), pas celui du modèle de vision_deporte (2026)
+    EirbotMujoco.load('/models/table/table.xml', {
+        shadows: true, textures: { vinyle_tex: '/static/img/table_2027.jpg?v=1' },
+    }).then(model => {
         model.scale.setScalar(1000);
         model.rotation.z = -Math.PI / 2;
         model.position.set(0, TABLE_W_MM / 2, 0);

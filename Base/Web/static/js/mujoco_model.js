@@ -6,6 +6,7 @@
 // cylindres, sphères ; les matériaux donnent la couleur (rgba) ou une image (texture 2d).
 //
 //   EirbotMujoco.load('/models/table/table.xml').then(group => scene.add(group));
+//   options.textures : { nom de texture du modèle: URL d'une autre image } (ex. tapis de jeu de l'année).
 //
 // Le groupe rendu est dans le repère du modèle, en mètres (comme MuJoCo).
 (function (root) {
@@ -61,6 +62,7 @@
         xml.querySelectorAll('asset > texture[file]').forEach(t => {
             textures[t.getAttribute('name')] = dir + t.getAttribute('file');
         });
+        Object.assign(textures, options.textures || {});
         const materials = {};
         const textureLoader = new THREE.TextureLoader();
         xml.querySelectorAll('asset > material').forEach(m => {
