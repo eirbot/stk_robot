@@ -600,6 +600,7 @@ les refontes sont acceptées.
 - Au lancement du match, le premier `set_pos` garde la pose fusionnée si caméra récente (< 1 s), fusion sûre
   (sigma <= 10 mm) et robot à moins de 100 mm / 10° de la pose nominale (`core/depart.garder_pose_fusionnee`) ;
   sinon pose nominale comme avant. **Pas encore vu sur un vrai match** (journal : « Départ : pose caméra gardée »).
+- **Bouton 4 du robot** (ex-INIT seul) : init des actionneurs + aller au départ, ignoré en match ; idem sur l'écran (pastille 4 « DÉPART »).
 
 ### Tapis de jeu 2027 (2026-12-07)
 - `docu/playmat.zip` (table.svg, table_FINALE_1.0.pdf, game_elements.svg, accessoires) -> `Base/Web/static/img/table_2027.jpg`

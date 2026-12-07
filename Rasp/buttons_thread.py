@@ -191,12 +191,19 @@ class ButtonsThread:
         print(f"[BUTTONS] Stratégie -> {new_id}" + (f" refusée : {err}" if err else ""))
 
     def action_init(self):
-        print("[BUTTONS] INIT des Actionneurs !")
+        """Bouton 4 : actionneurs en position de match, puis le robot va seul à son départ (aller_depart :
+        stratégie et équipe choisies, recalage caméra). Hors match seulement."""
+        if shared.match.running:
+            print("[BUTTONS] Bouton 4 ignoré : match en cours")
+            return
+        print("[BUTTONS] INIT des actionneurs + aller au départ")
         if hardware.actionneurs:
-            # On lance l'init dans un thread pour ne pas bloquer la boucle des boutons
+            # Threads : la boucle des boutons ne doit pas attendre
             threading.Thread(target=hardware.actionneurs.pose_match, daemon=True).start()
         else:
             print("[BUTTONS] ⚠️ Actionneurs non connectés, impossible d'init.")
+        if shared.robot is not None:
+            threading.Thread(target=shared.robot.aller_depart, daemon=True, name="aller_depart").start()
         
 
 def run_buttons_loop():
