@@ -11,6 +11,8 @@ import ihm.shared as shared
 from core import depart, frames, temps_match
 
 _angle_diff = frames.angle_diff_deg
+DEPART_TOLERANCE = (5.0, 0.5)   # mm, degrés : placement au départ (aller_depart)
+DEPART_CORRECTIONS = 3
 
 # Durées des GoTo réels (distance, rotation, durée) : modèle de temps appris (core/temps_match.py)
 # (ROBOT_TELEMETRY_DIR : dossier des journaux du simulateur / des tests, pour ne pas mélanger)
@@ -406,10 +408,16 @@ class RobotActions:
             shared.send_log("Aller au départ : robot pas vu par la caméra (immobile, tag visible ?)", "err")
             return None
         self.goto(*cible, manual=True, real=True, vitesse=0.5)
-        time.sleep(1.0)
-        self.recalage_camera(attente_max=3.0, manual=True)
-        p = shared.loc.pose()
-        ecart = (math.hypot(p[0] - cible[0], p[1] - cible[1]), _angle_diff(p[2], cible[2]))
+        # Petites corrections : le rattrapage du GoTo ne joue qu'au-delà de vision_odom.rattrapage_mm (25)
+        for essai in range(DEPART_CORRECTIONS + 1):
+            time.sleep(1.0)
+            self.recalage_camera(attente_max=3.0, manual=True)
+            p = shared.loc.pose()
+            ecart = (math.hypot(p[0] - cible[0], p[1] - cible[1]), _angle_diff(p[2], cible[2]))
+            print(f"[DEPART] Écart {ecart[0]:.1f} mm, {ecart[1]:+.2f}° (caméra)")
+            if (ecart[0] <= DEPART_TOLERANCE[0] and abs(ecart[1]) <= DEPART_TOLERANCE[1]) or essai == DEPART_CORRECTIONS:
+                break
+            self.goto(*cible, manual=True, real=True, vitesse=0.3, rattrapage=False)
         msg = f"Au départ : écart {ecart[0]:.0f} mm, {ecart[1]:+.1f}° (caméra)"
         print(f"[DEPART] {msg}")
         shared.send_log(msg, "info" if ecart[0] <= 10 and abs(ecart[1]) <= 1.5 else "warn")

@@ -591,6 +591,16 @@ les refontes sont acceptées.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
 - Déployé le 2026-12-07 (base et robot).
 
+### Bouton « Aller au départ » (2026-12-07)
+- Accueil (à côté de GO MATCH, caché en match) et Debug (sous la stratégie) : robot posé à la main à ~50 cm de
+  son départ -> recalage caméra forcé, GoTo à 0,5 vers la pose de départ (premier `set_pos` de la stratégie
+  choisie, lu par `core/depart.pose_depart`, symétrie de l'équipe), puis jusqu'à 3 petites corrections
+  (tolérance 5 mm / 0,5°) avec recalage caméra robot immobile. Essai `Pousse_1M` JAUNE depuis (700, -900, 30°) :
+  **1,2 mm / 0,3°** (caméra seule : (1000,2 ; -1300,8 ; 89,9°)). Sans les corrections : 20 mm.
+- Au lancement du match, le premier `set_pos` garde la pose fusionnée si caméra récente (< 1 s), fusion sûre
+  (sigma <= 10 mm) et robot à moins de 100 mm / 10° de la pose nominale (`core/depart.garder_pose_fusionnee`) ;
+  sinon pose nominale comme avant. **Pas encore vu sur un vrai match** (journal : « Départ : pose caméra gardée »).
+
 ### Tapis de jeu 2027 (2026-12-07)
 - `docu/playmat.zip` (table.svg, table_FINALE_1.0.pdf, game_elements.svg, accessoires) -> `Base/Web/static/img/table_2027.jpg`
   (3000 x 2000, depuis le PDF) : fond de la simulation Blockly et texture de la carte 3D (remplace celle du modèle
