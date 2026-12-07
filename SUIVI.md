@@ -591,6 +591,15 @@ les refontes sont acceptées.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
 - Déployé le 2026-12-07 (base et robot).
 
+### Vidéos du match (2026-12-07)
+- Case « Vidéo du match (brute + interface) » dans Debug (config `video_match`) : `Base/Web/video.go` demande au
+  worker vision (`/api/record`) d'enregistrer du début du match à 3 s après la fin ; `Base/Vision/video_match.py`
+  écrit `Base/Vision/videos/match_<date>_brut.mp4` et `_ui.mp4` (tags, robot, trajectoire du tag en magenta),
+  1920 x 1080 à 15 i/s (cadence fixe), thread d'écriture. Essai 6 s : 90 images, 0 perdue, vision à 18,7 i/s
+  (inchangée) ; ~14 Mo/s pour les deux, soit ~170 Mo par match (851 Go libres sur la base). Case cochée.
+  Pas encore vu sur un vrai match. À faire plus tard : carte de chaleur sur la vidéo « ui », lecture depuis
+  l'IHM (Replay).
+
 ### Bouton « Aller au départ » (2026-12-07)
 - Accueil (à côté de GO MATCH, caché en match) et Debug (sous la stratégie) : robot posé à la main à ~50 cm de
   son départ -> recalage caméra forcé, GoTo à 0,5 vers la pose de départ (premier `set_pos` de la stratégie
