@@ -602,6 +602,14 @@ les refontes sont acceptées.
   `VISION_TAG_PIERRE_MM` 50 à mesurer), position par les rayons sur ce plan, faces de côté rejetées. Testé sur
   images synthétiques ; pas encore avec un vrai tag adverse ou une vraie pierre.
 - Roues : l'équipe confirme qu'elles sont symétriques ; la dérive vient du poids (robot plus lourd à gauche).
+- **Odométrie réglée (firmware, ESP moteurs flashé)** : diamètre 72 -> 72,9 mm (l'odo comptait -1,15 à -1,34 %),
+  entraxe 339,3 -> 343,7 (le rapport diamètre / entraxe était juste : rotation +0,04 %). Après : 1 m en X -0,02 %,
+  en Y -0,16 %, 3 tours -0,03 %, centre de rotation stable à ~8 mm. Reste une dérive de cap de 0,7 à 1,8°/m vers la
+  gauche (poids), à reprendre quand le robot sera équilibré. Un premier essai en Y a donné +21° de cap : non
+  reproduit ensuite (cause inconnue, patinage ?).
+- Coupures par le watchdog de l'ESP (« liaison Rasp perdue > 300 ms ») : une au moment où le robot s'est remis à
+  l'heure, deux autres sans doute pendant le flash. Pas gênant hors match, mais à vérifier qu'un `date -s` ne
+  bloque pas la Rasp (la remise à l'heure n'a lieu que hors match).
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
@@ -623,6 +631,8 @@ les refontes sont acceptées.
       contre mètre ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
+- [ ] Fusion : `vision_odom.odo_sigma_mm_par_m` (12,5, config.json du robot) date d'avant la correction du
+      diamètre : relancer la calibration lente pour l'abaisser.
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
