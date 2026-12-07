@@ -612,7 +612,7 @@ les refontes sont acceptées.
   `rtl8852cu` ne remonte pas le signal, -22 dBm en réalité). Les images caméra en attente arrivaient en rafale, datées
   à la réception -> comparées à la mauvaise odométrie. La base, elle, envoyait régulièrement (vérifié depuis le PC).
   Corrigé : `bgscan` coupé (à chaud, et script `Rasp/systemd/90-stk-wifi-sans-bgscan` pour NetworkManager, installé
-  par `init.sh`, installé sur le robot) ; images en retard (< 15 ms après la précédente
+  par `init.sh`, installé sur le robot, vérifié après redémarrage) ; images en retard (< 15 ms après la précédente
   ou > 0,5 s de trou) écartées de la fusion (`zmq_client`), de l'analyse et du rejeu (`localisation.image_en_retard`,
   testé). Analyse refaite : distances -0,26 %, rotations +0,23 % (cohérent avec les essais 1 m, firmware inchangé),
   latence 0,076 s, bruit caméra 0,22 mm / 0,08°. **Appliqué sur le robot** (config.json, seulement là) :
@@ -641,8 +641,6 @@ les refontes sont acceptées.
       contre mètre ; vérifier le cap caméra (écart de ~3° avec l'odo sur 1 m).
 - [ ] Démarrage décalé des moteurs : vérifier à l'œil avec le nouveau firmware ; si toujours visible, il vient des
       drivers SERVO42D (réglages différents entre gauche et droite ?), pas de l'ESP.
-- [ ] Wi-Fi du robot : script anti-balayage installé (2026-12-07, 0 balayage sur 40 s). Pas encore vu à l'œuvre
-      après une vraie reconnexion (redémarrage du robot) : vérifier `sudo wpa_cli -i wlan0 get_network 0 bgscan` -> `""`.
 - [ ] **Robot fini et équilibré** (plus lourd à gauche aujourd'hui) : refaire tout le réglage d'odométrie
       (`tools/essai_metre.py` en X et Y à 0,3 et 1,0, `tools/essai_rotation.py`, calibration lente) avant de corriger
       le firmware. D'ici là, la fusion s'appuie sur la caméra (juste à 0,1 %).
