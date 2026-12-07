@@ -665,6 +665,11 @@ les refontes sont acceptées.
       **taille réelle du tag 13** des pierres (50 mm mis par défaut, le règlement ne la donne pas).
 
 ### Code
+- [ ] **Top départ des PAMI** (plus tard ; PAMI faits par quelqu'un d'autre, en Wi-Fi) : tirette gardée sur le robot
+      (règlement général 1.2 : elle pourrait aussi être sur la base, mais tout le départ dépendrait alors du Wi-Fi).
+      Au départ du match (`MatchState._start`), le robot diffuse aux PAMI « départ » avec le temps écoulé depuis le
+      départ (pas l'heure : un message en retard reste juste), répété les premières secondes. Chaque PAMI compte
+      lui-même et ne quitte l'écurie qu'après 85 s (règles 2027 E.4.b : sinon retiré de la table).
 ### Revue de code firmware -> Rasp -> base (2026-10-24, rien de corrigé)
 - [ ] **Firmware GoTo** (`GoToPosition.cpp`) : part de sa pose « supposée », pas de l'odométrie (cap = cap
       demandé, jamais relu ; pose non mise à jour après un joystick `V` ; `UpdateFinalPoseAfterStop` faux après
