@@ -605,6 +605,11 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Deuxième match à la main (2026-12-07, 22:26) : propre
+- Bouton 4 -> départ à 1 mm / 0,1° ; « pose caméra gardée » au lancement ; fins de GoTo à 4-12 mm (25 mm sur
+  (1500, -750), à la tolérance) ; retour à (1001, -1304, -89,3°) : 4 mm (contre 49 mm au 1er match, grâce au
+  rattrapage qui attend l'image à l'arrêt : 51 mm corrigés). Vidéos enregistrées.
+
 ### Bouton 4 « Aller au départ » qui tournait en rond (2026-12-07)
 - Appui sur le bouton : le LiDAR voit la main (obstacle type 1) et bloque le GoTo ; nouvel appui -> deuxième
   `aller_depart` en parallèle, chaque G annulait l'autre (634 annulations, cap final -122°). Corrigé : un seul
