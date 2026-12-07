@@ -591,6 +591,20 @@ les refontes sont acceptées.
 - 165 tests Python, JS, Go, firmware OK. Section « Navigation » ci-dessus : historique, ce code n'existe plus.
 - Déployé le 2026-12-07 (base et robot).
 
+### Premier match à la main (2026-12-07, 22:16, `Pousse_1M` JAUNE)
+- Tirette OK après retrait du BAU soft ; stratégie entière en 30 s, retour de fin lancé à 69,8 s restantes ;
+  vidéos OK (1 547 images chacune, 0 perdue, 91 + 98 Mo).
+- Départ : pose nominale utilisée (pas « pose caméra gardée ») : le programme venait d'être relancé, la fusion
+  n'avait pas de pose (200, -1200 par défaut) ; le robot avait été placé avant par « Aller au départ », la caméra
+  le voyait à (1000, -1301, 90,2°) = pose nominale, donc sans effet. Idée : initialiser la fusion par la caméra
+  dès que le robot est vu immobile hors match.
+- **Caméra perdue à pleine vitesse** (flou) : trous de 1,5 à 2,5 s pendant les grands GoTo (0,7-1,4 m) ; retour :
+  arrivé à (1049, -1297) au lieu de (1000, -1300), odo seule (38 mm d'erreur, glissement). Caméra revenue 3 s après
+  l'arrêt, puis **refusée 4 s par la fusion** (odo_sigma 2,6 mm/m mesuré à vitesse 0,3 : trop optimiste à pleine
+  vitesse). Corrigé : `odo_sigma_mm_par_m` 15 (config du robot) ; le rattrapage de fin de GoTo attend une image
+  caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
+  bruit d'odométrie fonction de la vitesse dans la fusion.
+
 ### Vidéos du match (2026-12-07)
 - Case « Vidéo du match (brute + interface) » dans Debug (config `video_match`) : `Base/Web/video.go` demande au
   worker vision (`/api/record`) d'enregistrer du début du match à 3 s après la fin ; `Base/Vision/video_match.py`

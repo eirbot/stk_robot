@@ -259,6 +259,12 @@ class RobotActions:
             return
         tol_mm = cfg.get("rattrapage_mm", 25)
         tol_deg = cfg.get("rattrapage_deg", 3)
+        # À l'arrêt, attendre une image caméra prise robot immobile : à pleine vitesse la caméra perd souvent
+        # le robot (flou), et la pose à l'arrivée n'est alors que l'odométrie (match du 2026-12-07 : 38 mm)
+        t_min = hardware.esp.last_motion_time + cfg.get("latence_s", 0.075)
+        fin = time.time() + cfg.get("attente_camera_s", 0.6)
+        while time.time() < fin and not any(m[0] >= t_min for m in list(shared.vision_poses)[-3:]):
+            time.sleep(0.02)
         for _ in range(int(cfg.get("rattrapages_max", 1))):
             pose = shared.loc.pose()
             if pose is None:
