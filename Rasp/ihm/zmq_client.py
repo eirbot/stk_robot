@@ -69,7 +69,8 @@ class ZmqClient(threading.Thread):
     # --- Ordres de la base -------------------------------------------------------------
     # Commandes manuelles refusées pendant un match : le robot doit être autonome (règlement),
     # et un joystick oublié annulerait les GoTo de la stratégie.
-    MANUAL_COMMANDS = ("cmd_vel", "goto", "set_robot_pos", "recalage_camera", "cmd_actuator", "calibration")
+    MANUAL_COMMANDS = ("cmd_vel", "goto", "set_robot_pos", "recalage_camera", "cmd_actuator", "calibration",
+                       "aller_depart")
     # Messages fréquents, non affichés (chaque print repart en new_log vers l'IHM)
     QUIET_COMMANDS = ("ping", "cmd_vel", "vision_pose")
 
@@ -85,6 +86,7 @@ class ZmqClient(threading.Thread):
             "vision_pose": self._on_vision_pose,
             "set_robot_pos": self._on_set_robot_pos,
             "recalage_camera": self._on_recalage_camera,
+            "aller_depart": self._on_aller_depart,
             "calibration": self._on_calibration,
             "play_audio": lambda p: shared.audio.play(p.get("filename") if isinstance(p, dict) else p),
             "stop_audio": lambda p: shared.audio.stop(),
@@ -272,6 +274,13 @@ class ZmqClient(threading.Thread):
             hardware.esp.set_pos(x, y, theta)  # remet aussi la fusion à zéro
         else:
             shared.set_known_pose(x, y, theta)
+
+    def _on_aller_depart(self, payload):
+        """Bouton « Aller au départ » : pose de départ de la stratégie choisie, pour l'équipe choisie."""
+        if shared.robot is None:
+            return
+        strat = payload.get("strat") if isinstance(payload, dict) else None
+        threading.Thread(target=shared.robot.aller_depart, args=(strat,), daemon=True, name="aller_depart").start()
 
     def _on_recalage_camera(self, payload):
         """Bouton « Odométrie = caméra » (Debug) : médiane de la caméra zénithale robot immobile,

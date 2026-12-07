@@ -10,13 +10,13 @@
     <link rel="stylesheet" href="/static/css/common.css?v=8.2">
     <link rel="stylesheet" href="/static/css/index.css?v=6.6">
 
-    <script src="/static/js/common.js?v=3.0" defer></script>
+    <script src="/static/js/common.js?v=3.1" defer></script>
     <script src="/static/js/checklist.js?v=1" defer></script>
     <script src="/static/js/clippy.js?v=5" defer></script>
     <script src="/static/js/win95_apps.js?v=1" defer></script>
     <script src="/static/js/win95.js?v=15" defer></script>
     <script src="/static/js/tux.js?v=1" defer></script>
-    <script src="/static/js/index.js?v=3.3" defer></script>
+    <script src="/static/js/index.js?v=3.4" defer></script>
 </head>
 
 <body class="mode-BLEUE">
@@ -68,6 +68,7 @@
                 <button id="btn-start" class="btn btn-success btn-lg" onclick="sendAction('start')"><svg class="icon"><use href="/static/icons/sprite.svg#i-play"></use></svg> GO MATCH</button>
                 <button id="btn-stop" class="btn btn-danger btn-lg hidden" onclick="sendAction('stop')"><svg class="icon"><use href="/static/icons/sprite.svg#i-circle-stop"></use></svg> STOP URGENCE</button>
                 <button id="btn-reset" class="btn btn-warning btn-lg hidden" onclick="sendAction('reset')"><svg class="icon"><use href="/static/icons/sprite.svg#i-rotate-ccw"></use></svg> RESET MATCH</button>
+                <button id="btn-depart" class="btn btn-team" onclick="allerDepart()" title="Le robot va seul à la position de départ de la stratégie, pour son équipe, et s'y recale à la caméra"><svg class="icon"><use href="/static/icons/sprite.svg#i-map-pin"></use></svg> Aller au départ</button>
                 <button class="btn btn-team" onclick="sendAction('team')"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left-right"></use></svg> Changer d'équipe</button>
             </div>
 

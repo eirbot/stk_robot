@@ -88,6 +88,8 @@ window.socket.on('state_update', (state) => {
         const running = state.match_running ?? (state.fsm_state === 'MATCH');
         const finished = state.match_finished ?? (state.fsm_state === 'FINISHED');
 
+        const btnDepart = document.getElementById('btn-depart');
+        if (btnDepart) btnDepart.classList.toggle('hidden', running || finished);
         if (finished) {
             btnStart.classList.add('hidden');
             btnStop.classList.add('hidden');

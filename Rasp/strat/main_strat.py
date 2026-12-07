@@ -88,6 +88,7 @@ def strat_loop(robot):
                 shared.send_log(f"Stratégie '{strat_name}' introuvable", "err")
             else:
                 robot.retour = None
+                robot.depart_en_attente = True   # premier set_pos : pose caméra gardée si sûre (core/depart.py)
                 try:
                     mod.run(robot)
                     print("[STRAT] Stratégie terminée.")

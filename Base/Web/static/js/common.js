@@ -156,6 +156,16 @@ async function sendConfigEdit(id, key, val) {
         return false;
     }
 }
+// « Aller au départ » : le robot, posé à la main près de son départ, va à la pose de départ de la stratégie
+// choisie (premier set_pos, symétrie de l'équipe) et s'y recale à la caméra (Rasp/strat/actions.py aller_depart)
+async function allerDepart() {
+    const r = await fetch('/api/robot/hardware', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'aller_depart', data: {} })
+    });
+    if (r.ok) toast('Le robot va à sa position de départ', 'info');
+}
+
 function sendAction(act) {
     console.log("Envoi action :", act);
     fetch('/api/action/' + act, { method: 'POST' });  // erreurs affichées par le fetch ci-dessous

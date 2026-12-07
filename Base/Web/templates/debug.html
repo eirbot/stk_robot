@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/static/css/debug.css?v=3.5">
 
     <script src="/static/js/chart.js" defer></script>
-    <script src="/static/js/common.js?v=3.0" defer></script>
+    <script src="/static/js/common.js?v=3.1" defer></script>
     <script src="/static/js/checklist.js?v=1" defer></script>
     <script src="/static/js/clippy.js?v=5" defer></script>
     <script src="/static/js/win95_apps.js?v=1" defer></script>
@@ -59,6 +59,7 @@
                         <select id="strat-select" onchange="updateStratConfig()">
                             <option value="" disabled selected>Chargement...</option>
                         </select>
+                        <button class="btn" onclick="allerDepart()" title="Robot posé à ~50 cm de son départ : il y va seul (stratégie et équipe choisies) et s'y recale à la caméra">Aller au départ</button>
                     </div>
 
                     <div class="field">

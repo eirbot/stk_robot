@@ -8,7 +8,7 @@ import time
 
 import hardware
 import ihm.shared as shared
-from core import frames, temps_match
+from core import depart, frames, temps_match
 
 _angle_diff = frames.angle_diff_deg
 
@@ -30,6 +30,7 @@ class RobotActions:
         self.retour = None    # (x, y, theta) réels, marge_s : retour de fin de match (retour_fin)
         self.en_retour = False
         self.approche_reussie = False
+        self.depart_en_attente = False  # vrai au lancement d'un match, jusqu'au premier set_pos (main_strat)
         self._durees = self._charger_durees()
         self.modele_temps = temps_match.ajuster(self._durees)
 
@@ -60,6 +61,16 @@ class RobotActions:
         real_x, real_y, real_theta = self._apply_sym(x, y, theta)
         
         print(f"[ACTION] SET_POS -> ({real_x}, {real_y}, {real_theta}°)")
+
+        # Départ du match : robot placé par « Aller au départ » et affiné par la caméra -> on garde cette pose
+        premier, self.depart_en_attente = self.depart_en_attente, False
+        if premier and shared.loc.enabled():
+            fus = shared.loc.pose()
+            age = time.time() - shared.vision_poses[-1][0] if shared.vision_poses else None
+            if depart.garder_pose_fusionnee((real_x, real_y, real_theta), fus, shared.loc.sigma()[0], age):
+                print(f"[ACTION] Départ : pose caméra gardée ({fus[0]:.0f}, {fus[1]:.0f}, {fus[2]:.1f}°), "
+                      f"écart {math.hypot(fus[0] - real_x, fus[1] - real_y):.0f} mm avec la pose nominale")
+                return
 
         # 2. Envoi à l'ESP32 (Reset Odométrie) + remise à zéro de la fusion caméra
         if hardware.esp:
@@ -374,6 +385,35 @@ class RobotActions:
               f"({apres[0]:.0f}, {apres[1]:.0f}, {apres[2]:.1f}°) "
               f"[écart {res['ecart_mm']:.0f} mm, {res['ecart_deg']:+.1f}°]")
         return True
+
+    def aller_depart(self, strat_id=None):
+        """Bouton « Aller au départ » (hors match) : le robot, posé à la main près de son départ, y va seul.
+        Recalage caméra (pose inconnue), GoTo lent vers la pose de départ de la stratégie (premier set_pos,
+        symétrie de l'équipe), rattrapage caméra, puis recalage robot immobile. Renvoie l'écart final (mm, °)."""
+        nom = strat_id or shared.state.get("strat_id")
+        chemin = os.path.join(shared.ROOT_DIR, "strat", "strategies", f"{nom}.py")
+        try:
+            with open(chemin, encoding="utf-8") as f:
+                pose = depart.pose_depart(f.read())
+        except OSError:
+            pose = None
+        if pose is None:
+            shared.send_log(f"Aller au départ : pas de set_pos dans la stratégie « {nom} »", "err")
+            return None
+        cible = self._apply_sym(*pose)
+        print(f"[DEPART] {nom} ({shared.state['team']}) : départ ({cible[0]:.0f}, {cible[1]:.0f}, {cible[2]:.0f}°)")
+        if not self.recalage_camera(attente_max=3.0, manual=True, force=True):
+            shared.send_log("Aller au départ : robot pas vu par la caméra (immobile, tag visible ?)", "err")
+            return None
+        self.goto(*cible, manual=True, real=True, vitesse=0.5)
+        time.sleep(1.0)
+        self.recalage_camera(attente_max=3.0, manual=True)
+        p = shared.loc.pose()
+        ecart = (math.hypot(p[0] - cible[0], p[1] - cible[1]), _angle_diff(p[2], cible[2]))
+        msg = f"Au départ : écart {ecart[0]:.0f} mm, {ecart[1]:+.1f}° (caméra)"
+        print(f"[DEPART] {msg}")
+        shared.send_log(msg, "info" if ecart[0] <= 10 and abs(ecart[1]) <= 1.5 else "warn")
+        return ecart
 
     def prendreKapla(self):
         self._a_definir("prendreKapla")
