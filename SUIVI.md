@@ -596,7 +596,8 @@ les refontes sont acceptées.
   (3000 x 2000, depuis le PDF) : fond de la simulation Blockly et texture de la carte 3D (remplace celle du modèle
   MuJoCo de vision_deporte via `EirbotMujoco.load(..., {textures})`, sous-module intact). Même disposition que 2026 :
   tags de table aux mêmes places, rien à changer pour la vision. Déployé sur la base (fichiers statiques, pas de
-  recompilation). Reste en 2026 : la page Règles (`static/img/regles/`) et le viewer MuJoCo de la base.
+  recompilation). Page Règles : déjà en 2027. Fenêtre MuJoCo de la base : texture remplacée en mémoire au
+  lancement (`remplacer_tapis`, vérifié hors ligne) ; pas vue en vrai : aucun écran branché sur la base ce soir.
 
 ### Horloges et vision adversaires / pierres (2026-12-07)
 - **Horloges** : ni la base (RTC en 2023 au démarrage) ni le robot n'ont internet. Chaque page de l'IHM
