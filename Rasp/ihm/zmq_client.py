@@ -2,6 +2,7 @@ import os
 import zmq
 import json
 import threading
+import subprocess
 import time
 import hardware
 import ihm.shared as shared
@@ -88,6 +89,7 @@ class ZmqClient(threading.Thread):
             "set_volume": lambda p: shared.audio.set_volume(int(p.get("volume", 50))),
             "led_cmd": self._on_led_cmd,
             "led_animations": self._on_led_animations,
+            "heure": self._on_heure,
         }
 
     def _handle_msg(self, msg_str):
@@ -124,6 +126,22 @@ class ZmqClient(threading.Thread):
     def _on_ping(self, payload):
         # Diagnostic du lien base <-> robot (Base/Web/robotping.go)
         self.send_event("pong", payload)
+
+    def _on_heure(self, payload):
+        # Heure de la base (prise des navigateurs, Base/Web/heure.go) : le robot n'a ni internet ni RTC.
+        # Hors match seulement : un saut d'horloge fausserait le chrono (time.time()).
+        try:
+            ms = int(payload["ms"])
+        except (KeyError, TypeError, ValueError):
+            return
+        ecart = ms / 1000.0 - time.time()
+        if abs(ecart) <= 30 or shared.match.running:
+            return
+        r = subprocess.run(["sudo", "-n", "date", "-s", f"@{ms // 1000}"], capture_output=True, text=True)
+        if r.returncode == 0:
+            print(f"[HEURE] Robot remis à l'heure de la base (écart {ecart:+.0f} s)")
+        else:
+            print(f"[HEURE] Remise à l'heure impossible : {r.stderr.strip()[:120]}")
 
     def _on_config(self, payload):
         # config_update : {clé: valeur, ...} ; config_edit : {"key": "a.b", "val": v}

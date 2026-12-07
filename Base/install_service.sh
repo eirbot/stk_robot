@@ -31,7 +31,16 @@ echo "$UNIT" > "$DEST"
 # Redémarrage sans mot de passe (build.sh --restart, tools/deploy.sh base lancé en ssh)
 SUDOERS=/etc/sudoers.d/base_stk
 SYSTEMCTL="$(command -v systemctl)"
-echo "$SVC_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart base_stk, $SYSTEMCTL stop base_stk, $SYSTEMCTL start base_stk" > "$SUDOERS.tmp"
+# Remise à l'heure par l'heure des navigateurs (Web/heure.go) : la base n'a ni internet ni pile RTC valable
+cat > /usr/local/sbin/stk_heure <<'SCRIPT'
+#!/bin/sh
+# stk_heure SECONDES_EPOCH : met l'horloge système (et la RTC) à l'heure. Appelé par base_stk (heure.go).
+case "$1" in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;; *) echo "usage : stk_heure secondes" >&2; exit 2 ;; esac
+date -s "@$1" >/dev/null || exit 1
+hwclock --systohc 2>/dev/null || true
+SCRIPT
+chmod 755 /usr/local/sbin/stk_heure
+echo "$SVC_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart base_stk, $SYSTEMCTL stop base_stk, $SYSTEMCTL start base_stk, /usr/local/sbin/stk_heure" > "$SUDOERS.tmp"
 chmod 440 "$SUDOERS.tmp"
 if visudo -cf "$SUDOERS.tmp" >/dev/null; then mv "$SUDOERS.tmp" "$SUDOERS"; else rm -f "$SUDOERS.tmp"; echo "Règle sudoers invalide, ignorée"; fi
 

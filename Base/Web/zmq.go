@@ -33,6 +33,7 @@ func pipelineReceptionRobot() {
 		if !(isGeneric && msgObj.Type == "vision_update") && noteRobotMessage() {
 			fmt.Println("[ROBOT] En ligne")
 			broadcastState()
+			go envoyerHeureAuRobot()
 		}
 
 		if isGeneric {

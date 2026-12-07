@@ -45,6 +45,7 @@ func setupFlashRoutes(app *fiber.App) {
 
 	// Thème suivi par l'écran du robot (uitheme.go)
 	setupUIThemeRoutes(app)
+	setupHeureRoutes(app)
 
 	// Windows Update : mises à jour du code depuis GitHub (winupdate.go)
 	setupUpdateRoutes(app)

@@ -38,6 +38,7 @@ var pinFreeRoutes = map[string]bool{
 	"/api/action/stop":      true, // sécurité : arrêter le robot ne doit jamais être bloqué
 	"/api/speedtest/upload": true, // diagnostic réseau, sans effet
 	"/api/ui_theme":         true, // thème de l'écran du robot, sans effet sur le robot
+	"/api/heure":            true, // heure du navigateur pour l'horloge de la base (heure.go)
 }
 
 type authState struct {
