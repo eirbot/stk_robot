@@ -600,6 +600,13 @@ les refontes sont acceptées.
 - Au lancement du match, le premier `set_pos` garde la pose fusionnée si caméra récente (< 1 s), fusion sûre
   (sigma <= 10 mm) et robot à moins de 100 mm / 10° de la pose nominale (`core/depart.garder_pose_fusionnee`) ;
   sinon pose nominale comme avant. **Pas encore vu sur un vrai match** (journal : « Départ : pose caméra gardée »).
+- **Tag ArUco du robot remis droit** (il était de travers) : avant, le robot roulait ~2,3-2,5° à côté du cap
+  donné par la caméra (fusion recalée sur un tag tourné) ; après, -1,25° (1 m en Y) et -0,33° (1 m en X), moyenne
+  ~0,8° : résidu possible du tag, à confirmer avant de régler `VISION_CAP_TAG_ROBOT_DEG`. Distances justes
+  (+0,01 / +0,11 %). Reste l'écart de rotation odo / caméra en ligne droite (~2,2°/m, l'odo tourne à droite) :
+  indépendant du tag, à reprendre quand le robot sera équilibré.
+- **Bouton 4 physique : aucun signal** (GPIO23 / broche 16 toujours haute, aucune broche ne bouge à l'appui ;
+  le bouton 1 marche) : câblage à vérifier. La pastille 4 de l'écran et le bouton de l'accueil marchent.
 - **Bouton 4 du robot** (ex-INIT seul) : aller au départ seulement (plus l'init des actionneurs), ignoré en match ; idem sur l'écran (pastille 4 « DÉPART »).
 
 ### Tapis de jeu 2027 (2026-12-07)
