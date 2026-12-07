@@ -605,6 +605,12 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Bouton 4 « Aller au départ » qui tournait en rond (2026-12-07)
+- Appui sur le bouton : le LiDAR voit la main (obstacle type 1) et bloque le GoTo ; nouvel appui -> deuxième
+  `aller_depart` en parallèle, chaque G annulait l'autre (634 annulations, cap final -122°). Corrigé : un seul
+  à la fois (verrou, appui suivant ignoré), et 2 s d'attente après l'appui du bouton (`delai_s`).
+- (Le bouton 4 physique répond donc bien : « aucun signal » plus haut était dépassé.)
+
 ### Vidéos du match (2026-12-07)
 - Case « Vidéo du match (brute + interface) » dans Debug (config `video_match`) : `Base/Web/video.go` demande au
   worker vision (`/api/record`) d'enregistrer du début du match à 3 s après la fin ; `Base/Vision/video_match.py`

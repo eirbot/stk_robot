@@ -185,7 +185,8 @@ class ButtonsThread:
             return
         print("[BUTTONS] Aller au départ")
         if shared.robot is not None:   # thread : la boucle des boutons ne doit pas attendre
-            threading.Thread(target=shared.robot.aller_depart, daemon=True, name="aller_depart").start()
+            threading.Thread(target=shared.robot.aller_depart, kwargs={"delai_s": 2.0},
+                             daemon=True, name="aller_depart").start()
         
 
 def run_buttons_loop():

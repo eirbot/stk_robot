@@ -2,6 +2,7 @@
 symétrie d'équipe, recalage caméra, actions de jeu. Le matériel vient de hardware.py
 (None en simulation : chaque action le tolère)."""
 import json
+import threading
 import math
 import os
 import time
@@ -394,7 +395,24 @@ class RobotActions:
               f"[écart {res['ecart_mm']:.0f} mm, {res['ecart_deg']:+.1f}°]")
         return True
 
-    def aller_depart(self, strat_id=None):
+    _depart_lock = threading.Lock()
+
+    def aller_depart(self, strat_id=None, delai_s=0.0):
+        """Un seul « aller au départ » à la fois : deux en parallèle s'annulent l'un l'autre (chaque nouveau G
+        annule le GoTo en cours sur l'ESP ; vu le 2026-12-07 : 634 annulations). delai_s : attente avant de
+        bouger (bouton du robot : laisser la main s'écarter, sinon le LiDAR la voit et bloque le GoTo)."""
+        if not self._depart_lock.acquire(blocking=False):
+            shared.send_log("Aller au départ déjà en cours : appui ignoré", "warn")
+            return None
+        try:
+            if delai_s > 0:
+                shared.send_log(f"Aller au départ dans {delai_s:.0f} s : écartez-vous du robot", "info")
+                time.sleep(delai_s)
+            return self._aller_depart(strat_id)
+        finally:
+            self._depart_lock.release()
+
+    def _aller_depart(self, strat_id=None):
         """Bouton « Aller au départ » (hors match) : le robot, posé à la main près de son départ, y va seul.
         Recalage caméra (pose inconnue), GoTo lent vers la pose de départ de la stratégie (premier set_pos,
         symétrie de l'équipe), rattrapage caméra, puis recalage robot immobile. Renvoie l'écart final (mm, °)."""
@@ -406,12 +424,12 @@ class RobotActions:
         except OSError:
             pose = None
         if pose is None:
-            shared.send_log(f"Aller au départ : pas de set_pos dans la stratégie « {nom} »", "err")
+            shared.send_log(f"Aller au départ : pas de set_pos dans la stratégie « {nom} »", "warn")
             return None
         cible = self._apply_sym(*pose)
         print(f"[DEPART] {nom} ({shared.state['team']}) : départ ({cible[0]:.0f}, {cible[1]:.0f}, {cible[2]:.0f}°)")
         if not self.recalage_camera(attente_max=3.0, manual=True, force=True):
-            shared.send_log("Aller au départ : robot pas vu par la caméra (immobile, tag visible ?)", "err")
+            shared.send_log("Aller au départ : robot pas vu par la caméra (immobile, tag visible ?)", "warn")
             return None
         self.goto(*cible, manual=True, real=True, vitesse=0.5)
         # Petites corrections : le rattrapage du GoTo ne joue qu'au-delà de vision_odom.rattrapage_mm (25)
