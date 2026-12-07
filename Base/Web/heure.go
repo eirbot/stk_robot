@@ -4,7 +4,8 @@ package main
 // Chaque page de l'IHM (theme.js) envoie l'heure du navigateur : POST /api/heure {"ms": epoch ms}.
 // Écart > 30 s : la base se remet à l'heure par sudo /usr/local/sbin/stk_heure (installé par
 // install_service.sh), puis l'envoie au robot (message "heure", Rasp/ihm/zmq_client.py), qui fait
-// pareil hors match. L'écran du robot n'est pas pris comme source (son horloge est celle du robot).
+// pareil hors match ; renvoyée toutes les 30 s (le robot ignore un écart <= 30 s).
+// L'écran du robot n'est pas pris comme source (son horloge est celle du robot).
 // POST sans PIN (cf. pinFreeRoutes) : la page n'est pas encore connectée au moment de l'envoi.
 
 import (
@@ -52,6 +53,15 @@ func envoyerHeureAuRobot() {
 }
 
 func setupHeureRoutes(app *fiber.App) {
+	// Renvoi périodique : le message envoyé quand le robot revient en ligne peut se perdre (abonnement ZMQ
+	// pas encore établi au redémarrage du robot : 3 min d'écart constatées le 2026-12-07)
+	go func() {
+		for range time.Tick(30 * time.Second) {
+			if robotIsOnline() {
+				envoyerHeureAuRobot()
+			}
+		}
+	}()
 	app.Post("/api/heure", func(c *fiber.Ctx) error {
 		var body struct {
 			Ms int64 `json:"ms"`
