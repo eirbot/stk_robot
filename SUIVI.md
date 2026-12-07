@@ -617,9 +617,11 @@ les refontes sont acceptées.
   testé). Analyse refaite : distances -0,26 %, rotations +0,23 % (cohérent avec les essais 1 m, firmware inchangé),
   latence 0,076 s, bruit caméra 0,22 mm / 0,08°. **Appliqué sur le robot** (config.json, seulement là) :
   latence 0,076, odo_sigma 2,6 mm/m (au lieu de 12,5), 0,67°/m, 0,82°/tour.
-- Coupures par le watchdog de l'ESP (« liaison Rasp perdue > 300 ms ») : une au moment où le robot s'est remis à
-  l'heure, deux autres sans doute pendant le flash. Pas gênant hors match, mais à vérifier qu'un `date -s` ne
-  bloque pas la Rasp (la remise à l'heure n'a lieu que hors match).
+- Watchdog de l'ESP (« liaison Rasp perdue > 300 ms ») : testé, un saut d'horloge (+1 h, +41 jours) ne le
+  déclenche pas. Il se déclenche à chaque démarrage du programme (ESP sans nouvelles pendant le redémarrage) :
+  normal. Heure : la base la renvoie au robot toutes les 30 s (le message unique au retour en ligne se perdait
+  après un redémarrage du robot : 3 min d'écart) ; vérifié : robot à l'heure 15 s après le lancement.
+- Après un redémarrage de la Rasp, le programme attend le bouton 3 (launcher) : la base voit le robot hors ligne.
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
