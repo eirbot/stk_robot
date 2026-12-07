@@ -31,8 +31,8 @@ PIN_TEAM   = 11
 PIN_STRAT  = 13
 # PIN_REBOOT = 15 # A ne pas utiliser, il est utilisé par launcher.py
 PIN_INIT   = 16
-PIN_BAU    = 18
 PIN_TIRETTE= 22
+# Pas de BAU « soft » lu par la Rasp (broche 18 non branchée, toujours haute) : le BAU coupe la puissance.
 
 # Tirette Logic Configuration
 # User says "inverted" -> Assuming Active Low (Switch to GND) with Pull-Up.
@@ -49,7 +49,6 @@ class ButtonsThread:
             PIN_STRAT: 1,
             # PIN_REBOOT: 1,
             PIN_INIT: 1,
-            PIN_BAU: 1,
             PIN_TIRETTE: 1 
         }
         # Debounce counters (simple software debounce)
@@ -66,13 +65,10 @@ class ButtonsThread:
             for p in pins_active_low:
                 GPIO.setup(p, GPIO.IN, pull_up_down=GPIO.PUD_UP)
                 
-            # Group 2: BAU (External Pull-Down -> Active HIGH)
-            GPIO.setup(PIN_BAU, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-
-            # Group 3: Tirette (Active Low - User Inverted)
+            # Group 2: Tirette (Active Low - User Inverted)
             GPIO.setup(PIN_TIRETTE, GPIO.IN, pull_up_down=GPIO.PUD_UP)
                 
-            print(f"[BUTTONS] Configured - Low: {pins_active_low}, BAU High, Tirette Low")
+            print(f"[BUTTONS] Configured - Low: {pins_active_low}, Tirette Low")
 
     def loop(self):
         self.setup()
@@ -82,10 +78,10 @@ class ButtonsThread:
         # Note: If Tirette is inserted (Closed), default read is 1.
         self.last_states = {
              PIN_TEAM: 1, PIN_STRAT: 1, PIN_INIT: 1, # Pull-UP default 1
-             PIN_BAU: 0, PIN_TIRETTE: 0 # Pull-DOWN default 0
+             PIN_TIRETTE: 0
         }
         if not MOCK_GPIO:
-             for p in [PIN_BAU, PIN_TIRETTE]: self.last_states[p] = GPIO.input(p)
+             self.last_states[PIN_TIRETTE] = GPIO.input(PIN_TIRETTE)
 
         # --- ÉTAT INITIAL DE LA TIRETTE ---
         # Présente au démarrage : il faudra la retirer avant de pouvoir armer (core/match_state.py)
@@ -101,7 +97,6 @@ class ButtonsThread:
             self.check_button(PIN_INIT, self.action_init, active_low=True)
             
             # Special Handling for Switches (Active High)
-            self.check_switch_active_high(PIN_BAU, "BAU")
             self.check_switch_active_high(PIN_TIRETTE, "TIRETTE")
 
             time.sleep(0.05) 
@@ -142,18 +137,10 @@ class ButtonsThread:
                 self.last_states[pin] = val
                 self.counters[pin] = 0
                 
-                if name == "BAU":
-                    # BAU enfoncé (fermé sur 3,3 V) -> 1
-                    if val == 1:
-                        print("[BUTTONS] ARRÊT D'URGENCE (BAU) !")
-                        shared.match.emergency_stop()
-                    else:
-                        print("[BUTTONS] BAU relâché.")
-
-                elif name == "TIRETTE":
+                if name == "TIRETTE":
                     inserted = (val == TIRETTE_INSERTED_VAL)
                     before = shared.state.get("tirette")
-                    shared.match.tirette_changed(inserted, bau_pressed=self.last_states[PIN_BAU] == 1)
+                    shared.match.tirette_changed(inserted)
                     print(f"[BUTTONS] Tirette {'insérée' if inserted else 'retirée'} : "
                           f"{before} -> {shared.state.get('tirette')} (match : {shared.match.phase})")
 

@@ -605,6 +605,9 @@ les refontes sont acceptées.
   ~0,8° : résidu possible du tag, à confirmer avant de régler `VISION_CAP_TAG_ROBOT_DEG`. Distances justes
   (+0,01 / +0,11 %). Reste l'écart de rotation odo / caméra en ligne droite (~2,2°/m, l'odo tourne à droite) :
   indépendant du tag, à reprendre quand le robot sera équilibré.
+- **BAU « soft » retiré** (`buttons_thread.py`) : broche 18 non branchée et toujours haute -> le robot se croyait
+  en arrêt d'urgence et la tirette n'armait rien. Le BAU coupe la puissance, la Rasp ne le lit plus
+  (`MatchState.emergency_stop` / `bau_pressed` gardés, inutilisés).
 - **Bouton 4 physique : aucun signal** (GPIO23 / broche 16 toujours haute, aucune broche ne bouge à l'appui ;
   le bouton 1 marche) : câblage à vérifier. La pastille 4 de l'écran et le bouton de l'accueil marchent.
 - **Bouton 4 du robot** (ex-INIT seul) : aller au départ seulement (plus l'init des actionneurs), ignoré en match ; idem sur l'écran (pastille 4 « DÉPART »).
