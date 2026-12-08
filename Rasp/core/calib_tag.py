@@ -35,7 +35,7 @@ def pose_coin(equipe, arriere_mm, cote_mm):
     return float(arriere_mm), signe * (1500.0 - float(cote_mm)), 0.0
 
 
-def arrets(coin, longueur_mm=1000.0, nb=3, rotations=False):
+def arrets(coin, longueur_mm=800.0, nb=3, rotations=False):
     """Poses des arrêts de la calibration après le coin : nb arrêts sur la ligne x croissant (theta 0), puis
     90, 180, -90° au bout si rotations."""
     x0, y0, _ = coin
@@ -99,6 +99,44 @@ def resoudre(mesures, h_min=H_MIN_MM, h_max=H_MAX_MM):
     return {"hauteur_mm": round(float(meilleur), 1), "decalage_mm": [round(dec[0], 1), round(dec[1], 1)],
             "cap_offset_deg": round(cap, 2), "rms_mm": round(rms(meilleur), 2),
             "residus_mm": [round(r, 1) for r in residus]}
+
+
+def pose_sur_arc(coin, s_mm, theta_deg):
+    """Pose après s_mm parcourus depuis le coin en tournant régulièrement jusqu'au cap theta_deg (arc de
+    cercle : une roue un peu plus grande que l'autre fait virer le robot sans que l'odométrie le voie)."""
+    x0, y0, th0 = coin
+    d = math.radians(theta_deg - th0)
+    corde = s_mm * (math.sin(d / 2) / (d / 2) if abs(d) > 1e-9 else 1.0)
+    a = math.radians(th0) + d / 2
+    return x0 + corde * math.cos(a), y0 + corde * math.sin(a), theta_deg
+
+
+def ajuster_ligne(coin, mesures, h):
+    """Ligne droite depuis le coin, caps lus sur le tag (le premier arrêt, au coin, est à coin[2]).
+    mesures : [(distance parcourue odométrie mm, o, rayons)], la première au coin (distance 0)."""
+    caps = [tag_sur_plan(o, r, h)[2] for _, o, r in mesures]
+    poses = [pose_sur_arc(coin, s, coin[2] + _ang(c - caps[0])) for (s, _, _), c in zip(mesures, caps)]
+    return ajuster([(p, o, r) for p, (_, o, r) in zip(poses, mesures)], h), poses
+
+
+def resoudre_ligne(coin, mesures, h_min=H_MIN_MM, h_max=H_MAX_MM):
+    """Comme resoudre, pour la ligne droite seule : le cap réel de chaque arrêt vient de la caméra (pas de
+    l'odométrie, qui ne voit pas le virage), la position de l'arc parcouru. La hauteur se lit sur la
+    distance parcourue : vue sur un plan trop haut ou trop bas, elle paraît plus courte ou plus longue."""
+    if len(mesures) < 3:
+        raise ValueError("au moins 3 arrêts sont nécessaires")
+
+    def rms(h):
+        return math.sqrt(np.mean(np.square(ajuster_ligne(coin, mesures, h)[0][2])))
+
+    meilleur = min(np.arange(h_min, h_max + 0.5, 1.0), key=rms)
+    meilleur = min(np.arange(meilleur - 1.0, meilleur + 1.0, 0.05), key=rms)
+    (dec, cap, residus), poses = ajuster_ligne(coin, mesures, meilleur)
+    virage = poses[-1][2] - coin[2]
+    return {"hauteur_mm": round(float(meilleur), 1), "decalage_mm": [round(dec[0], 1), round(dec[1], 1)],
+            "cap_offset_deg": round(cap, 2), "rms_mm": round(rms(meilleur), 2),
+            "residus_mm": [round(r, 1) for r in residus], "virage_deg": round(virage, 2),
+            "virage_deg_par_m": round(virage / (mesures[-1][0] / 1000.0), 2) if mesures[-1][0] else 0.0}
 
 
 def choisir_tag(tags, equipe, pose, h_mm=453.0, rayon_max_mm=300.0):

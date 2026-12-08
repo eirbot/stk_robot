@@ -441,19 +441,23 @@ class RobotActions:
         except (OSError, ValueError, KeyError):
             return False
 
-    def calibrer_tag_coin(self):
+    def calibrer_tag_coin(self):  # noqa: C901
         """Robot calé à la main dans le coin côté caméra de son équipe (dos à x = 0, flanc contre la bordure) :
         trouve le numéro, la hauteur, le décalage et l'angle du tag fourni par l'orga, et les envoie au
         worker vision. Sort du coin en ligne droite (tag_coin.longueur_mm, 3 arrêts), puis tourne sur place
         au bout si tag_coin.rotations (odométrie seule, lente). Renvoie le résultat
         (core/calib_tag.resoudre) ou None."""
+        def _log_tag(msg, niveau):
+            print(f"[TAG] {msg}")
+            shared.send_log(msg, niveau)
         coin = self._coin()
         if coin is None:
-            shared.send_log("Calibration au coin : régler tag_coin.arriere_mm et tag_coin.cote_mm (config)", "warn")
+            _log_tag("Calibration au coin : régler tag_coin.arriere_mm et tag_coin.cote_mm (config)", "warn")
             return None
         equipe = shared.state["team"]
         cfg = shared.cfg.get("tag_coin", {})
-        arrets = calib_tag.arrets(coin, float(cfg.get("longueur_mm", 1000)), rotations=bool(cfg.get("rotations")))
+        rotations = bool(cfg.get("rotations"))
+        arrets = calib_tag.arrets(coin, float(cfg.get("longueur_mm", 800)), rotations=rotations)
         print(f"[TAG] Calibration au coin ({equipe}) : robot en ({coin[0]:.0f}, {coin[1]:.0f}, 0°)")
         shared.vision_pause = True
         try:
@@ -462,33 +466,41 @@ class RobotActions:
             tags = self._tags_bruts()
             tag_id = calib_tag.choisir_tag(tags, equipe, coin)
             if tag_id is None:
-                shared.send_log(f"Calibration au coin : aucun tag {equipe} vu au coin", "warn")
+                _log_tag(f"Calibration au coin : aucun tag {equipe} vu au coin", "warn")
                 return None
             mesures = [(coin, *tags[tag_id])]
+            print(f"[TAG] Tag {tag_id} au coin")
             for cible in arrets:
                 if not self.goto(*cible, manual=True, real=True, vitesse=0.3, rattrapage=False, retry=False):
-                    shared.send_log("Calibration au coin : déplacement interrompu", "warn")
+                    _log_tag("Calibration au coin : déplacement interrompu", "warn")
                     return None
                 time.sleep(0.8)
                 pose = shared.loc.pose()          # odométrie seule (caméra en pause)
                 tags = self._tags_bruts()
                 if tag_id in tags:
                     mesures.append((pose, *tags[tag_id]))
-            res = calib_tag.resoudre(mesures)
+                    print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) mesuré")
+                else:
+                    print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) : tag {tag_id} pas vu")
+            if rotations:
+                res = calib_tag.resoudre(mesures)
+            else:   # cap réel lu sur le tag, trajet en arc (l'odométrie ne voit pas le virage)
+                res = calib_tag.resoudre_ligne(coin, [(math.hypot(p[0] - coin[0], p[1] - coin[1]), o, r)
+                                                      for p, o, r in mesures])
             print(f"[TAG] {len(mesures)} arrêts -> {res}")
             erreur = calib_tag.verifier(res)
             if erreur:
-                shared.send_log(f"Calibration au coin : {erreur}", "warn")
+                _log_tag(f"Calibration au coin : {erreur}", "warn")
                 return None
             dx, dy = res["decalage_mm"]
             self._vision(f"/api/tag_robot?id={tag_id}&hauteur={res['hauteur_mm']}&dx={dx}&dy={dy}"
                          f"&cap={res['cap_offset_deg']}")
             res["id"] = tag_id
-            shared.send_log(f"Tag {tag_id} : hauteur {res['hauteur_mm']:.0f} mm, décalage ({dx:.0f}, {dy:.0f}) mm, "
+            _log_tag(f"Tag {tag_id} : hauteur {res['hauteur_mm']:.0f} mm, décalage ({dx:.0f}, {dy:.0f}) mm, "
                             f"angle {res['cap_offset_deg']:+.1f}° (écart {res['rms_mm']:.1f} mm)", "info")
             return res
         except (OSError, ValueError, KeyError) as e:
-            shared.send_log(f"Calibration au coin : {e}", "warn")
+            _log_tag(f"Calibration au coin : {e}", "warn")
             return None
         finally:
             shared.vision_pause = False

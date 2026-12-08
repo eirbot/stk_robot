@@ -60,6 +60,21 @@ class TestCalibTag(unittest.TestCase):
         self.assertAlmostEqual(res["cap_offset_deg"], 12.0, delta=0.05)
         self.assertEqual(len(ct.arrets(coin)), 3)
 
+    def test_ligne_qui_vire(self):
+        # Une roue plus grande : le robot vire de 2,5° sur 1 m sans que l'odométrie le voie (essai du 2026-12-08)
+        coin = ct.pose_coin("BLEUE", 100, 191.5)
+        dist = [0.0, 267.0, 533.0, 800.0]
+        vrais = [ct.pose_sur_arc(coin, s, -2.5 * s / 1000.0) for s in dist]
+        mesures = [(s, *rayons_tag(v, 460.0, (6.0, -3.0), 4.0)) for s, v in zip(dist, vrais)]
+        res = ct.resoudre_ligne(coin, mesures)
+        self.assertAlmostEqual(res["hauteur_mm"], 460.0, delta=0.5)
+        self.assertAlmostEqual(res["decalage_mm"][0], 6.0, delta=0.5)
+        self.assertAlmostEqual(res["decalage_mm"][1], -3.0, delta=0.5)
+        self.assertAlmostEqual(res["virage_deg_par_m"], -2.5, delta=0.05)
+        self.assertIsNone(ct.verifier(res))
+        # Le modèle « tout droit » se tromperait de ~14 mm sur le dernier arrêt
+        self.assertGreater(abs(vrais[-1][1] - coin[1]), 10.0)
+
     def test_bruit_de_mesure(self):
         # 1 mm de bruit par coin (médiane de 15 images) : hauteur à quelques mm, décalage au mm
         rng = np.random.default_rng(1)

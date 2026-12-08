@@ -72,7 +72,7 @@ SCHEMA = {
     # Calibration du tag au coin (strat/actions.py) : centre des roues -> face arrière / face latérale
     "tag_coin.arriere_mm": (None, _number(20, 400)),
     "tag_coin.cote_mm":    (None, _number(20, 400)),
-    "tag_coin.longueur_mm": (1000, _number(300, 1200)),   # ligne droite le long de la bordure
+    "tag_coin.longueur_mm": (800, _number(300, 1200)),   # ligne droite le long de la bordure
     "tag_coin.rotations":  (False, _bool),   # le robot peut tourner sur place, flanc à cote_mm de la bordure  # luminosité du bandeau DotStar (curseur Debug : 100 % = 0,5)
 }
 
