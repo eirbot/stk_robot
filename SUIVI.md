@@ -614,7 +614,8 @@ les refontes sont acceptées.
 - **Horloges fausses** constatées : base 19 h en retard, robot 14 min derrière la base (onglet ouvert avant
   le redémarrage de la base : l'heure n'était envoyée qu'une fois par onglet). Remises à l'heure ; le
   navigateur envoie maintenant l'heure à chaque page (theme.js v8).
-- Liste des événements qui était écrasée par les graphes corrigée ; clic gauche sur la vidéo = plein écran,
+- Liste des événements : prend toute la hauteur libre (graphes réduits, hauteur fixe) ; clic gauche sur la carte
+  ou la vidéo = plein écran,
   re-clic (ou Échap) = retour en petit. Validé par l'utilisateur (robot dans le bon sens, synchro OK).
 
 ### Recalage caméra en fin de GoTo : au choix dans le bloc (2026-12-08)
