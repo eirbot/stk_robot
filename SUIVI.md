@@ -605,6 +605,17 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Règlement : tag du robot (lu le 2026-12-08, règlement général SR, §F.6 et §G.6)
+- Marqueur **fourni par l'orga** : ArUco 4x4 de 7 cm (marge blanche 1 cm, plaque 10 cm, 2 cm d'épaisseur), posé
+  sur le support de balise (dessus à 430 ± 5 mm, dans un cercle de 20 cm autour du centre du robot) **ou sur
+  la balise adverse si elle est posée** (jusqu'à 80 mm de plus). Taille imposée : impossible de l'agrandir.
+- **Numéro tiré au sort à chaque match** : 1-5 (bleu), 6-10 (jaune). À FAIRE : le worker a `TAG_ID_ROBOT = 2` en
+  dur -> choisir le tag selon l'équipe (ou réglable dans l'IHM) ; hauteur du tag réglable (453 ou ~533 mm).
+- Tags perso autorisés : 51-70 (bleu), 71-90 (jaune), > 90 ou autre dictionnaire (5x5, 6x6...) : on peut
+  ajouter nos propres tags, plus grands, sur le robot (ids > 90 : indépendants de l'équipe). 0-50 interdits.
+- Jusqu'à 3 balises fixes par équipe (100x100x1000 mm, autour de la table) : localisation LiDAR sur
+  réflecteurs possible. Dispositif déporté : 1,6 m max au-dessus de la plateforme, 450 x 320 mm, < 5 kg.
+
 ### Caméra : tag du robot perdu en mouvement (2026-12-08)
 - Analyse de la vidéo du 2e match : tag vu 15/15 à l'arrêt au centre, 0-8/15 pendant les grands GoTo (flou de
   bougé : expo auto ~33 ms à ~1 m/s = ~3 cases du tag de 6 cases), et seulement ~1/2 à l'arrêt à la base, au
