@@ -361,6 +361,9 @@ class StreamFrameBuffer:
 
 frame_buffer = StreamFrameBuffer()
 enregistreur = video_match.EnregistreurMatch()
+# Compteurs pour les essais de détection (tools/essai_exposition.py) : images, images où le tag du robot
+# est vu, luminosité moyenne (0-255). Remis à zéro par /api/stats?reset=1.
+stats_detection = {"images": 0, "robot_vu": 0, "lum_somme": 0.0}
 
 
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
@@ -442,6 +445,14 @@ class VisionHandler(BaseHTTPRequestHandler):
                 self._json(enregistreur.arreter())
             else:
                 self._json(enregistreur.etat())
+
+        elif path == "/api/stats":
+            n = stats_detection["images"]
+            res = {"images": n, "robot_vu": stats_detection["robot_vu"],
+                   "luminosite": round(stats_detection["lum_somme"] / n, 1) if n else None}
+            if query.get("reset", ["0"])[0] == "1":
+                stats_detection.update(images=0, robot_vu=0, lum_somme=0.0)
+            self._json(res)
 
         elif path == "/api/capture":
             self._json(frame_buffer.request_capture())
@@ -702,6 +713,9 @@ def main():
             ev.set()
         detector.detect()
         raw_ids = [] if detector.detected_ids is None else [int(i) for i in np.ravel(detector.detected_ids)]
+        stats_detection["images"] += 1
+        stats_detection["robot_vu"] += TAG_ID_ROBOT in raw_ids
+        stats_detection["lum_somme"] += float(frame[::16, ::16].mean())
         corners = detector.detected_corners if raw_ids else []
 
         # detect() ne calcule la pose que des tags connus : on aligne les ids
