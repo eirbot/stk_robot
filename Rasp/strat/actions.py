@@ -16,6 +16,7 @@ _angle_diff = frames.angle_diff_deg
 DEPART_TOLERANCE = (5.0, 0.5)   # mm, degrés : placement au départ (aller_depart)
 DEPART_CORRECTIONS = 3
 
+
 # Durées des GoTo réels (distance, rotation, durée) : modèle de temps appris (core/temps_match.py)
 # (ROBOT_TELEMETRY_DIR : dossier des journaux du simulateur / des tests, pour ne pas mélanger)
 DUREES_PATH = os.path.join(os.environ.get("ROBOT_TELEMETRY_DIR") or os.path.join(
@@ -284,7 +285,8 @@ class RobotActions:
                 return
             self._check_abort(manual=manual)
             print(f"[ACTION] Rattrapage caméra : {ecart:.0f} mm, {ecart_theta:+.1f}° de la cible")
-            if not hardware.esp.goto(x, y, theta, manual=manual, vitesse=vitesse):
+            cx, cy = depart.correction_xy(x, y, pose, tol_mm)
+            if not hardware.esp.goto(cx, cy, theta, manual=manual, vitesse=vitesse):
                 return
 
     def set_speed(self, vx, vtheta):
@@ -539,7 +541,8 @@ class RobotActions:
             print(f"[DEPART] Écart {ecart[0]:.1f} mm, {ecart[1]:+.2f}° (caméra)")
             if (ecart[0] <= DEPART_TOLERANCE[0] and abs(ecart[1]) <= DEPART_TOLERANCE[1]) or essai == DEPART_CORRECTIONS:
                 break
-            self.goto(*cible, manual=True, real=True, vitesse=0.3, rattrapage=False)
+            cx, cy = depart.correction_xy(cible[0], cible[1], p, DEPART_TOLERANCE[0])
+            self.goto(cx, cy, cible[2], manual=True, real=True, vitesse=0.3, rattrapage=False)
         msg = f"Au départ : écart {ecart[0]:.0f} mm, {ecart[1]:+.1f}° (caméra)"
         print(f"[DEPART] {msg}")
         shared.send_log(msg, "info" if ecart[0] <= 10 and abs(ecart[1]) <= 1.5 else "warn")

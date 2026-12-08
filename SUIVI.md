@@ -605,6 +605,13 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Départ à -94° au lieu de -90° (2026-12-08)
+- « Aller au départ » : corrections de cap qui divergeaient (+0,7 -> -1,7 -> +4,1 -> -3,1°). Cause : un GoTo de
+  correction vers un point à 1-2 mm fait tourner l'ESP jusqu'à 90° pour lui faire face, avancer 1 mm, retourner
+  (`goto_planner.cpp`, MIN_DRIVE_MM = 1) : grandes rotations qui glissent. Correctif : position déjà bonne
+  (< 5 mm au départ, < rattrapage_mm en fin de GoTo) -> rotation sur place seulement (`depart.correction_xy`).
+- Calibration au coin du soir : 1er essai raté (rms 200 mm, salle très sombre ?), 2e OK (446 mm, rms 2,8).
+
 ### Replay : vidéo, tapis, robot (2026-12-08)
 - Page Replay : vidéo du match à côté de la carte (avec interface / brute, champ « décalage »), calée sur
   le départ (vidéo lancée ~0,4 s après), trouvée par l'heure (±120 s) ; tapis 2027 et robot vu de dessus ;

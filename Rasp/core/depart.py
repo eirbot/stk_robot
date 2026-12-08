@@ -44,3 +44,14 @@ def garder_pose_fusionnee(nominale, fusionnee, sigma_mm, age_camera_s,
     ecart = math.hypot(fusionnee[0] - nominale[0], fusionnee[1] - nominale[1])
     dth = abs((fusionnee[2] - nominale[2] + 180.0) % 360.0 - 180.0)
     return ecart <= ecart_max_mm and dth <= ecart_max_deg
+
+
+
+def correction_xy(x, y, pose, tol_mm):
+    """Point visé par un GoTo de correction. Position déjà bonne (écart < tol_mm) : la pose actuelle, pour
+    une rotation sur place seulement. Sinon l'ESP tournerait jusqu'à 90° pour faire face à un point à 1-2 mm,
+    avancerait d'1 mm, puis tournerait encore : ces grandes rotations glissent de quelques degrés (départ
+    du 2026-12-08 : corrections de cap +0,7 -> -1,7 -> +4,1 -> -3,1°)."""
+    if math.hypot(x - pose[0], y - pose[1]) < tol_mm:
+        return pose[0], pose[1]
+    return x, y

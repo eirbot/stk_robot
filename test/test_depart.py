@@ -47,5 +47,14 @@ class TestGarderPoseFusionnee(unittest.TestCase):
         self.assertFalse(depart.garder_pose_fusionnee(self.NOM, None, 3.0, 0.1))
 
 
+
+class TestCorrection(unittest.TestCase):
+    def test_rotation_sur_place_si_position_bonne(self):
+        self.assertEqual(depart.correction_xy(1000, 1300, (1001.5, 1299.0, -93.0), 5.0), (1001.5, 1299.0))
+
+    def test_goto_complet_sinon(self):
+        self.assertEqual(depart.correction_xy(1000, 1300, (1030.0, 1300.0, -90.0), 25.0), (1000, 1300))
+
+
 if __name__ == "__main__":
     unittest.main()
