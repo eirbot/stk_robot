@@ -102,10 +102,12 @@
         .video-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         #match-video { width: 100%; background: #000; border-radius: 6px; cursor: zoom-in; }
         /* Clic gauche sur la vidéo : plein écran de la page, re-clic : retour en petit */
-        #match-video.grande {
+        #map-canvas { cursor: zoom-in; }
+        #map-canvas.grande, #match-video.grande {
             position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000;
-            object-fit: contain; border-radius: 0; cursor: zoom-out;
+            object-fit: contain; border-radius: 0; cursor: zoom-out; max-height: none;
         }
+        #map-canvas.grande { background: #000; }
 
         .charts-container {
             width: 400px;
@@ -220,7 +222,8 @@
 
     <div class="main-content">
         <div class="map-container card">
-            <canvas id="map-canvas" width="3000" height="2000"></canvas>
+            <canvas id="map-canvas" width="3000" height="2000" title="Clic : agrandir / réduire"
+                    onclick="this.classList.toggle('grande')"></canvas>
             <div class="video-pane">
                 <div class="video-bar">
                     <select id="video-vue" onchange="changerVue()">
@@ -254,7 +257,7 @@
         </div>
     </div>
 
-    <script src="/static/js/replay.js?v=6"></script>
+    <script src="/static/js/replay.js?v=7"></script>
 </body>
 
 </html>

@@ -417,8 +417,10 @@ function chargerVideo() {
     });
 }
 
-// Échap : vidéo agrandie -> en petit
-document.addEventListener('keydown', e => { if (e.key === 'Escape') video.classList.remove('grande'); });
+// Échap : carte ou vidéo agrandie -> en petit
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.grande').forEach(el => el.classList.remove('grande'));
+});
 
 function changerVue() {
     if (!videoChoisie) return;
