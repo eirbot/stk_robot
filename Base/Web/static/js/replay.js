@@ -362,13 +362,13 @@ function setupCharts() {
     vChart = new Chart(document.getElementById('chart-voltage'), {
         type: 'line',
         data: { labels: [], datasets: [{ label: 'Tension (V)', data: [], borderColor: '#4CAF50', pointRadius: 0 }] },
-        options: { responsive: true, animation: false, scales: { x: { display: false } } }
+        options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { display: false } } }
     });
 
     cChart = new Chart(document.getElementById('chart-current'), {
         type: 'line',
         data: { labels: [], datasets: [{ label: 'Courant (A)', data: [], borderColor: '#FF9800', pointRadius: 0 }] },
-        options: { responsive: true, animation: false, scales: { x: { display: false } } }
+        options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { display: false } } }
     });
 }
 

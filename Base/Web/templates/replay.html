@@ -113,7 +113,7 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 10px;
             font-size: 16px;
             text-align: left;
         }
@@ -121,15 +121,16 @@
         canvas {
             max-width: 100%;
         }
+        /* La liste prend toute la hauteur libre de la colonne ; graphes à hauteur fixe en dessous */
         .events-list {
-            flex: none;               /* sinon écrasée par les graphes (colonne flex) */
-            min-height: 160px;
-            max-height: 320px;
+            flex: 1 1 auto;
+            min-height: 220px;
             overflow-y: auto;
             font-size: 0.85em;
             border: 1px solid var(--border);
             border-radius: 6px;
         }
+        .chart-box { flex: none; position: relative; height: 110px; }
         .replay-event { padding: 2px 6px; cursor: pointer; }
         .replay-event:hover { background: var(--border); }
         .replay-event.current { background: var(--accent); color: var(--accent-text); }
@@ -248,12 +249,12 @@
             <div class="card-title">Événements</div>
             <div id="events-list" class="events-list"></div>
 
-            <canvas id="chart-voltage" height="150"></canvas>
-            <canvas id="chart-current" height="150"></canvas>
+            <div class="chart-box"><canvas id="chart-voltage"></canvas></div>
+            <div class="chart-box"><canvas id="chart-current"></canvas></div>
         </div>
     </div>
 
-    <script src="/static/js/replay.js?v=5"></script>
+    <script src="/static/js/replay.js?v=6"></script>
 </body>
 
 </html>
