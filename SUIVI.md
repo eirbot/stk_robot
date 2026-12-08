@@ -614,8 +614,8 @@ les refontes sont acceptées.
 - Calcul pur `Rasp/core/calib_tag.py` (test_calib_tag) : numéro (plage de l'équipe), hauteur, décalage, angle ;
   envoyés au worker (`/api/tag_robot`, gardés dans `Base/Vision/tag_robot.json`, non versionné). Rayons des
   coins des tags 1-10 : `/api/tags_bruts`. Simulation : erreur de pose ~3 mm (ligne) / < 1,5 mm (rotations).
-- Réglé sur le robot (2026-12-08) : `tag_coin.arriere_mm` 100, `tag_coin.cote_mm` 190 (roues à l'extérieur,
-  380 mm entre faces extérieures, « environ » : à mesurer au mm, l'erreur passe telle quelle dans la pose),
+- Réglé sur le robot (2026-12-08) : `tag_coin.arriere_mm` 100, `tag_coin.cote_mm` 191,5 (roues à l'extérieur,
+  383 mm entre faces extérieures, mesuré),
   `rotations` false (le robot ne peut pas tourner le long de la bordure). Pas encore essayé.
 - Le tag d'essai est le n° 2 (plage BLEUE) : essayer en équipe BLEUE (coin y = +1500).
 
