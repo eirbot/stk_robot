@@ -606,8 +606,8 @@ les refontes sont acceptées.
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
 ### Calibration du tag au coin (2026-12-08) — codée, testée en simulation, PAS encore essayée ni déployée
-- Robot calé à la main dans le coin côté caméra (x = 0, y = -1500 JAUNE / +1500 BLEUE), dos à x = 0, face
-  à X+ ; bouton 4 (ou « Aller au départ ») : si un tag de l'équipe est vu au coin, `calibrer_tag_coin`
+- Robot calé à la main dans le coin côté caméra (x = 0, y = -1500 JAUNE / +1500 BLEUE), **dos à la bordure
+  y = ±1500, flanc (roue) contre x = 0**, face vers le centre (BLEUE -90°, JAUNE +90°) ; bouton 4 (ou « Aller au départ ») : si un tag de l'équipe est vu au coin, `calibrer_tag_coin`
   (`Rasp/strat/actions.py`) puis aller au départ. Ligne droite le long de la bordure (3 arrêts sur
   `tag_coin.longueur_mm` = 1000), + rotations 90/180/-90 au bout si `tag_coin.rotations` ; caméra ignorée par
   la fusion pendant ce temps (`shared.vision_pause`).
@@ -618,6 +618,10 @@ les refontes sont acceptées.
   383 mm entre faces extérieures, mesuré),
   `rotations` false (le robot ne peut pas tourner le long de la bordure). Pas encore essayé.
 - Le tag d'essai est le n° 2 (plage BLEUE) : essayer en équipe BLEUE (coin y = +1500).
+- Essais du 2026-12-08 : 1) arrêté par l'évitement ; 2) robot posé dos à y = +1500 alors que le code le
+  supposait dos à x = 0 -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Code
+  aligné sur ce placement ; trajet en arc (cap lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le
+  voie, roues de diamètres un peu différents -> à corriger dans l'ESP). Simulation : ~3,4 mm (95 % < 7 mm).
 
 ### Règlement : tag du robot (lu le 2026-12-08, règlement général SR, §F.6 et §G.6)
 - Marqueur **fourni par l'orga** : ArUco 4x4 de 7 cm (marge blanche 1 cm, plaque 10 cm, 2 cm d'épaisseur), posé

@@ -4,8 +4,9 @@ Le marqueur ArUco du robot est fourni par l'orga à chaque match (règlement gé
 sort (1-5 bleu, 6-10 jaune), posé sur le support de balise (dessus à 453 mm chez nous) ou sur la balise
 adverse (plus haut), à la main (décalage et angle variables). Pour les retrouver :
 
-1. le robot est calé dans le coin de la table côté caméra (x = 0, y = ±1500 selon l'équipe) : sa pose est
-   connue par les bordures, sans la caméra ;
+1. le robot est calé dans le coin de la table côté caméra (x = 0, y = ±1500 selon l'équipe), dos à la
+   bordure y = ±1500, flanc contre x = 0, face vers le centre de la table : sa pose est connue par les
+   bordures, sans la caméra ;
 2. il sort du coin en ligne droite le long de la bordure (arrêts tous les ~35 cm, odométrie seule, lente),
    puis, si sa forme le permet (tag_coin.rotations : il peut tourner sur place le flanc à `cote_mm` de la
    bordure), s'arrête aussi face à 90°, 180°, -90° au bout de la ligne ;
@@ -28,20 +29,22 @@ IDS_EQUIPE = {"BLEUE": range(1, 6), "JAUNE": range(6, 11)}
 
 
 def pose_coin(equipe, arriere_mm, cote_mm):
-    """Pose (x, y, theta) du robot calé dans le coin côté caméra (x = 0) de son équipe, face à X+ :
-    dos contre la bordure x = 0, flanc contre y = -1500 (JAUNE, flanc droit) ou y = +1500 (BLEUE, gauche).
-    arriere_mm / cote_mm : centre des roues -> face arrière / face latérale."""
+    """Pose (x, y, theta) du robot calé dans le coin côté caméra (x = 0) de son équipe : dos contre la
+    bordure y = +1500 (BLEUE, face à -90°) ou y = -1500 (JAUNE, face à +90°), flanc contre x = 0.
+    arriere_mm / cote_mm : centre des roues -> face arrière / face latérale (extérieur des roues)."""
     signe = -1.0 if equipe == "JAUNE" else 1.0
-    return float(arriere_mm), signe * (1500.0 - float(cote_mm)), 0.0
+    return float(cote_mm), signe * (1500.0 - float(arriere_mm)), -signe * 90.0
 
 
 def arrets(coin, longueur_mm=800.0, nb=3, rotations=False):
-    """Poses des arrêts de la calibration après le coin : nb arrêts sur la ligne x croissant (theta 0), puis
-    90, 180, -90° au bout si rotations."""
-    x0, y0, _ = coin
-    ligne = [(x0 + longueur_mm * (k + 1) / nb, y0, 0.0) for k in range(nb)]
+    """Poses des arrêts de la calibration après le coin : nb arrêts en ligne droite devant le robot (le long de
+    la bordure x = 0), puis trois quarts de tour au bout si rotations."""
+    x0, y0, th0 = coin
+    c, s = math.cos(math.radians(th0)), math.sin(math.radians(th0))
+    ligne = [(round(x0 + c * longueur_mm * (k + 1) / nb, 3), round(y0 + s * longueur_mm * (k + 1) / nb, 3), th0)
+             for k in range(nb)]
     fin = ligne[-1]
-    return ligne + ([(fin[0], fin[1], a) for a in (90.0, 180.0, -90.0)] if rotations else [])
+    return ligne + ([(fin[0], fin[1], _ang(th0 + a)) for a in (90.0, 180.0, -90.0)] if rotations else [])
 
 
 def point_sur_plan(o, d, h):
