@@ -614,9 +614,10 @@ les refontes sont acceptées.
 - Calcul pur `Rasp/core/calib_tag.py` (test_calib_tag) : numéro (plage de l'équipe), hauteur, décalage, angle ;
   envoyés au worker (`/api/tag_robot`, gardés dans `Base/Vision/tag_robot.json`, non versionné). Rayons des
   coins des tags 1-10 : `/api/tags_bruts`. Simulation : erreur de pose ~3 mm (ligne) / < 1,5 mm (rotations).
-- **À régler sur le robot avant l'essai** : `tag_coin.arriere_mm`, `tag_coin.cote_mm` (centre des roues ->
-  face arrière / latérale) ; `tag_coin.rotations` = true seulement si le robot peut tourner sur place le
-  flanc à `cote_mm` de la bordure.
+- Réglé sur le robot (2026-12-08) : `tag_coin.arriere_mm` 100, `tag_coin.cote_mm` 190 (roues à l'extérieur,
+  380 mm entre faces extérieures, « environ » : à mesurer au mm, l'erreur passe telle quelle dans la pose),
+  `rotations` false (le robot ne peut pas tourner le long de la bordure). Pas encore essayé.
+- Le tag d'essai est le n° 2 (plage BLEUE) : essayer en équipe BLEUE (coin y = +1500).
 
 ### Règlement : tag du robot (lu le 2026-12-08, règlement général SR, §F.6 et §G.6)
 - Marqueur **fourni par l'orga** : ArUco 4x4 de 7 cm (marge blanche 1 cm, plaque 10 cm, 2 cm d'épaisseur), posé
