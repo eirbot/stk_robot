@@ -612,6 +612,8 @@ les refontes sont acceptées.
 - ESP : `MotionController::tablePose()` = pose réelle à chaque cycle (`applyTransform`, pose.h). Tests natifs
   (67 OK) + test Rasp `test_correction_envoyee_a_l_esp`.
 - Suivi de ligne (PID en vitesse, sur tablePose) : **codé par l'utilisateur** ; Claude relit et propose.
+- **Pas encore déployé** (robot éteint) : `tools/deploy.sh esp motors` PUIS `tools/deploy.sh robot` (une Rasp
+  à jour avec l'ancien firmware ferait répondre « E commande inconnue » à chaque C).
 
 ### Match complet du 2026-12-08 soir (Pousse_1M, BLEUE) — réussi
 - Calibration au coin (rms 1,8 mm), départ à 4 mm / +0,9° (corrections de cap qui ne divergent plus), tirette,
