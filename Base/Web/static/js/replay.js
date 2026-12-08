@@ -417,6 +417,9 @@ function chargerVideo() {
     });
 }
 
+// Échap : vidéo agrandie -> en petit
+document.addEventListener('keydown', e => { if (e.key === 'Escape') video.classList.remove('grande'); });
+
 function changerVue() {
     if (!videoChoisie) return;
     const vue = document.getElementById('video-vue').value;

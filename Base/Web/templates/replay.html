@@ -100,7 +100,12 @@
             gap: 6px;
         }
         .video-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        #match-video { width: 100%; background: #000; border-radius: 6px; }
+        #match-video { width: 100%; background: #000; border-radius: 6px; cursor: zoom-in; }
+        /* Clic gauche sur la vidéo : plein écran de la page, re-clic : retour en petit */
+        #match-video.grande {
+            position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9000;
+            object-fit: contain; border-radius: 0; cursor: zoom-out;
+        }
 
         .charts-container {
             width: 400px;
@@ -117,7 +122,9 @@
             max-width: 100%;
         }
         .events-list {
-            max-height: 260px;
+            flex: none;               /* sinon écrasée par les graphes (colonne flex) */
+            min-height: 160px;
+            max-height: 320px;
             overflow-y: auto;
             font-size: 0.85em;
             border: 1px solid var(--border);
@@ -224,7 +231,8 @@
                                         onchange="synchroVideo(logData[playbackIndex] ? logData[playbackIndex].t : 0, true)"> s
                     </label>
                 </div>
-                <video id="match-video" muted playsinline preload="auto"></video>
+                <video id="match-video" muted playsinline preload="auto" title="Clic : agrandir / réduire"
+                       onclick="this.classList.toggle('grande')"></video>
                 <div id="video-info" class="hint">Charger un match</div>
             </div>
         </div>
@@ -245,7 +253,7 @@
         </div>
     </div>
 
-    <script src="/static/js/replay.js?v=4"></script>
+    <script src="/static/js/replay.js?v=5"></script>
 </body>
 
 </html>
