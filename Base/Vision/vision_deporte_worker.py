@@ -48,8 +48,6 @@ VIEWER_ON = os.environ.get("VISION_VIEWER", "1") not in ("0", "false", "no", "of
 # Réglé par la calibration au coin (Rasp/core/calib_tag.py -> /api/tag_robot), gardé dans tag_robot.json.
 TAG_ROBOT_FICHIER = Path(__file__).resolve().parent / "tag_robot.json"
 TAG_ID_ROBOT = 2
-HAUTEUR_TAG_ROBOT_MM = pose_table.HAUTEUR_TAG_ROBOT_MM
-DECALAGE_TAG_ROBOT_MM = pose_table.DECALAGE_TAG_ROBOT_MM
 ROBOT_TAG_IDS = tuple(range(1, 11))   # règlement Eurobot : 1-5 équipe bleue, 6-10 jaune
 # Tags des robots autres que le nôtre : adversaires. Même taille que notre tag (arucoRobot).
 ADVERSAIRE_TAG_IDS = tuple(i for i in ROBOT_TAG_IDS if i != TAG_ID_ROBOT)
@@ -84,6 +82,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Rasp"))
 from core.frames import camera_to_table  # noqa: E402
 
 import pose_table  # noqa: E402  (Base/Vision : pose par les tags de table, sans taille apparente)
+HAUTEUR_TAG_ROBOT_MM = pose_table.HAUTEUR_TAG_ROBOT_MM     # tag du robot (cf. regler_tag_robot)
+DECALAGE_TAG_ROBOT_MM = pose_table.DECALAGE_TAG_ROBOT_MM
 import video_match  # noqa: E402  (vidéos du match, brute et avec l'interface)
 
 # Méthode de la pose envoyée au robot : "table" (pose_table.py, échelle par la géométrie de la table)
@@ -427,6 +427,27 @@ enregistreur = video_match.EnregistreurMatch()
 # Compteurs pour les essais de détection (tools/essai_exposition.py) : images, images où le tag du robot
 # est vu, luminosité moyenne (0-255). Remis à zéro par /api/stats?reset=1.
 stats_detection = {"images": 0, "robot_vu": 0, "lum_somme": 0.0}
+# Exposition de la caméra (/api/camera, tools/essai_exposition.py) : demande appliquée par la boucle
+# (seule propriétaire de la capture). exposition_ms 0 = automatique. Unités V4L2 : 100 µs.
+_camera_demande = {"reglage": None, "fait": threading.Event(), "etat": {}}
+
+
+def lire_camera(cap):
+    return {"auto_exposure": cap.get(cv2.CAP_PROP_AUTO_EXPOSURE),
+            "exposition_ms": round(cap.get(cv2.CAP_PROP_EXPOSURE) / 10.0, 2),
+            "gain": cap.get(cv2.CAP_PROP_GAIN), "luminosite": cap.get(cv2.CAP_PROP_BRIGHTNESS)}
+
+
+def appliquer_camera(cap, reglage):
+    ms = reglage.get("exposition_ms")
+    if ms is not None:
+        if ms <= 0:
+            cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 3)    # V4L2 : priorité ouverture = auto
+        else:
+            cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)    # manuel
+            cap.set(cv2.CAP_PROP_EXPOSURE, max(1, round(ms * 10)))
+    if reglage.get("gain") is not None:
+        cap.set(cv2.CAP_PROP_GAIN, float(reglage["gain"]))
 
 
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
@@ -523,6 +544,14 @@ class VisionHandler(BaseHTTPRequestHandler):
                 self._json({"status": "ok", **reglage})
             except ValueError as e:
                 self._json({"status": "error", "erreur": str(e)})
+
+        elif path == "/api/camera":
+            # ?exposition_ms=4 (0 = auto) &gain=N ; sans paramètre : état actuel
+            reglage = {k: float(query[k][0]) for k in ("exposition_ms", "gain") if k in query}
+            _camera_demande["fait"].clear()
+            _camera_demande["reglage"] = reglage
+            ok = _camera_demande["fait"].wait(3.0)
+            self._json({"status": "ok" if ok else "error", **_camera_demande["etat"]})
 
         elif path == "/api/stats":
             n = stats_detection["images"]
@@ -769,6 +798,12 @@ def main():
             w, h = apply_preset(cap, preset_key)
             frame_buffer.set_active_preset(preset_key, CAMERA_PRESETS[preset_key]["label"])
             detector.cameraParams = scaled_camera_params(base_params, w, h)
+
+        if _camera_demande["reglage"] is not None:
+            appliquer_camera(cap, _camera_demande["reglage"])
+            _camera_demande["reglage"] = None
+            _camera_demande["etat"] = lire_camera(cap)
+            _camera_demande["fait"].set()
 
         if reset_filter.is_set():
             reset_filter.clear()

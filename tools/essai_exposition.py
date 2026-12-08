@@ -4,6 +4,7 @@
 Pour chaque réglage (auto, puis temps d'exposition fixe), le robot fait un aller-retour à pleine vitesse
 et le worker vision compte les images où le tag du robot est détecté (/api/stats). Affiche aussi le taux
 à l'arrêt et la luminosité, et enregistre une image par réglage (pour juger le bruit et la lisibilité).
+Réglage par le worker (/api/camera, OpenCV/V4L2 ; v4l2-ctl n'est pas installé sur la base).
 Le flou de bougé vient du temps d'exposition : à 1 m/s, 33 ms (auto, intérieur) = 33 mm, ~3 cases du tag.
 
 Prérequis : base et robot allumés, programme du robot lancé, hors match, robot posé sur la ligne de l'essai
@@ -17,7 +18,6 @@ Images : ~/.cache/stk/expo/expo_<ms>.jpg
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -25,36 +25,13 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import essai_metre as em  # noqa: E402  (post, state, ssh vers la base et le robot)
 
-DEV = "/dev/video" + os.environ.get("VISION_CAMERA_ID", "0")
 DOSSIER = os.path.expanduser("~/.cache/stk/expo")
 
 
-def controles():
-    """Réglages v4l2 de la caméra : {nom: ligne}."""
-    out = em.ssh("base", f"v4l2-ctl -d {DEV} --list-ctrls-menus")
-    return {m.group(1): l.strip() for l in out.splitlines() if (m := re.match(r"\s*(\w+)\s+0x", l))}
-
-
-def regler(ctrls, ms, gain):
-    """ms = 0 : exposition automatique ; sinon fixe (unités v4l2 : 100 µs)."""
-    noms = {
-        "auto": "auto_exposure" if "auto_exposure" in ctrls else "exposure_auto",
-        "temps": "exposure_time_absolute" if "exposure_time_absolute" in ctrls else "exposure_absolute",
-    }
-    reglages = []
-    if "exposure_dynamic_framerate" in ctrls:   # sinon l'auto peut baisser la cadence pour exposer plus
-        reglages.append("exposure_dynamic_framerate=0")
-    if ms == 0:
-        reglages.append(f"{noms['auto']}=3")    # 3 : priorité ouverture = automatique
-    else:
-        reglages += [f"{noms['auto']}=1", f"{noms['temps']}={max(1, round(ms * 10))}"]
-        if gain is not None and "gain" in ctrls:
-            reglages.append(f"gain={gain}")
-    for r in reglages:   # un par un : une caméra refuse parfois tout le lot pour un seul réglage
-        err = subprocess.run(["ssh", "base", f"v4l2-ctl -d {DEV} --set-ctrl={r}"],
-                             capture_output=True, text=True, timeout=10).stderr.strip()
-        if err:
-            print(f"   ! {r} : {err}")
+def camera(ms=None, gain=None):
+    """Réglage de la caméra par le worker (/api/camera) ; ms 0 = automatique ; renvoie l'état lu."""
+    q = "&".join(f"{k}={v}" for k, v in (("exposition_ms", ms), ("gain", gain)) if v is not None)
+    return json.loads(em.ssh("base", f"curl -s -m 5 'localhost:8082/api/camera?{q}'"))
 
 
 def stats(reset=False):
@@ -108,13 +85,7 @@ def main():
     em.post("/api/login", {"pin": "2023"})
     if em.state().get("match_running"):
         sys.exit("Match en cours : essai refusé")
-    ctrls = controles()
-    if not ctrls:
-        sys.exit(f"Pas de réglages v4l2 sur {DEV} (base éteinte ? caméra ?)")
-    for n in ("auto_exposure", "exposure_auto", "exposure_time_absolute", "exposure_absolute", "gain",
-              "exposure_dynamic_framerate"):
-        if n in ctrls:
-            print("  ", ctrls[n])
+    print("Caméra au départ :", camera())
 
     print("\nPlacement au point A (lent)")
     em.post("/api/goto", {"x": a[0], "y": a[1], "theta": th, "vitesse": 0.5})
@@ -122,7 +93,7 @@ def main():
 
     resultats = []
     for ms in [float(v) for v in args.ms.split(",")]:
-        regler(ctrls, ms, args.gain)
+        print("  ", camera(ms, args.gain if ms else None))
         time.sleep(2.5)   # l'auto (ou le nouveau réglage) se stabilise
         stats(reset=True)
         time.sleep(2.0)
@@ -137,7 +108,7 @@ def main():
         print(f"{nom:>7} : en mouvement {vus:3d}/{mvt:3d} ({100 * vus / max(1, mvt):3.0f} %), "
               f"à l'arrêt {arret['robot_vu']}/{arret['images']}, luminosité {arret['luminosite']}")
 
-    regler(ctrls, args.garder, args.gain)
+    camera(args.garder, args.gain if args.garder else None)
     print(f"\nExposition laissée : {'auto' if args.garder == 0 else f'{args.garder:g} ms'}. Images : {DOSSIER}")
 
 
