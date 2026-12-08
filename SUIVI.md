@@ -605,6 +605,16 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Replay : vidéo, tapis, robot (2026-12-08)
+- Page Replay : vidéo du match à côté de la carte (avec interface / brute, champ « décalage »), calée sur
+  le départ (vidéo lancée ~0,4 s après), trouvée par l'heure (±120 s) ; tapis 2027 et robot vu de dessus ;
+  **robot tourné de 90° corrigé** (rotation de la toile). Vidéos réencodées en H.264 par ffmpeg après le
+  match (mp4v illisible par les navigateurs, et 10 fois plus léger) ; `<nom>.json` = heure de la 1re image ;
+  `Base/Web/videos.go` (`/api/videos`). Les 3 vidéos existantes converties.
+- **Horloges fausses** constatées : base 19 h en retard, robot 14 min derrière la base (onglet ouvert avant
+  le redémarrage de la base : l'heure n'était envoyée qu'une fois par onglet). Remises à l'heure ; le
+  navigateur envoie maintenant l'heure à chaque page (theme.js v8).
+
 ### Recalage caméra en fin de GoTo : au choix dans le bloc (2026-12-08)
 - Match d'essai : rattrapages caméra non voulus (102, 26, 41 mm). Le bloc Blockly « Aller à » a une case
   « recaler » (décochée par défaut) -> `robot.goto(x, y, th, recaler=True)`. Sans la case : plus de

@@ -65,14 +65,14 @@
     };
 
     // Horloge de la base (ni internet ni pile RTC) : l'heure de ce navigateur la remet à l'heure
-    // (Base/Web/heure.go), une fois par onglet. Pas depuis l'écran du robot : c'est l'horloge du robot.
-    if (!robotScreen && !sessionStorage.getItem('heure_envoyee')) {
+    // (Base/Web/heure.go), à chaque page (la base ne corrige qu'au-delà de 30 s ; une fois par onglet ne
+    // suffisait pas : onglet ouvert avant un redémarrage de la base). Pas depuis l'écran du robot.
+    if (!robotScreen) {
         try {
             fetch('/api/heure', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ms: Date.now() })
-            }).then(function (r) { if (r.ok) sessionStorage.setItem('heure_envoyee', '1'); })
-              .catch(function () { /* base injoignable : à la prochaine page */ });
+            }).catch(function () { /* base injoignable : à la prochaine page */ });
         } catch (e) { /* idem */ }
     }
 
