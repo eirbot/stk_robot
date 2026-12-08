@@ -37,10 +37,8 @@ def arrets(coin, rotations=True):
 
 class TestCalibTag(unittest.TestCase):
     def test_pose_coin(self):
-        # Dos à la bordure y = ±1500, flanc contre x = 0 (essai du 2026-12-08)
-        self.assertEqual(ct.pose_coin("JAUNE", 100, 191.5), (191.5, -1400.0, 90.0))
-        self.assertEqual(ct.pose_coin("BLEUE", 100, 191.5), (191.5, 1400.0, -90.0))
-        self.assertEqual(ct.arrets(ct.pose_coin("BLEUE", 100, 191.5))[-1], (191.5, 600.0, -90.0))
+        self.assertEqual(ct.pose_coin("JAUNE", 160, 150), (160.0, -1350.0, 0.0))
+        self.assertEqual(ct.pose_coin("BLEUE", 160, 150), (160.0, 1350.0, 0.0))
 
     def test_retrouve_hauteur_decalage_angle(self):
         for equipe, h, dec, cap in (("JAUNE", 453.0, (12.0, -7.0), 8.0), ("BLEUE", 533.0, (-20.0, 15.0), -91.0)):
@@ -66,7 +64,7 @@ class TestCalibTag(unittest.TestCase):
         # Une roue plus grande : le robot vire de 2,5° sur 1 m sans que l'odométrie le voie (essai du 2026-12-08)
         coin = ct.pose_coin("BLEUE", 100, 191.5)
         dist = [0.0, 267.0, 533.0, 800.0]
-        vrais = [ct.pose_sur_arc(coin, s, coin[2] - 2.5 * s / 1000.0) for s in dist]
+        vrais = [ct.pose_sur_arc(coin, s, -2.5 * s / 1000.0) for s in dist]
         mesures = [(s, *rayons_tag(v, 460.0, (6.0, -3.0), 4.0)) for s, v in zip(dist, vrais)]
         res = ct.resoudre_ligne(coin, mesures)
         self.assertAlmostEqual(res["hauteur_mm"], 460.0, delta=0.5)
@@ -75,7 +73,7 @@ class TestCalibTag(unittest.TestCase):
         self.assertAlmostEqual(res["virage_deg_par_m"], -2.5, delta=0.05)
         self.assertIsNone(ct.verifier(res))
         # Le modèle « tout droit » se tromperait de ~14 mm sur le dernier arrêt
-        self.assertGreater(abs(vrais[-1][0] - coin[0]), 10.0)
+        self.assertGreater(abs(vrais[-1][1] - coin[1]), 10.0)
 
     def test_bruit_de_mesure(self):
         # 1 mm de bruit par coin (médiane de 15 images) : hauteur à quelques mm, décalage au mm
@@ -90,7 +88,7 @@ class TestCalibTag(unittest.TestCase):
     def test_robot_mal_cale_detecte(self):
         # Robot 30 mm à côté de la pose supposée au coin : le coin ne s'explique plus, rms élevé
         coin = ct.pose_coin("JAUNE", 160, 150)
-        vrai = [(coin[0] + 30.0, coin[1], coin[2])] + arrets(coin)[1:]
+        vrai = [(coin[0] + 30.0, coin[1], 0.0)] + arrets(coin)[1:]
         mesures = [(p, *rayons_tag(v, 453.0, (0.0, 0.0), 0.0)) for p, v in zip(arrets(coin), vrai)]
         self.assertIsNotNone(ct.verifier(ct.resoudre(mesures)))
 
