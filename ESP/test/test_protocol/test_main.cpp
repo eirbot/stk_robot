@@ -99,6 +99,17 @@ void test_nombres_illisibles() {
   assertInvalid("S 1,5 2 3");    // virgule décimale
 }
 
+void test_correction() {
+  const Command c = protocol::parse("C 12.5 -3 -1.25");
+  assertType(Type::Correction, c);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 12.5f, c.correction.dx_mm);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, -3.0f, c.correction.dy_mm);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, -1.25f, c.correction.dtheta_deg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, -90.0f, protocol::parse("C 0 0 270").correction.dtheta_deg);
+  assertInvalid("C 1 2");
+  assertInvalid("C 1 2 3 4");
+}
+
 void test_commandes_inconnues() {
   assertInvalid("");
   assertInvalid("   ");
@@ -192,6 +203,7 @@ int main() {
   RUN_TEST(test_espaces_multiples);
   RUN_TEST(test_mauvais_nombre_de_champs);
   RUN_TEST(test_nombres_illisibles);
+  RUN_TEST(test_correction);
   RUN_TEST(test_commandes_inconnues);
   RUN_TEST(test_trames_sortantes);
   RUN_TEST(test_tampon_trop_petit);

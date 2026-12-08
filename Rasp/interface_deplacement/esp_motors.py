@@ -42,6 +42,9 @@ class ESPMotors:
         self.last_rx_time = None       # dernière trame reçue de l'ESP (check-list avant match)
         self.last_odom_time = None     # dernière trame « T » (suivi de trajectoire : pose extrapolée)
         self._last_pose = None
+        # Dernière correction odo -> table envoyée à l'ESP (« C ») et son heure d'envoi
+        self._correction_envoyee = None
+        self._correction_t = 0.0
 
         # Battement de cœur / watchdog liaison ESP
         self.hb_thread = None
@@ -163,7 +166,22 @@ class ESPMotors:
         self._last_pose = None
         shared.set_known_pose(x, y, theta, odo_pose=odo)
         self.send(f"S {odo[0]:.1f} {odo[1]:.1f} {odo[2]:.2f}")
+        self._correction_envoyee = None   # l'ESP a remis C à zéro : renvoyer la nouvelle (arrondi de S)
+        self.envoyer_correction()
         
+    def envoyer_correction(self, t=None):
+        """Pose réelle pour l'ESP (suivi de ligne) : la correction C odo -> table de la fusion
+        (core/localisation.py), envoyée quand elle change (> 0,05 mm ou 0,001°) et au moins 1 fois/s.
+        L'ESP en déduit sa pose table à chaque cycle (MotionController::tablePose)."""
+        t = time.time() if t is None else t
+        c = shared.loc.correction()
+        last = self._correction_envoyee
+        change = last is None or abs(c[0] - last[0]) > 0.05 or abs(c[1] - last[1]) > 0.05 or abs(c[2] - last[2]) > 0.001
+        if not change and t - self._correction_t < 1.0:
+            return
+        self._correction_envoyee, self._correction_t = c, t
+        self.send(f"C {c[0]:.2f} {c[1]:.2f} {c[2]:.4f}")
+
     def set_lidar_state(self, val):
         self.send(f"L {val}")
 
@@ -217,6 +235,7 @@ class ESPMotors:
                     shared.loc_log.write("o", t, x, y, theta)
                     tx, ty, ttheta = shared.loc.on_odom(t, x, y, theta)
                     shared.robot_pos.update({'x': tx, 'y': ty, 'theta': ttheta})
+                    self.envoyer_correction(t)
             except ValueError:
                 print(f"[MOTORS] ⚠️ Erreur de parsing Odométrie : {msg}")
         elif msg.startswith(("D ", "A ")):

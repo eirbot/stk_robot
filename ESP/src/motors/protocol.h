@@ -7,7 +7,10 @@
 //                    facteur sur les vitesses et accélérations du GoTo (calibration lente sans glissement).
 //   V vx omega       Vitesse (joystick) : vx en mm/s, omega en deg/s. Arrêt si aucune
 //                    nouvelle consigne pendant VELOCITY_TIMEOUT_MS.
-//   S x y theta      Pose connue : remet l'odométrie à cette pose.
+//   S x y theta      Pose connue : remet l'odométrie à cette pose (et la correction C à zéro).
+//   C dx dy dtheta   Correction caméra : pose réelle (table) = rotation de dtheta autour de l'origine
+//                    de la pose odométrie, puis translation (dx, dy). Envoyée par la Rasp à chaque
+//                    changement (et 1 fois/s) ; l'odométrie n'est pas touchée (T reste en repère odo).
 //   L etat           Évitement LiDAR : 0 libre, 1 obstacle tout près (tout s'arrête),
 //                    2 obstacle devant (pas de marche avant), 3 derrière (pas de marche arrière).
 //   H                Arrêt : annule le GoTo ou la vitesse en cours.
@@ -30,10 +33,11 @@
 enum class Obstacle : uint8_t { Clear = 0, Stop = 1, Front = 2, Back = 3 };
 
 struct Command {
-  enum class Type { Invalid, GoTo, Velocity, SetPose, Lidar, Halt, Heartbeat };
+  enum class Type { Invalid, GoTo, Velocity, SetPose, Correction, Lidar, Halt, Heartbeat };
   Type type = Type::Invalid;
   uint32_t id = 0;              // GoTo
   Pose pose;                    // GoTo (cible), SetPose
+  Transform correction;         // Correction
   float speed_factor = 1.0f;    // GoTo : facteur ]0, 1] sur vitesses et accélérations
   float v_mm_s = 0.0f;          // Velocity
   float omega_deg_s = 0.0f;     // Velocity

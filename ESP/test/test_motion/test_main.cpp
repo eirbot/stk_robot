@@ -326,6 +326,48 @@ void test_vitesse_avec_obstacle_devant() {
 
 // --- Pose connue ------------------------------------------------------------------------------
 
+static Command correction(float dx, float dy, float dtheta) {
+  Command c;
+  c.type = Command::Type::Correction;
+  c.correction = {dx, dy, dtheta};
+  return c;
+}
+
+void test_correction_donne_la_pose_table() {
+  // Mêmes conventions que Rasp/core/localisation.py (_compose) : rotation autour de l'origine puis translation
+  Bench b({1000, 0, 0});
+  assertPose(1000, 0, 0, b.mc.tablePose());               // pas de correction : pose odo
+  b.send(correction(10, -20, 90));
+  assertPose(1000, 0, 0, b.mc.pose());                    // l'odométrie n'est pas touchée
+  assertPose(10, 980, 90, b.mc.tablePose());
+}
+
+void test_correction_suit_le_mouvement_sans_le_perturber() {
+  Bench b;
+  b.send(correction(0, 50, 0));                           // la caméra voit le robot 50 mm plus à gauche
+  b.send(gotoCmd(1, 500, 0, 0));
+  b.wait(300);
+  b.send(correction(0, 60, 1));                           // correction pendant le GoTo : il continue
+  b.runUntilIdle();
+  TEST_ASSERT_EQUAL_INT(1, (int)b.rec.events.size());
+  assertEvent(true, 1, b.rec.events[0]);
+  assertPose(500, 0, 0, b.mc.pose());
+  const Pose t = b.mc.tablePose();
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 500.0f * std::cos(0.0174533f), t.x_mm);
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 60.0f + 500.0f * std::sin(0.0174533f), t.y_mm);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 1.0f, t.theta_deg);
+}
+
+void test_set_pose_remet_la_correction_a_zero() {
+  Bench b;
+  b.send(correction(30, 40, 5));
+  Command s;
+  s.type = Command::Type::SetPose;
+  s.pose = {200, -1200, 90};
+  b.send(s);
+  assertPose(200, -1200, 90, b.mc.tablePose());
+}
+
 void test_set_pose() {
   Bench b;
   Command s;
@@ -365,6 +407,9 @@ int main() {
   RUN_TEST(test_vitesse_puis_arret_sans_consigne);
   RUN_TEST(test_vitesse_annule_le_goto);
   RUN_TEST(test_vitesse_avec_obstacle_devant);
+  RUN_TEST(test_correction_donne_la_pose_table);
+  RUN_TEST(test_correction_suit_le_mouvement_sans_le_perturber);
+  RUN_TEST(test_set_pose_remet_la_correction_a_zero);
   RUN_TEST(test_set_pose);
   RUN_TEST(test_set_pose_annule_le_goto);
   return UNITY_END();

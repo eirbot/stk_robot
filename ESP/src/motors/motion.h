@@ -47,7 +47,11 @@ class MotionController {
   // À appeler toutes les MOTION_PERIOD_MS : odométrie, fin de segment, obstacles, délais
   void update(uint32_t now_ms);
 
-  Pose pose() const { return odometry_.pose(); }
+  Pose pose() const { return odometry_.pose(); }          // repère odométrie (trame T)
+  // Pose réelle, repère table : odométrie corrigée par la caméra (commande C de la Rasp).
+  // Mise à jour à chaque update() (MOTION_PERIOD_MS) ; à utiliser pour le suivi de ligne.
+  Pose tablePose() const { return applyTransform(correction_, odometry_.pose()); }
+  const Transform& correction() const { return correction_; }
   State state() const { return state_; }
 
  private:
@@ -67,6 +71,7 @@ class MotionController {
   GotoPlanner planner_;
   State state_ = State::Idle;
   Obstacle obstacle_ = Obstacle::Clear;
+  Transform correction_;            // odo -> table (commande C)
 
   // GoTo
   uint32_t goto_id_ = 0;

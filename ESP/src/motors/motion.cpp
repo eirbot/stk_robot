@@ -36,6 +36,12 @@ void MotionController::handle(const Command& cmd, uint32_t now_ms) {
       // Un GoTo en cours a été calculé dans l'ancien repère : on l'annule
       if (gotoActive()) abortGoto();
       odometry_.reset(cmd.pose, wheels_.leftSteps(), wheels_.rightSteps());
+      correction_ = Transform{};   // la pose donnée est une pose table
+      break;
+
+    case Command::Type::Correction:
+      // Ne touche à aucun mouvement : seule la pose réelle (tablePose) change
+      correction_ = cmd.correction;
       break;
 
     case Command::Type::Lidar:

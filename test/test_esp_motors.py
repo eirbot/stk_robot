@@ -6,6 +6,7 @@ Lancement : `python3 -m pytest test/test_esp_motors.py` ou `python3 test/test_es
 """
 import re
 import importlib.util
+import math
 import os
 import queue
 import sys
@@ -233,6 +234,32 @@ def test_fusion_goto_et_odometrie():
         esp.ser.rx.put(f"D {goto_id}")
         th.join(2)
         assert result.get("ok") is True
+    finally:
+        esp.stop()
+
+
+def test_correction_envoyee_a_l_esp():
+    """« C dx dy dtheta » (pose réelle pour le suivi de ligne) : après S, puis à chaque correction caméra."""
+    mod, shared = load_module()
+    esp = mod.ESPMotors()
+    esp.start()
+    try:
+        corrections = lambda: [l for l in sent_lines(esp) if l.startswith("C ")]
+        esp.set_pos(1000.44, 0.0, 10.4)
+        assert wait_for(lambda: len(corrections()) == 1)
+        c = [float(v) for v in corrections()[0].split()[1:]]
+        assert all(abs(v) < 0.1 for v in c), corrections()     # juste l'arrondi de S
+        esp.ser.rx.put("T 1000.40 0.00 10.40")
+        time.sleep(0.1)
+        assert len(corrections()) == 1                           # rien n'a changé : pas de renvoi
+        shared.loc.on_camera(time.time(), 1050.44, 0.0, 10.4, gain=1.0)
+        esp.ser.rx.put("T 1000.40 0.00 10.40")
+        assert wait_for(lambda: len(corrections()) == 2)
+        dx, dy, dth = [float(v) for v in corrections()[1].split()[1:]]
+        # Appliquée à la pose odo, la correction redonne la pose vue par la caméra
+        r = math.radians(dth)
+        assert abs(dx + 1000.4 * math.cos(r) - 0.0 * math.sin(r) - 1050.44) < 0.1
+        assert abs(dy + 1000.4 * math.sin(r) - 0.0) < 0.1
     finally:
         esp.stop()
 

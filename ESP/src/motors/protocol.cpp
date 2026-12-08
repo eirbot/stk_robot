@@ -80,6 +80,11 @@ Command parse(const char* line) {
       c.type = Command::Type::SetPose;
       c.pose = {f[0], f[1], normalizeDeg(f[2])};
       return c;
+    case 'C':
+      if (n != 3) return invalid("C attend : dx dy dtheta");
+      c.type = Command::Type::Correction;
+      c.correction = {f[0], f[1], normalizeDeg(f[2])};
+      return c;
     case 'L':
       if (n != 1) return invalid("L attend : etat");
       if (f[0] != 0.0f && f[0] != 1.0f && f[0] != 2.0f && f[0] != 3.0f) return invalid("etat LiDAR invalide (0 a 3)");

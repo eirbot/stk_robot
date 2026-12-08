@@ -605,6 +605,14 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Pose réelle envoyée à l'ESP (2026-12-08) — base du suivi de ligne
+- Nouvelle commande `C dx dy dtheta` (protocol.h) : correction odo -> table de la fusion, envoyée par la Rasp
+  (`esp_motors.envoyer_correction`) à chaque trame T si elle a changé, et au moins 1 fois/s ; remise à zéro
+  par `S` (la Rasp renvoie aussitôt la sienne). L'odométrie ESP n'est pas touchée (T et G restent en repère odo).
+- ESP : `MotionController::tablePose()` = pose réelle à chaque cycle (`applyTransform`, pose.h). Tests natifs
+  (67 OK) + test Rasp `test_correction_envoyee_a_l_esp`.
+- Suivi de ligne (PID en vitesse, sur tablePose) : **codé par l'utilisateur** ; Claude relit et propose.
+
 ### Match complet du 2026-12-08 soir (Pousse_1M, BLEUE) — réussi
 - Calibration au coin (rms 1,8 mm), départ à 4 mm / +0,9° (corrections de cap qui ne divergent plus), tirette,
   6 GoTo, retour à 64 s restantes, arrivée à (1001, 1300, 90,2°), vidéo enregistrée et convertie.
