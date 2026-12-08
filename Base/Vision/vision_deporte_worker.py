@@ -430,6 +430,11 @@ stats_detection = {"images": 0, "robot_vu": 0, "lum_somme": 0.0}
 # Exposition de la caméra (/api/camera, tools/essai_exposition.py) : demande appliquée par la boucle
 # (seule propriétaire de la capture). exposition_ms 0 = automatique. Unités V4L2 : 100 µs.
 _camera_demande = {"reglage": None, "fait": threading.Event(), "etat": {}}
+# Exposition fixe courte au démarrage : l'auto expose ~17-33 ms et le tag du robot devient flou dès qu'il
+# roule (essai du 2026-12-08, tools/essai_exposition.py : auto 38 % d'images avec le tag en mouvement,
+# 2 / 3 / 4 ms avec gain 128 (max) : 100 %). 0 = automatique.
+EXPOSITION_MS = float(os.environ.get("VISION_EXPOSITION_MS", "3"))
+GAIN_CAMERA = float(os.environ.get("VISION_GAIN", "128"))
 
 
 def lire_camera(cap):
@@ -783,6 +788,8 @@ def main():
     preset_key = "4K"
     w, h = apply_preset(cap, preset_key)
     frame_buffer.set_active_preset(preset_key, CAMERA_PRESETS[preset_key]["label"])
+    appliquer_camera(cap, {"exposition_ms": EXPOSITION_MS, "gain": GAIN_CAMERA if EXPOSITION_MS > 0 else None})
+    print(f"[CAM] Exposition {EXPOSITION_MS:g} ms (0 = auto), gain {GAIN_CAMERA:g} : {lire_camera(cap)}", flush=True)
 
     detector = detectArucos(scaled_camera_params(base_params, w, h))
     compute_pos = make_compute_position()
@@ -798,6 +805,7 @@ def main():
             w, h = apply_preset(cap, preset_key)
             frame_buffer.set_active_preset(preset_key, CAMERA_PRESETS[preset_key]["label"])
             detector.cameraParams = scaled_camera_params(base_params, w, h)
+            appliquer_camera(cap, {"exposition_ms": EXPOSITION_MS, "gain": GAIN_CAMERA if EXPOSITION_MS > 0 else None})
 
         if _camera_demande["reglage"] is not None:
             appliquer_camera(cap, _camera_demande["reglage"])

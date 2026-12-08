@@ -51,22 +51,26 @@ def image(nom):
 
 
 def trajet(x, y, th):
-    """GoTo à pleine vitesse ; renvoie les stats comptées pendant le mouvement seul."""
+    """GoTo à pleine vitesse ; renvoie les stats comptées pendant le mouvement seul (jusqu'à la première
+    lecture d'une position qui ne bougera plus pendant 0,6 s : la télémétrie ne change pas à chaque lecture)."""
     stats(reset=True)
     em.post("/api/goto", {"x": x, "y": y, "theta": th, "vitesse": 1.0})
-    t0, prev, parti = time.time(), None, False
+    t0, prev, parti, immobile, au_debut_arret = time.time(), None, False, 0, None
     while time.time() - t0 < 20:
         t = em.state()["telemetry"]
         cur = (round(t["x"]), round(t["y"]))
+        s = stats()
         if prev is not None and cur != prev:
-            parti = True
-        elif parti and cur == prev:
-            break   # arrêté : on compte jusqu'ici
+            parti, immobile, au_debut_arret = True, 0, None
+        elif parti:
+            immobile += 1
+            au_debut_arret = au_debut_arret or s
+            if immobile >= 6:
+                break
         prev = cur
         time.sleep(0.1)
-    s = stats()
     time.sleep(1.0)
-    return s
+    return au_debut_arret or stats()
 
 
 def main():
