@@ -15,6 +15,7 @@ Lancement (fait automatiquement par base_stk) :
 """
 
 import json
+from collections import deque
 import math
 import os
 import sys
@@ -43,11 +44,16 @@ from tools.detectArucos import arucoDirectory, detectArucos  # noqa: E402
 CAMERA_ID = int(os.environ.get("VISION_CAMERA_ID", "0"))
 # Fenêtre MuJoCo (viewer d'Antony) sur l'écran local de la base (visible en VNC)
 VIEWER_ON = os.environ.get("VISION_VIEWER", "1") not in ("0", "false", "no", "off")
+# Tag du robot : fourni par l'orga à chaque match (numéro tiré au sort, hauteur, décalage et angle variables).
+# Réglé par la calibration au coin (Rasp/core/calib_tag.py -> /api/tag_robot), gardé dans tag_robot.json.
+TAG_ROBOT_FICHIER = Path(__file__).resolve().parent / "tag_robot.json"
 TAG_ID_ROBOT = 2
-# Tags des robots (règlement Eurobot : 1-5 équipe bleue, 6-10 jaune) autres que le nôtre : adversaires.
-# Même taille que notre tag (arucoRobot) ; leur pose est calculée par computePosition (allPoses).
-ADVERSAIRE_TAG_IDS = tuple(i for i in range(1, 11) if i != TAG_ID_ROBOT)
-arucoDirectory.update({str(i): arucoDirectory[str(TAG_ID_ROBOT)] for i in ADVERSAIRE_TAG_IDS})
+HAUTEUR_TAG_ROBOT_MM = pose_table.HAUTEUR_TAG_ROBOT_MM
+DECALAGE_TAG_ROBOT_MM = pose_table.DECALAGE_TAG_ROBOT_MM
+ROBOT_TAG_IDS = tuple(range(1, 11))   # règlement Eurobot : 1-5 équipe bleue, 6-10 jaune
+# Tags des robots autres que le nôtre : adversaires. Même taille que notre tag (arucoRobot).
+ADVERSAIRE_TAG_IDS = tuple(i for i in ROBOT_TAG_IDS if i != TAG_ID_ROBOT)
+arucoDirectory.update({str(i): arucoDirectory["2"] for i in ROBOT_TAG_IDS if str(i) not in arucoDirectory})
 # Pierres 2027 : tag 13 sur les 4 grandes faces ; vue de dessus, seule la face du haut compte.
 TAG_ID_PIERRE = 13
 TAILLE_TAG_PIERRE_MM = float(os.environ.get("VISION_TAG_PIERRE_MM", "50"))   # à mesurer sur une vraie pierre
@@ -88,6 +94,62 @@ CAP_TAG_ROBOT_DEG = float(os.environ.get("VISION_CAP_TAG_ROBOT_DEG", "0"))   # b
 _orientations_table = {}
 
 
+def regler_tag_robot(tag_id=None, hauteur_mm=None, decalage_mm=None, cap_offset_deg=None, sauver=True):
+    """Change le tag du robot (numéro, hauteur, décalage x avant / y gauche, angle) ; renvoie le réglage."""
+    global TAG_ID_ROBOT, HAUTEUR_TAG_ROBOT_MM, DECALAGE_TAG_ROBOT_MM, CAP_TAG_ROBOT_DEG, ADVERSAIRE_TAG_IDS
+    if tag_id is not None:
+        if int(tag_id) not in ROBOT_TAG_IDS:
+            raise ValueError(f"tag {tag_id} hors 1-10")
+        TAG_ID_ROBOT = int(tag_id)
+        ADVERSAIRE_TAG_IDS = tuple(i for i in ROBOT_TAG_IDS if i != TAG_ID_ROBOT)
+    if hauteur_mm is not None:
+        HAUTEUR_TAG_ROBOT_MM = float(hauteur_mm)
+    if decalage_mm is not None:
+        DECALAGE_TAG_ROBOT_MM = (float(decalage_mm[0]), float(decalage_mm[1]))
+    if cap_offset_deg is not None:
+        CAP_TAG_ROBOT_DEG = float(cap_offset_deg)
+    reglage = {"id": TAG_ID_ROBOT, "hauteur_mm": HAUTEUR_TAG_ROBOT_MM,
+               "decalage_mm": list(DECALAGE_TAG_ROBOT_MM), "cap_offset_deg": CAP_TAG_ROBOT_DEG}
+    if sauver:
+        TAG_ROBOT_FICHIER.write_text(json.dumps(reglage, indent=1))
+    return reglage
+
+
+try:   # dernier réglage (calibration au coin), sinon les valeurs par défaut ci-dessus
+    _r = json.loads(TAG_ROBOT_FICHIER.read_text())
+    regler_tag_robot(_r["id"], _r["hauteur_mm"], _r["decalage_mm"], _r["cap_offset_deg"], sauver=False)
+    print(f"[VISION] Tag du robot : {_r}", flush=True)
+except FileNotFoundError:
+    pass
+except (ValueError, KeyError, TypeError) as e:
+    print(f"[VISION] {TAG_ROBOT_FICHIER.name} illisible ({e}) : réglage par défaut", flush=True)
+
+# Coins des tags des robots (1-10) des dernières images, pour la calibration au coin (/api/tags_bruts)
+_tags_bruts = deque(maxlen=60)   # (t, cam, K, dist, {id: coins 4 x 2})
+
+
+def tags_bruts(n=15, attente_s=5.0):
+    """Rayons caméra des 4 coins de chaque tag de robot vu, médiane des coins sur n images prises après
+    l'appel (robot immobile) : {"images": k, "tags": {id: {"n": vues, "o": [3], "rayons": [[3] x 4]}}}."""
+    t0 = time.time()
+    while time.time() - t0 < attente_s:
+        images = [b for b in list(_tags_bruts) if b[0] > t0]
+        if len(images) >= n:
+            break
+        time.sleep(0.05)
+    images = [b for b in list(_tags_bruts) if b[0] > t0][:n]
+    out = {}
+    if images:
+        _, cam, K, dist, _ = images[-1]
+        for i in ROBOT_TAG_IDS:
+            vues = [b[4][i] for b in images if i in b[4]]
+            if len(vues) >= max(3, len(images) // 2):
+                coins = np.median(np.array(vues), axis=0)
+                o, d = pose_table.rayons(coins, cam, K, dist)
+                out[i] = {"n": len(vues), "o": o.tolist(), "rayons": d.tolist()}
+    return {"images": len(images), "tags": out}
+
+
 # Tag des robots adverses : même support réglementaire que le nôtre, donc même hauteur par défaut
 HAUTEUR_TAG_ADVERSAIRE_MM = float(os.environ.get("VISION_HAUTEUR_TAG_ADVERSAIRE_MM", str(pose_table.HAUTEUR_TAG_ROBOT_MM)))
 
@@ -113,6 +175,7 @@ def pose_par_table(image, ids, corners, params):
     if TAG_ID_ROBOT not in ids:
         return None, infos, scene
     x, y, theta, cote = pose_table.pose_robot(coins[ids.index(TAG_ID_ROBOT)], cam, K, dist,
+                                              hauteur_mm=HAUTEUR_TAG_ROBOT_MM, decalage_mm=DECALAGE_TAG_ROBOT_MM,
                                               cap_offset_deg=CAP_TAG_ROBOT_DEG)
     infos["cote_tag_robot_mm"] = round(cote, 1)   # contrôle : ~70 (un peu moins : bords détectés à l'intérieur)
     return (x, y, theta), infos, scene
@@ -446,6 +509,21 @@ class VisionHandler(BaseHTTPRequestHandler):
             else:
                 self._json(enregistreur.etat())
 
+        elif path == "/api/tags_bruts":
+            # Calibration du tag au coin (Rasp/core/calib_tag.py) : rayons des coins des tags 1-10, robot immobile
+            self._json(tags_bruts(int(query.get("n", ["15"])[0])))
+
+        elif path == "/api/tag_robot":
+            # Sans paramètre : réglage actuel ; sinon id, hauteur, dx, dy, cap (calibration au coin)
+            try:
+                f = {k: float(query[k][0]) for k in ("id", "hauteur", "dx", "dy", "cap") if k in query}
+                dec = (f["dx"], f["dy"]) if "dx" in f and "dy" in f else None
+                reglage = regler_tag_robot(int(f["id"]) if "id" in f else None, f.get("hauteur"), dec,
+                                           f.get("cap"), sauver=bool(f))
+                self._json({"status": "ok", **reglage})
+            except ValueError as e:
+                self._json({"status": "error", "erreur": str(e)})
+
         elif path == "/api/stats":
             n = stats_detection["images"]
             res = {"images": n, "robot_vu": stats_detection["robot_vu"],
@@ -735,6 +813,11 @@ def main():
                                                                    detector.cameraParams)
         except Exception as e:  # noqa: BLE001
             robot_table, infos_table, scene_table = None, {"erreur": str(e)}, None
+        if scene_table is not None:
+            s_ids, s_coins, s_cam, s_K, s_dist = scene_table
+            _tags_bruts.append((time.time(), s_cam, s_K, s_dist,
+                                {i: np.asarray(s_coins[k]).reshape(4, 2) for k, i in enumerate(s_ids)
+                                 if i in ROBOT_TAG_IDS}))
         if METHODE_POSE == "table":
             robot = robot_table
 

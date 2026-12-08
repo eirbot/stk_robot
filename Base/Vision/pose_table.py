@@ -85,12 +85,17 @@ def pose_camera(ids, coins, K, dist, orientations=None):
             "hauteur_mm": float(centre_cam[2]), "position_mm": centre_cam.tolist()}
 
 
-def rayons_sur_plan(points_img, cam, K, dist, z_mm):
-    """Points image (N x 2) -> points 3D (N x 3, repère table) sur le plan horizontal Z = z_mm."""
+def rayons(points_img, cam, K, dist):
+    """Points image (N x 2) -> rayons caméra dans le repère table : origine (3,) et directions (N x 3)."""
     pts = cv2.undistortPoints(np.asarray(points_img, np.float64).reshape(-1, 1, 2), K, dist).reshape(-1, 2)
     R, _ = cv2.Rodrigues(cam["rvec"])
     o = (-R.T @ cam["tvec"]).ravel()
-    d = (R.T @ np.column_stack([pts, np.ones(len(pts))]).T).T   # directions dans le repère table
+    return o, (R.T @ np.column_stack([pts, np.ones(len(pts))]).T).T
+
+
+def rayons_sur_plan(points_img, cam, K, dist, z_mm):
+    """Points image (N x 2) -> points 3D (N x 3, repère table) sur le plan horizontal Z = z_mm."""
+    o, d = rayons(points_img, cam, K, dist)
     s = (z_mm - o[2]) / d[:, 2]
     return o + d * s[:, None]
 

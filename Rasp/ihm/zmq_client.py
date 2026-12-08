@@ -296,7 +296,7 @@ class ZmqClient(threading.Thread):
         repere = shared.cfg.get("vision_odom", {}).get("repere", {})
         x, y, theta = frames.apply_camera_repere(mesure[1], mesure[2], mesure[3], repere)
         shared.loc_log.write("c", mesure[0], x, y, theta)
-        if not fusionner or not shared.loc.enabled() or shared.loc.pose() is None:
+        if not fusionner or shared.vision_pause or not shared.loc.enabled() or shared.loc.pose() is None:
             return
         if shared.loc.on_camera(mesure[0], x, y, theta)["ok"]:
             shared.refresh_robot_pos()

@@ -24,6 +24,8 @@ Base/Web/.zmq/
 Base/Vision/build/
 # Vidéos des matchs (video_match.py), sur la base seulement
 Base/Vision/videos/
+# Réglage du tag du robot (calibration au coin), propre à chaque match
+Base/Vision/tag_robot.json
 Base/Vision/vision_worker
 
 # Binaire du serveur web : recompilé sur la base par Base/build.sh

@@ -68,7 +68,12 @@ SCHEMA = {
     "server_ip":      ("192.168.10.2", _str),
     "camera.enabled": (True, _bool),
     "audio.volume":   (0.8, _number(0, 1)),
-    "leds.luminosite": (0.1, _number(0, 1)),  # luminosité du bandeau DotStar (curseur Debug : 100 % = 0,5)
+    "leds.luminosite": (0.1, _number(0, 1)),
+    # Calibration du tag au coin (strat/actions.py) : centre des roues -> face arrière / face latérale
+    "tag_coin.arriere_mm": (None, _number(20, 400)),
+    "tag_coin.cote_mm":    (None, _number(20, 400)),
+    "tag_coin.longueur_mm": (1000, _number(300, 1200)),   # ligne droite le long de la bordure
+    "tag_coin.rotations":  (False, _bool),   # le robot peut tourner sur place, flanc à cote_mm de la bordure  # luminosité du bandeau DotStar (curseur Debug : 100 % = 0,5)
 }
 
 

@@ -2,6 +2,7 @@
 symétrie d'équipe, recalage caméra, actions de jeu. Le matériel vient de hardware.py
 (None en simulation : chaque action le tolère)."""
 import json
+import urllib.request
 import threading
 import math
 import os
@@ -9,7 +10,7 @@ import time
 
 import hardware
 import ihm.shared as shared
-from core import depart, frames, temps_match
+from core import calib_tag, depart, frames, temps_match
 
 _angle_diff = frames.angle_diff_deg
 DEPART_TOLERANCE = (5.0, 0.5)   # mm, degrés : placement au départ (aller_depart)
@@ -408,9 +409,89 @@ class RobotActions:
             if delai_s > 0:
                 shared.send_log(f"Aller au départ dans {delai_s:.0f} s : écartez-vous du robot", "info")
                 time.sleep(delai_s)
+            if self._robot_au_coin():
+                if self.calibrer_tag_coin() is None:
+                    return None
             return self._aller_depart(strat_id)
         finally:
             self._depart_lock.release()
+
+    # --- Calibration du tag au coin (core/calib_tag.py) ------------------------------------------------
+    def _vision(self, chemin, timeout=10):
+        base = f"http://{shared.cfg.get('server_ip', '192.168.10.2')}:8082"
+        return json.loads(urllib.request.urlopen(base + chemin, timeout=timeout).read())
+
+    def _tags_bruts(self, n=15):
+        r = self._vision(f"/api/tags_bruts?n={n}")
+        return {int(i): (t["o"], t["rayons"]) for i, t in r["tags"].items()}
+
+    def _coin(self):
+        cfg = shared.cfg.get("tag_coin", {})
+        if cfg.get("arriere_mm") is None or cfg.get("cote_mm") is None:
+            return None
+        return calib_tag.pose_coin(shared.state["team"], cfg["arriere_mm"], cfg["cote_mm"])
+
+    def _robot_au_coin(self):
+        """Un tag de robot de notre équipe est vu au coin de calibration (bouton 4 : calibrer d'abord)."""
+        coin = self._coin()
+        if coin is None or not hardware.esp:
+            return False
+        try:
+            return calib_tag.choisir_tag(self._tags_bruts(5), shared.state["team"], coin) is not None
+        except (OSError, ValueError, KeyError):
+            return False
+
+    def calibrer_tag_coin(self):
+        """Robot calé à la main dans le coin côté caméra de son équipe (dos à x = 0, flanc contre la bordure) :
+        trouve le numéro, la hauteur, le décalage et l'angle du tag fourni par l'orga, et les envoie au
+        worker vision. Sort du coin en ligne droite (tag_coin.longueur_mm, 3 arrêts), puis tourne sur place
+        au bout si tag_coin.rotations (odométrie seule, lente). Renvoie le résultat
+        (core/calib_tag.resoudre) ou None."""
+        coin = self._coin()
+        if coin is None:
+            shared.send_log("Calibration au coin : régler tag_coin.arriere_mm et tag_coin.cote_mm (config)", "warn")
+            return None
+        equipe = shared.state["team"]
+        cfg = shared.cfg.get("tag_coin", {})
+        arrets = calib_tag.arrets(coin, float(cfg.get("longueur_mm", 1000)), rotations=bool(cfg.get("rotations")))
+        print(f"[TAG] Calibration au coin ({equipe}) : robot en ({coin[0]:.0f}, {coin[1]:.0f}, 0°)")
+        shared.vision_pause = True
+        try:
+            hardware.esp.set_pos(*coin)
+            time.sleep(0.5)
+            tags = self._tags_bruts()
+            tag_id = calib_tag.choisir_tag(tags, equipe, coin)
+            if tag_id is None:
+                shared.send_log(f"Calibration au coin : aucun tag {equipe} vu au coin", "warn")
+                return None
+            mesures = [(coin, *tags[tag_id])]
+            for cible in arrets:
+                if not self.goto(*cible, manual=True, real=True, vitesse=0.3, rattrapage=False, retry=False):
+                    shared.send_log("Calibration au coin : déplacement interrompu", "warn")
+                    return None
+                time.sleep(0.8)
+                pose = shared.loc.pose()          # odométrie seule (caméra en pause)
+                tags = self._tags_bruts()
+                if tag_id in tags:
+                    mesures.append((pose, *tags[tag_id]))
+            res = calib_tag.resoudre(mesures)
+            print(f"[TAG] {len(mesures)} arrêts -> {res}")
+            erreur = calib_tag.verifier(res)
+            if erreur:
+                shared.send_log(f"Calibration au coin : {erreur}", "warn")
+                return None
+            dx, dy = res["decalage_mm"]
+            self._vision(f"/api/tag_robot?id={tag_id}&hauteur={res['hauteur_mm']}&dx={dx}&dy={dy}"
+                         f"&cap={res['cap_offset_deg']}")
+            res["id"] = tag_id
+            shared.send_log(f"Tag {tag_id} : hauteur {res['hauteur_mm']:.0f} mm, décalage ({dx:.0f}, {dy:.0f}) mm, "
+                            f"angle {res['cap_offset_deg']:+.1f}° (écart {res['rms_mm']:.1f} mm)", "info")
+            return res
+        except (OSError, ValueError, KeyError) as e:
+            shared.send_log(f"Calibration au coin : {e}", "warn")
+            return None
+        finally:
+            shared.vision_pause = False
 
     def _aller_depart(self, strat_id=None):
         """Bouton « Aller au départ » (hors match) : le robot, posé à la main près de son départ, y va seul.

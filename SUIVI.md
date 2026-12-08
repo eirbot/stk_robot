@@ -605,6 +605,19 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Calibration du tag au coin (2026-12-08) — codée, testée en simulation, PAS encore essayée ni déployée
+- Robot calé à la main dans le coin côté caméra (x = 0, y = -1500 JAUNE / +1500 BLEUE), dos à x = 0, face
+  à X+ ; bouton 4 (ou « Aller au départ ») : si un tag de l'équipe est vu au coin, `calibrer_tag_coin`
+  (`Rasp/strat/actions.py`) puis aller au départ. Ligne droite le long de la bordure (3 arrêts sur
+  `tag_coin.longueur_mm` = 1000), + rotations 90/180/-90 au bout si `tag_coin.rotations` ; caméra ignorée par
+  la fusion pendant ce temps (`shared.vision_pause`).
+- Calcul pur `Rasp/core/calib_tag.py` (test_calib_tag) : numéro (plage de l'équipe), hauteur, décalage, angle ;
+  envoyés au worker (`/api/tag_robot`, gardés dans `Base/Vision/tag_robot.json`, non versionné). Rayons des
+  coins des tags 1-10 : `/api/tags_bruts`. Simulation : erreur de pose ~3 mm (ligne) / < 1,5 mm (rotations).
+- **À régler sur le robot avant l'essai** : `tag_coin.arriere_mm`, `tag_coin.cote_mm` (centre des roues ->
+  face arrière / latérale) ; `tag_coin.rotations` = true seulement si le robot peut tourner sur place le
+  flanc à `cote_mm` de la bordure.
+
 ### Règlement : tag du robot (lu le 2026-12-08, règlement général SR, §F.6 et §G.6)
 - Marqueur **fourni par l'orga** : ArUco 4x4 de 7 cm (marge blanche 1 cm, plaque 10 cm, 2 cm d'épaisseur), posé
   sur le support de balise (dessus à 430 ± 5 mm, dans un cercle de 20 cm autour du centre du robot) **ou sur

@@ -75,6 +75,8 @@ robot_pos = {'x': 1500, 'y': 1000, 'theta': 0}
 
 # Dernières poses de la caméra zénithale (base) : (heure de réception Rasp, x, y, theta en degrés)
 vision_poses = deque(maxlen=60)
+# Calibration du tag au coin (strat/actions.py) : caméra ignorée par la fusion (tag pas encore réglé)
+vision_pause = False
 
 # Robots adverses vus par la caméra zénithale : id -> (t, x, y, vx, vy) (repère table, mm, mm/s)
 adversaires = {}
