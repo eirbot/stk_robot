@@ -482,11 +482,9 @@ class RobotActions:
                     print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) mesuré")
                 else:
                     print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) : tag {tag_id} pas vu")
-            if rotations:
-                res = calib_tag.resoudre(mesures)
-            else:   # cap réel lu sur le tag, trajet en arc (l'odométrie ne voit pas le virage)
-                res = calib_tag.resoudre_ligne(coin, [(math.hypot(p[0] - coin[0], p[1] - coin[1]), o, r)
-                                                      for p, o, r in mesures])
+            # Cap réel lu sur le tag, trajet en arc (l'odométrie ne voit pas le virage), rotations au bout
+            res = calib_tag.resoudre_ligne(coin, [(math.hypot(p[0] - coin[0], p[1] - coin[1]),
+                                                   _angle_diff(p[2], coin[2]), o, r) for p, o, r in mesures])
             print(f"[TAG] {len(mesures)} arrêts -> {res}")
             erreur = calib_tag.verifier(res)
             if erreur:

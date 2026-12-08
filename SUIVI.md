@@ -623,6 +623,12 @@ les refontes sont acceptées.
   pierres) -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Trajet en arc (cap
   lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le voie, roues de diamètres un peu différents -> à
   corriger dans l'ESP), ligne de 800 mm.
+  3) 2026-12-08, ligne seule : hauteur 442,6 mm, décalage (10, 3), angle +0,5°, virage 2,7°/m (vers le mur
+  en BLEUE : frottement), rms 4,05 mm -> rejeté de peu (seuil 4). Ensuite : le robot (large, trapèze petit
+  côté à l'arrière) peut tourner tant que le mur n'est pas devant lui -> `rotations` true : dos au mur puis
+  180° au bout de la ligne ; hauteur et virage ajustés sur les positions du tag (le cap d'un tag de 7 cm est
+  trop bruité, ~1°). Simulation : ~1,4 mm (95 % < 3,3 mm). Le virage mesuré (°/m) servira à corriger le
+  rapport des diamètres de roues dans l'ESP.
 - Essais du 2026-12-08 : 1) arrêté par l'évitement ; 2) robot posé dos à y = +1500 alors que le code le
   supposait dos à x = 0 -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Code
   aligné sur ce placement ; trajet en arc (cap lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le

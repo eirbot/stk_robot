@@ -65,7 +65,7 @@ class TestCalibTag(unittest.TestCase):
         coin = ct.pose_coin("BLEUE", 100, 191.5)
         dist = [0.0, 267.0, 533.0, 800.0]
         vrais = [ct.pose_sur_arc(coin, s, -2.5 * s / 1000.0) for s in dist]
-        mesures = [(s, *rayons_tag(v, 460.0, (6.0, -3.0), 4.0)) for s, v in zip(dist, vrais)]
+        mesures = [(s, 0.0, *rayons_tag(v, 460.0, (6.0, -3.0), 4.0)) for s, v in zip(dist, vrais)]
         res = ct.resoudre_ligne(coin, mesures)
         self.assertAlmostEqual(res["hauteur_mm"], 460.0, delta=0.5)
         self.assertAlmostEqual(res["decalage_mm"][0], 6.0, delta=0.5)
@@ -74,6 +74,21 @@ class TestCalibTag(unittest.TestCase):
         self.assertIsNone(ct.verifier(res))
         # Le modèle « tout droit » se tromperait de ~14 mm sur le dernier arrêt
         self.assertGreater(abs(vrais[-1][1] - coin[1]), 10.0)
+
+    def test_ligne_qui_vire_puis_rotations(self):
+        # Ligne qui vire, puis dos au mur (-90° en BLEUE) et demi-tour sur place au bout
+        coin = ct.pose_coin("BLEUE", 100, 191.5)
+        dist = [0.0, 267.0, 533.0, 800.0]
+        ligne = [ct.pose_sur_arc(coin, s, 2.7 * s / 1000.0) for s in dist]
+        fin = ligne[-1]
+        vrais = ligne + [(fin[0], fin[1], fin[2] - 90.0), (fin[0], fin[1], 180.0 + fin[2])]
+        odo = [(s, 0.0) for s in dist] + [(800.0, -90.0), (800.0, 180.0)]
+        mesures = [(s, rot, *rayons_tag(v, 443.0, (10.0, 3.0), 0.5)) for (s, rot), v in zip(odo, vrais)]
+        res = ct.resoudre_ligne(coin, mesures)
+        self.assertAlmostEqual(res["hauteur_mm"], 443.0, delta=0.3)
+        self.assertAlmostEqual(res["decalage_mm"][1], 3.0, delta=0.3)
+        self.assertAlmostEqual(res["virage_deg_par_m"], 2.7, delta=0.05)
+        self.assertEqual([a[2] for a in ct.arrets(coin, rotations=True)][-2:], [-90.0, 180.0])
 
     def test_bruit_de_mesure(self):
         # 1 mm de bruit par coin (médiane de 15 images) : hauteur à quelques mm, décalage au mm
