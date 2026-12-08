@@ -26,7 +26,7 @@ class TestVideoMatch(unittest.TestCase):
 
     def test_deux_videos_ecrites(self):
         with tempfile.TemporaryDirectory() as d:
-            e = vm.EnregistreurMatch(dossier=d, largeur=320, fps=10)
+            e = vm.EnregistreurMatch(dossier=d, largeur=320, fps=10, transcoder=False)
             self.assertEqual(e.demarrer("essai")["status"], "ok")
             t0 = time.time()
             for k in range(10):
@@ -40,6 +40,11 @@ class TestVideoMatch(unittest.TestCase):
                 self.assertEqual(int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), 320)
                 self.assertEqual(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), 10)
                 cap.release()
+            import json
+            with open(os.path.join(d, "essai.json")) as f:
+                infos = json.load(f)
+            self.assertAlmostEqual(infos["debut"], t0, places=3)
+            self.assertFalse(infos["web"])
 
 
 if __name__ == "__main__":

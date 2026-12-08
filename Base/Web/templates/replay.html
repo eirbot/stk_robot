@@ -87,11 +87,20 @@
         }
 
         #map-canvas {
-            width: 100%;
+            width: 55%;
             height: auto;
             max-height: 100%;
             object-fit: contain;
         }
+        .map-container { gap: 10px; }
+        .video-pane {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .video-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        #match-video { width: 100%; background: #000; border-radius: 6px; }
 
         .charts-container {
             width: 400px;
@@ -204,6 +213,20 @@
     <div class="main-content">
         <div class="map-container card">
             <canvas id="map-canvas" width="3000" height="2000"></canvas>
+            <div class="video-pane">
+                <div class="video-bar">
+                    <select id="video-vue" onchange="changerVue()">
+                        <option value="ui">Vidéo avec interface</option>
+                        <option value="brut">Vidéo brute</option>
+                    </select>
+                    <label class="mono" title="Réglage fin si la vidéo est en avance (+) ou en retard (-) sur la carte">
+                        décalage <input id="video-decalage" type="number" step="0.1" value="0" style="width:5em"
+                                        onchange="synchroVideo(logData[playbackIndex] ? logData[playbackIndex].t : 0, true)"> s
+                    </label>
+                </div>
+                <video id="match-video" muted playsinline preload="auto"></video>
+                <div id="video-info" class="hint">Charger un match</div>
+            </div>
         </div>
         <div class="charts-container card">
             <div class="stats-box">
@@ -222,7 +245,7 @@
         </div>
     </div>
 
-    <script src="/static/js/replay.js?v=3"></script>
+    <script src="/static/js/replay.js?v=4"></script>
 </body>
 
 </html>

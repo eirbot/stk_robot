@@ -4,9 +4,14 @@ Démarrée et arrêtée par base_stk (Base/Web/video.go) au début et à la fin 
 match » de Debug est cochée (config du robot : video_match), via GET /api/record?cmd=start|stop du worker.
 Écriture dans un thread : file bornée, images perdues plutôt que ralentir la vision ; cadence fixe (images
 répétées ou sautées selon l'heure de capture) pour que la vidéo se lise en temps réel.
-Fichiers : Base/Vision/videos/<nom>_brut.mp4 et <nom>_ui.mp4 (non versionnés).
+Fichiers : Base/Vision/videos/<nom>_brut.mp4 et <nom>_ui.mp4 (non versionnés), et <nom>.json (heure de la
+première image, pour caler la vidéo sur la boîte noire du robot dans la page Replay : Base/Web/videos.go).
+OpenCV n'écrit que du MPEG-4 part 2 (mp4v), illisible par les navigateurs : à la fin, ffmpeg réencode en
+H.264 (en tâche de fond, priorité basse : la vision continue).
 """
+import json
 import os
+import subprocess
 import queue
 import re
 import threading
@@ -33,8 +38,8 @@ def images_a_ecrire(t, t0, deja_ecrites, fps=FPS):
 
 
 class EnregistreurMatch:
-    def __init__(self, dossier=DOSSIER, largeur=LARGEUR, fps=FPS):
-        self.dossier, self.largeur, self.fps = dossier, largeur, fps
+    def __init__(self, dossier=DOSSIER, largeur=LARGEUR, fps=FPS, transcoder=True):
+        self.dossier, self.largeur, self.fps, self.transcoder = dossier, largeur, fps, transcoder
         self._file = queue.Queue(maxsize=30)
         self._lock = threading.Lock()
         self._actif = False
@@ -120,3 +125,42 @@ class EnregistreurMatch:
             self.infos["images"] = ecrites
         for e in ecrivains or []:
             e.release()
+        if ecrivains:
+            ecrire_infos(infos["fichiers"][0], {"debut": t0, "fps": self.fps, "images": ecrites, "web": False})
+            if self.transcoder:
+                threading.Thread(target=transcoder_web, args=(infos["fichiers"],), daemon=True).start()
+
+
+def fichier_infos(video):
+    """<dossier>/<nom>.json pour <dossier>/<nom>_brut.mp4 ou _ui.mp4."""
+    base = video.rsplit("_", 1)[0]
+    return base + ".json"
+
+
+def ecrire_infos(video, infos):
+    chemin = fichier_infos(video)
+    try:
+        with open(chemin) as f:
+            infos = {**json.load(f), **infos}
+    except (OSError, ValueError):
+        pass
+    with open(chemin + ".tmp", "w") as f:
+        json.dump(infos, f)
+    os.replace(chemin + ".tmp", chemin)
+
+
+def transcoder_web(fichiers):
+    """Réencode en H.264 (lisible par les navigateurs), en place ; marque "web" dans <nom>.json."""
+    ok = True
+    for f in fichiers:
+        tmp = f[:-4] + ".web.mp4"
+        r = subprocess.run(["nice", "-n", "15", "ffmpeg", "-y", "-v", "error", "-i", f, "-c:v", "libx264",
+                            "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                            tmp], capture_output=True, text=True)
+        if r.returncode == 0:
+            os.replace(tmp, f)
+        else:
+            ok = False
+            print(f"[VIDEO] Réencodage H.264 impossible ({f}) : {r.stderr.strip()[-200:]}", flush=True)
+    ecrire_infos(fichiers[0], {"web": ok})
+    print(f"[VIDEO] Vidéos lisibles dans le navigateur : {ok}", flush=True)

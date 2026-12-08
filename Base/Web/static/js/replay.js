@@ -5,6 +5,7 @@
 
 let logData = [];        // trames {t, x, y, th, fsm, v, i, obs, sig, cam, adv, lidar}
 let logEvents = [];      // {t, k, ...}
+let logEntete = null;    // {debut (epoch robot), equipe, strategie, ...}
 let isPlaying = false;
 let playbackIndex = 0;
 let playbackSpeed = 5;
@@ -68,6 +69,7 @@ function loadLog() {
             slider.max = Math.max(0, logData.length - 1);
             updateChartsTotal();
             renderEvents();
+            chargerVideo();
             resetPlayer();
         });
 }
@@ -75,12 +77,14 @@ function loadLog() {
 function parseJSONL(text) {
     logData = [];
     logEvents = [];
+    logEntete = null;
     for (const line of text.split('\n')) {
         if (!line.trim()) continue;
         let o;
         try { o = JSON.parse(line); } catch (e) { continue; }
         if (o.type === 'f') logData.push(o);
         else if (o.type === 'e') logEvents.push(o);
+        else if (o.type === 'entete') logEntete = o;
     }
 }
 
@@ -112,6 +116,7 @@ function togglePlay() {
         isPlaying = false;
         btnPlay.innerHTML = icon('play') + " PLAY";
         cancelAnimationFrame(animationFrameId);
+        video.pause();
     } else {
         isPlaying = true;
         btnPlay.innerHTML = "PAUSE";
@@ -157,14 +162,28 @@ function updateFrame(idx) {
     setText('val-sig', d.sig !== undefined ? d.sig.toFixed(0) + ' mm' : '--');
     drawMap(idx);
     highlightEvents(d.t);
+    synchroVideo(d.t);
 }
 
 // --- Dessin ------------------------------------------------------------------------------
 // Repère table -> toile : Y (-1500..1500) vers la droite, X (0..2000) vers le bas
 const px = (x, y) => [y + 1500, x];
 
+// Tapis 2027 (même image et même orientation que le Strat Studio : Y vers la droite, X vers le bas)
+const imgTable = new Image();
+imgTable.src = '/static/img/table_2027.jpg?v=1';
+imgTable.onload = () => updateFrame(playbackIndex);
+// Vue de dessus du vrai robot : avant vers la droite de l'image, gauche du robot vers le haut
+const imgRobot = new Image();
+imgRobot.src = '/static/img/robot_dessus.png?v=1';
+imgRobot.onload = () => updateFrame(playbackIndex);
+
 function drawTable() {
     const css = getComputedStyle(document.documentElement);
+    if (imgTable.complete && imgTable.naturalWidth) {
+        ctx.drawImage(imgTable, 0, 0, 3000, 2000);
+        return;
+    }
     ctx.fillStyle = '#1d5c2e';
     ctx.fillRect(0, 0, 3000, 2000);
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
@@ -177,13 +196,33 @@ function drawTable() {
     ctx.fillRect(2980, 0, 20, 2000);        // côté Y+
 }
 
-function drawRobot(x, y, th, couleur, contour, alpha) {
+// Point (a vers l'avant, b vers la gauche du robot) d'un robot en (x, y, th), en coordonnées de la toile
+function pointRobot(x, y, th, a, b) {
+    const t = th * Math.PI / 180;
+    return px(x + a * Math.cos(t) - b * Math.sin(t), y + a * Math.sin(t) + b * Math.cos(t));
+}
+
+// Image du robot posée sur son encombrement (transformation affine, comme le Strat Studio)
+function drawRobotImage(x, y, th) {
+    const s0 = pointRobot(x, y, th, -ROBOT_ARRIERE, ROBOT_DEMI_LARGEUR);   // haut-gauche : arrière gauche
+    const s1 = pointRobot(x, y, th, ROBOT_AVANT, ROBOT_DEMI_LARGEUR);      // haut-droit : avant gauche
+    const s2 = pointRobot(x, y, th, -ROBOT_ARRIERE, -ROBOT_DEMI_LARGEUR);  // bas-gauche : arrière droit
+    const w = imgRobot.naturalWidth, h = imgRobot.naturalHeight;
+    ctx.save();
+    ctx.transform((s1[0] - s0[0]) / w, (s1[1] - s0[1]) / w, (s2[0] - s0[0]) / h, (s2[1] - s0[1]) / h, s0[0], s0[1]);
+    ctx.drawImage(imgRobot, 0, 0);
+    ctx.restore();
+}
+
+function drawRobot(x, y, th, couleur, contour, alpha, image) {
+    if (image && imgRobot.complete && imgRobot.naturalWidth) drawRobotImage(x, y, th);
     const [cx, cy] = px(x, y);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(cx, cy);
-    // cap 0 = X+ = vers le bas de la toile ; cap 90 = Y+ = vers la droite
-    ctx.rotate(Math.PI / 2 - th * Math.PI / 180);
+    // Toile : X table vers le bas, Y vers la droite. L'avant local (0, +1) doit aller vers (sin th, cos th)
+    ctx.rotate(-th * Math.PI / 180);
+    if (image) couleur = 'rgba(0,0,0,0)';
     ctx.fillStyle = couleur;
     ctx.strokeStyle = contour;
     ctx.lineWidth = 10;
@@ -264,7 +303,7 @@ function drawMap(idx) {
 
     // Pose caméra zénithale (fantôme) puis pose du robot (fusion), contour = état d'évitement
     if (d.cam) drawRobot(d.cam[0], d.cam[1], d.cam[2], 'rgba(255,255,255,0.15)', '#ffffff', 0.7);
-    drawRobot(d.x, d.y, d.th, '#ffd23f', OBS_COULEURS[d.obs || 0] || '#ffffff', 1.0);
+    drawRobot(d.x, d.y, d.th, '#ffd23f', OBS_COULEURS[d.obs || 0] || '#ffffff', 1.0, true);
 }
 
 // --- Événements ----------------------------------------------------------------------------
@@ -341,4 +380,60 @@ function updateChartsTotal() {
     cChart.data.labels = labels;
     cChart.data.datasets[0].data = logData.map(d => d.i);
     cChart.update();
+}
+
+// --- Vidéo du match (caméra de la base, Base/Web/videos.go) ------------------------------------
+// La vidéo démarre quand la base voit le match commencer (Base/Web/video.go, scrutation 4 Hz + télémétrie
+// 10 Hz) : ~0,4 s après le départ du journal. Les heures (horloges robot et base à 30 s près seulement,
+// cf. heure.go) ne servent qu'à retrouver la vidéo du match. Réglage fin : champ « décalage ».
+const RETARD_VIDEO_S = 0.4;
+const video = document.getElementById('match-video');
+const videoInfo = document.getElementById('video-info');
+let videoChoisie = null;   // {nom, debut, web}
+
+function decalageVideo() {
+    const fin = parseFloat(document.getElementById('video-decalage').value) || 0;
+    return -RETARD_VIDEO_S + fin;
+}
+
+function chargerVideo() {
+    videoChoisie = null;
+    video.removeAttribute('src');
+    video.load();
+    if (!logEntete || !logEntete.debut) {
+        videoInfo.textContent = 'Pas de vidéo (ancien journal sans heure de début)';
+        return;
+    }
+    fetch('/api/videos').then(r => r.json()).then(liste => {
+        let meilleure = null;
+        for (const v of liste) {
+            const ecart = Math.abs(v.debut - logEntete.debut);
+            if (ecart < 120 && (!meilleure || ecart < Math.abs(meilleure.debut - logEntete.debut))) meilleure = v;
+        }
+        if (!meilleure) { videoInfo.textContent = 'Pas de vidéo pour ce match (case « Vidéo du match » de Debug)'; return; }
+        if (!meilleure.web) { videoInfo.textContent = 'Vidéo en cours de conversion pour le navigateur, réessayer dans une minute'; return; }
+        videoChoisie = meilleure;
+        changerVue();
+    });
+}
+
+function changerVue() {
+    if (!videoChoisie) return;
+    const vue = document.getElementById('video-vue').value;
+    video.src = `/api/videos/${videoChoisie.nom}_${vue}.mp4`;
+    videoInfo.textContent = `${videoChoisie.nom} (${vue === 'ui' ? 'avec interface' : 'brute'})`;
+    video.onloadedmetadata = () => synchroVideo(logData[playbackIndex] ? logData[playbackIndex].t : 0, true);
+}
+
+function synchroVideo(t, forcer) {
+    if (!videoChoisie || !video.duration) return;
+    const cible = Math.min(Math.max(t + decalageVideo(), 0), video.duration);
+    if (isPlaying) {
+        video.playbackRate = Math.min(playbackSpeed, 16);
+        if (video.paused) video.play().catch(() => {});
+        if (Math.abs(video.currentTime - cible) > 0.4 * Math.max(1, playbackSpeed)) video.currentTime = cible;
+    } else {
+        if (!video.paused) video.pause();
+        if (forcer || Math.abs(video.currentTime - cible) > 0.05) video.currentTime = cible;
+    }
 }
