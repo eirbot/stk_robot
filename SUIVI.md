@@ -618,6 +618,11 @@ les refontes sont acceptées.
   383 mm entre faces extérieures, mesuré),
   `rotations` false (le robot ne peut pas tourner le long de la bordure). Pas encore essayé.
 - Le tag d'essai est le n° 2 (plage BLEUE) : essayer en équipe BLEUE (coin y = +1500).
+- Essais du 2026-12-08 : 1) arrêté par l'évitement (objet vers x = 1 500) ; 2) robot mal posé (dos à
+  y = +1500 au lieu de x = 0 ; on garde dos à x = 0 : la ligne le long de x = 0 traverse la zone des
+  pierres) -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Trajet en arc (cap
+  lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le voie, roues de diamètres un peu différents -> à
+  corriger dans l'ESP), ligne de 800 mm.
 - Essais du 2026-12-08 : 1) arrêté par l'évitement ; 2) robot posé dos à y = +1500 alors que le code le
   supposait dos à x = 0 -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Code
   aligné sur ce placement ; trajet en arc (cap lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le
