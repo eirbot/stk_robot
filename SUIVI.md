@@ -605,7 +605,7 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
-### Calibration du tag au coin (2026-12-08) — codée, testée en simulation, PAS encore essayée ni déployée
+### Calibration du tag au coin (2026-12-08) — **marche sur le robot** (4e essai)
 - Robot calé à la main dans le coin côté caméra (x = 0, y = -1500 JAUNE / +1500 BLEUE), **dos à la bordure
   y = ±1500, flanc (roue) contre x = 0**, face vers le centre (BLEUE -90°, JAUNE +90°) ; bouton 4 (ou « Aller au départ ») : si un tag de l'équipe est vu au coin, `calibrer_tag_coin`
   (`Rasp/strat/actions.py`) puis aller au départ. Ligne droite le long de la bordure (3 arrêts sur
@@ -629,6 +629,10 @@ les refontes sont acceptées.
   180° au bout de la ligne ; hauteur et virage ajustés sur les positions du tag (le cap d'un tag de 7 cm est
   trop bruité, ~1°). Simulation : ~1,4 mm (95 % < 3,3 mm). Le virage mesuré (°/m) servira à corriger le
   rapport des diamètres de roues dans l'ESP.
+  4) **Réussi** (petit jeu entre roue et bordure) : tag 2, hauteur 446,2 mm (453 mesurés à la main), décalage
+  (6,9, 2,8) mm, angle -0,4°, écart 1,7 mm sur 6 arrêts, virage 1,34°/m ; envoyé au worker
+  (`tag_robot.json`), puis aller au départ : 0 mm, +0,2°. À faire : corriger le rapport des diamètres de
+  roues dans l'ESP (1,34°/m ≈ 0,8 % d'écart entre les roues) ; essayer en JAUNE avec un tag 6-10.
 - Essais du 2026-12-08 : 1) arrêté par l'évitement ; 2) robot posé dos à y = +1500 alors que le code le
   supposait dos à x = 0 -> pose fausse, base déportée vue comme obstacle, calcul rejeté (rms 381 mm). Code
   aligné sur ce placement ; trajet en arc (cap lu sur le tag : le robot vire ~1-2,5°/m sans que l'odo le
