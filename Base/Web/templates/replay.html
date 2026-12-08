@@ -132,6 +132,8 @@
             border: 1px solid var(--border);
             border-radius: 6px;
         }
+        /* Pas .card-title : le thème win95 en fait le titre du cadre, remonté sur la bordure du haut */
+        .events-title { flex: none; font-weight: bold; color: var(--card-title-color, var(--text)); margin-top: 4px; }
         .chart-box { flex: none; position: relative; height: 110px; }
         .replay-event { padding: 2px 6px; cursor: pointer; }
         .replay-event:hover { background: var(--border); }
@@ -249,7 +251,7 @@
                 <div class="chip"><span class="chip-label">Incertitude pose</span><span id="val-sig">--</span></div>
             </div>
 
-            <div class="card-title">Événements</div>
+            <div class="events-title">Événements</div>
             <div id="events-list" class="events-list"></div>
 
             <div class="chart-box"><canvas id="chart-voltage"></canvas></div>
