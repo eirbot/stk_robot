@@ -605,6 +605,14 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Match complet du 2026-12-08 soir (Pousse_1M, BLEUE) — réussi
+- Calibration au coin (rms 1,8 mm), départ à 4 mm / +0,9° (corrections de cap qui ne divergent plus), tirette,
+  6 GoTo, retour à 64 s restantes, arrivée à (1001, 1300, 90,2°), vidéo enregistrée et convertie.
+- Le robot vire à pleine vitesse : 1er GoTo de 1,55 m arrivé 122 mm à côté (~3°/m), rattrapage de 5 s.
+  Idée : découper les longs GoTo (~500 mm) pour que la caméra recorrige en route.
+- Un rattrapage de 25-30 mm coûte ~4 s (deux grandes rotations).
+- Cap caméra en mouvement : jusqu'à 6-7° d'écart (21-25 s), accepté par la fusion -> BNO.
+
 ### Départ à -94° au lieu de -90° (2026-12-08)
 - « Aller au départ » : corrections de cap qui divergeaient (+0,7 -> -1,7 -> +4,1 -> -3,1°). Cause : un GoTo de
   correction vers un point à 1-2 mm fait tourner l'ESP jusqu'à 90° pour lui faire face, avancer 1 mm, retourner
