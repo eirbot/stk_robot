@@ -616,7 +616,8 @@ les refontes sont acceptées.
   navigateur envoie maintenant l'heure à chaque page (theme.js v8).
 - Liste des événements : prend toute la hauteur libre (graphes réduits, hauteur fixe) ; clic gauche sur la carte
   ou la vidéo = plein écran,
-  re-clic (ou Échap) = retour en petit. Validé par l'utilisateur (robot dans le bon sens, synchro OK).
+  re-clic (ou Échap) = retour en petit. Thème win95 : un .card-title devient le titre du cadre (remonté sur
+  la bordure) : « Événements » a un titre local. Validé par l'utilisateur (robot dans le bon sens, synchro OK).
 
 ### Recalage caméra en fin de GoTo : au choix dans le bloc (2026-12-08)
 - Match d'essai : rattrapages caméra non voulus (102, 26, 41 mm). Le bloc Blockly « Aller à » a une case
