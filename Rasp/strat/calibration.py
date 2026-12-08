@@ -133,7 +133,7 @@ class Calibration:
                     while time.time() < fin and not self._stop.is_set():
                         time.sleep(0.05)
                 else:
-                    self.robot.goto(*args, manual=True, real=True, vitesse=VITESSE)
+                    self.robot.goto(*args, manual=True, real=True, vitesse=VITESSE, rattrapage=True)
             t1 = time.time()
             sh.loc_log.flush()
             events = [e for e in reglage_fusion.load_log(sh.loc_log.chemin) if t0 - 1.0 <= e[1] <= t1]

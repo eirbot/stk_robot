@@ -605,6 +605,13 @@ les refontes sont acceptées.
   caméra prise à l'arrêt (`vision_odom.attente_camera_s`, 0,6 s). À revoir : exposition de la caméra (flou),
   bruit d'odométrie fonction de la vitesse dans la fusion.
 
+### Recalage caméra en fin de GoTo : au choix dans le bloc (2026-12-08)
+- Match d'essai : rattrapages caméra non voulus (102, 26, 41 mm). Le bloc Blockly « Aller à » a une case
+  « recaler » (décochée par défaut) -> `robot.goto(x, y, th, recaler=True)`. Sans la case : plus de
+  rattrapage en fin de GoTo (la fusion caméra continue en fond). Gardé : retour de fin de match, aller au
+  départ, calibration. Les stratégies existantes (sans la case) ne se recalent plus : recocher où il faut.
+- Correction de l'écart de diamètre des roues : plus tard (supports moteur à refaire en métal).
+
 ### Calibration du tag au coin (2026-12-08) — **marche sur le robot** (4e essai)
 - Robot calé à la main dans le coin côté caméra (x = 0, y = -1500 JAUNE / +1500 BLEUE), **dos à la bordure
   y = ±1500, flanc (roue) contre x = 0**, face vers le centre (BLEUE -90°, JAUNE +90°) ; bouton 4 (ou « Aller au départ ») : si un tag de l'équipe est vu au coin, `calibrer_tag_coin`

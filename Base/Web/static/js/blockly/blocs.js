@@ -53,11 +53,13 @@ Blockly.Blocks['robot_goto'] = {
         this.appendDummyInput()
             .appendField("Aller à X").appendField(new Blockly.FieldNumber(1000), "X")
             .appendField("Y").appendField(new Blockly.FieldNumber(0), "Y")
-            .appendField("θ").appendField(new Blockly.FieldNumber(0), "THETA");
+            .appendField("θ").appendField(new Blockly.FieldNumber(0), "THETA")
+            .appendField("recaler").appendField(new Blockly.FieldCheckbox("FALSE"), "RECALER");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
         this.setColour(230); // Bleu
-        this.setTooltip("Déplacement en ligne droite puis rotation finale.");
+        this.setTooltip("Déplacement en ligne droite puis rotation finale. « recaler » : à l'arrivée, le robot attend "
+            + "une image de la caméra et corrige sa position s'il est à plus de 25 mm ou 3° de la cible.");
     }
 };
 
@@ -238,7 +240,10 @@ Blockly.Blocks['robot_retour_fin'] = {
 
 // --- GÉNÉRATEURS PYTHON ---
 Blockly.Python.forBlock['robot_start'] = function (block) { return `robot.set_pos(${block.getFieldValue('X')}, ${block.getFieldValue('Y')}, ${block.getFieldValue('THETA')})\n`; };
-Blockly.Python.forBlock['robot_goto'] = function (block) { return `robot.goto(${block.getFieldValue('X')}, ${block.getFieldValue('Y')}, ${block.getFieldValue('THETA')})\n`; };
+Blockly.Python.forBlock['robot_goto'] = function (block) {
+    const recaler = block.getFieldValue('RECALER') === 'TRUE' ? ', recaler=True' : '';
+    return `robot.goto(${block.getFieldValue('X')}, ${block.getFieldValue('Y')}, ${block.getFieldValue('THETA')}${recaler})\n`;
+};
 Blockly.Python.forBlock['prendre_kapla'] = function (block) { return `robot.prendreKapla()\n`; };
 Blockly.Python.forBlock['retourner_kapla'] = function (block) { return `robot.retournerKapla()\n`; };
 Blockly.Python.forBlock['poser_kapla'] = function (block) { return `robot.poseKapla()\n`; };

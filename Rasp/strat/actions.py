@@ -84,13 +84,20 @@ class RobotActions:
             print("[SIMU] SET_POS virtuel (Pas de com)")
 
 
-    def goto(self, x, y, theta, manual=False, real=False, retry=True, rattrapage=True, vitesse=1.0):
+    def goto(self, x, y, theta, manual=False, real=False, retry=True, rattrapage=None, vitesse=1.0, recaler=False):
         """Déplacement en ligne droite (rotation, avance, rotation) : un GoTo de l'ESP.
+
+        recaler : à l'arrivée, attendre une image caméra robot immobile et, si la caméra le voit à plus de
+        vision_odom.rattrapage_mm / _deg de la cible, petit GoTo de rattrapage (case « recaler après » du
+        bloc Blockly ; désactivé par défaut : le robot ne se recale que quand la stratégie le demande).
+        rattrapage : même chose, pour les appels internes (prioritaire sur recaler s'il est donné).
 
         retry : relance tant que l'ESP l'annule (obstacle) ; sinon renvoie False au premier refus.
         Hors match (manual), abandon après MANUEL_RELANCES_S de refus (avant : relancé sans fin).
         vitesse : facteur ]0, 1] sur vitesses et accélérations (calibration : lent, sans glissement).
         Pendant un match, vérifie d'abord qu'il reste le temps de rentrer (retour_fin)."""
+        if rattrapage is None:
+            rattrapage = bool(recaler)
         self._check_abort(manual=manual)
         if not manual:
             self._verifier_temps()
@@ -201,7 +208,7 @@ class RobotActions:
         print(f"[ACTION] ⏱ Retour de fin de match vers ({x:.0f}, {y:.0f}) ({self.temps_restant():.1f} s restantes)")
         shared.evenement("retour", x=round(x), y=round(y), restant=round(self.temps_restant(), 1))
         try:
-            self.goto(x, y, theta, real=True)
+            self.goto(x, y, theta, real=True, rattrapage=True)   # retour à la base : précis
         finally:
             self.en_retour = False
 
@@ -522,7 +529,7 @@ class RobotActions:
         if not self.recalage_camera(attente_max=3.0, manual=True, force=True):
             shared.send_log("Aller au départ : robot pas vu par la caméra (immobile, tag visible ?)", "warn")
             return None
-        self.goto(*cible, manual=True, real=True, vitesse=0.5)
+        self.goto(*cible, manual=True, real=True, vitesse=0.5, rattrapage=True)
         # Petites corrections : le rattrapage du GoTo ne joue qu'au-delà de vision_odom.rattrapage_mm (25)
         for essai in range(DEPART_CORRECTIONS + 1):
             time.sleep(1.0)
