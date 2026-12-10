@@ -611,7 +611,15 @@ les refontes sont acceptées.
   par `S` (la Rasp renvoie aussitôt la sienne). L'odométrie ESP n'est pas touchée (T et G restent en repère odo).
 - ESP : `MotionController::tablePose()` = pose réelle à chaque cycle (`applyTransform`, pose.h). Tests natifs
   (67 OK) + test Rasp `test_correction_envoyee_a_l_esp`.
-- Suivi de ligne (PID en vitesse, sur tablePose) : **codé par l'utilisateur** ; Claude relit et propose.
+- Suivi de ligne (pure pursuit en vitesse, sur tablePose) : **codé par l'utilisateur** ; Claude relit et propose.
+  2026-12-10 : interface écrite (`ESP/src/motors/line_follower.h`), `line_follower.cpp` à implémenter par
+  l'utilisateur, fonction par fonction ; ensuite tests natifs, puis branchement dans `MotionController`.
+  2026-12-10 : `line_follower.cpp` écrit par l'utilisateur et relu (toutes les fonctions justes). Simulation
+  (pose parfaite, dérive 3°/m, 1,55 m) : 3-5 mm d'écart à l'arrivée (122 mm avec le GoTo), départ de travers
+  (100 mm, +20°) rattrapé en 4 s. Rampe appliquée en dernier dans speed() (sinon cos(alpha) cumulé bridait
+  la vitesse). Tests `ESP/test/test_line_follower/` (18, dont robot simulé avec dérive 3°/m ; vérifiés en
+  réintroduisant les 7 erreurs du TD : toutes détectées), ajouté à l'env native. Pas commité.
+  Reste : branchement dans `MotionController`, commande série, essai sur le robot.
 - **Pas encore déployé** (robot éteint) : `tools/deploy.sh esp motors` PUIS `tools/deploy.sh robot` (une Rasp
   à jour avec l'ancien firmware ferait répondre « E commande inconnue » à chaque C).
 
