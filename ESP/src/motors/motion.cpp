@@ -152,6 +152,13 @@ bool MotionController::launch(const Segment& seg) {
 
   if (seg.type == Segment::Type::Drive && seg.amount > 0.0f){
     following_ = true;  // marche avant : suivi de ligne au lieu d'un move() en pas
+
+    LineFollowerParams params;
+    params.v_max_mm_s = config::DRIVE_SPEED_MM_S * speed_factor_;
+    params.accel_mm_s2 = config::DRIVE_ACCEL_MM_S2 * speed_factor_;
+    params.decel_mm_s2 = config::DRIVE_ACCEL_MM_S2 * speed_factor_;
+    
+    follower_ = LineFollower(params);
     follower_.start(tablePose(), target_table_);
     segment_ = seg;
     return true;

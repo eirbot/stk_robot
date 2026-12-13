@@ -204,6 +204,28 @@ void test_goto_facteur_vitesse() {
   assertPose(0, 0, 0, b.mc.pose());
 }
 
+// Facteur de vitesse du G sur la ligne droite suivie : vitesse max des roues réduite d'autant
+static float vitesseMaxLigne(float facteur) {
+  Bench b;
+  // Dans l'axe : une seule ligne droite, assez longue (3 m) pour atteindre 1000 mm/s à 450 mm/s²
+  // (1,1 m pour accélérer, autant pour freiner)
+  Command g = gotoCmd(1, 3000, 0, 0);
+  g.speed_factor = facteur;
+  b.send(g);
+  float v_max = 0.0f;
+  for (int i = 0; i < 4000 && b.mc.state() != State::Idle; i++) {
+    b.tick();
+    v_max = std::max(v_max, std::max(std::fabs(b.wheels.last_run_left), std::fabs(b.wheels.last_run_right)));
+  }
+  assertArrivee(3000, 0, 0, b.mc.pose());
+  return v_max;
+}
+
+void test_goto_facteur_vitesse_ligne_droite() {
+  TEST_ASSERT_FLOAT_WITHIN(5.0f, config::DRIVE_SPEED_MM_S, vitesseMaxLigne(1.0f));
+  TEST_ASSERT_FLOAT_WITHIN(5.0f, 0.3f * config::DRIVE_SPEED_MM_S, vitesseMaxLigne(0.3f));
+}
+
 void test_goto_deja_sur_place() {
   Bench b({500, 500, 45});
   b.send(gotoCmd(9, 500, 500, 45));
@@ -429,6 +451,7 @@ int main() {
   RUN_TEST(test_goto_complet);
   RUN_TEST(test_rotation_sens_des_roues);
   RUN_TEST(test_goto_facteur_vitesse);
+  RUN_TEST(test_goto_facteur_vitesse_ligne_droite);
   RUN_TEST(test_goto_deja_sur_place);
   RUN_TEST(test_nouveau_goto_remplace_le_precedent);
   RUN_TEST(test_halt_annule_le_goto);

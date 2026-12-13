@@ -622,8 +622,8 @@ les refontes sont acceptées.
   2026-12-13 : branché (TD) : GoTo entier en repère table (cible G reconvertie avec C, planner sur
   tablePose), Drive en marche avant suivi en vitesse (follower_ + run), rotations et marche arrière en
   move(). Tests test_motion adaptés (arrivée à 3,5 mm près, 2 move au lieu de 3) + test de rattrapage
-  d'une correction en route ; 87 OK. Pas commité. Reste : facteur de vitesse de G sur le suivi,
-  v_max (500 mm/s par défaut), flash + essai sur le robot.
+  d'une correction en route ; commité (a5dc2d5). Facteur de vitesse de G appliqué au suivi
+  (v_max 1000 mm/s x facteur, accel/decel 450 x facteur) + test ; 88 OK. Reste : flash + essai robot.
 - **Pas encore déployé** (robot éteint) : `tools/deploy.sh esp motors` PUIS `tools/deploy.sh robot` (une Rasp
   à jour avec l'ancien firmware ferait répondre « E commande inconnue » à chaque C).
 
