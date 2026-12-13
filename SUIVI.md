@@ -5,6 +5,13 @@ les refontes sont acceptées.
 
 ## État du dépôt
 
+- **2026-12-13** : `main` = `base_deporte` (661d6b5), poussés. Branches triées : 12 fusionnées ou contenues
+  dans une autre supprimées, `queue_acc` archivée en tag `archive/queue_acc` (restaurer :
+  `git push origin archive/queue_acc^{commit}:refs/heads/queue_acc`). Restent : fix-hardware-primitives,
+  fix-async-actionneurs-qp, ros-planning (Convolutio), aruco, feature-actionneur, control_moteur, localhost,
+  LiDAR (travail jamais fusionné, avril 2026 et après). **Pas déployé** : commande `C` + suivi de ligne
+  (ESP et Rasp) à flasher/déployer : `tools/deploy.sh esp motors` puis `tools/deploy.sh robot`.
+
 - **2026-12-07** : tout est commité, poussé (`base_deporte`) **et déployé** (base et robot à 0bc0eb9).
   **Base** : dépôt à jour par `git bundle` (pas de GitHub sur la base : `git bundle create f.bundle <commit base>..base_deporte`,
   scp, `git pull ~/f.bundle base_deporte`), Go recompilé ; calibration de l'objectif (`cameraParams.npz` du
