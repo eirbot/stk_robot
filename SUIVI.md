@@ -631,6 +631,8 @@ les refontes sont acceptées.
   move(). Tests test_motion adaptés (arrivée à 3,5 mm près, 2 move au lieu de 3) + test de rattrapage
   d'une correction en route ; commité (a5dc2d5). Facteur de vitesse de G appliqué au suivi
   (v_max 1000 mm/s x facteur, accel/decel 450 x facteur) + test ; 88 OK. Reste : flash + essai robot.
+  Marche arrière (TD) : `start(a, b, true)`, robot virtuel retourné de 180° (v changé de signe, omega
+  inchangé) ; tous les Drive passent par le suivi, move() ne sert plus qu'aux rotations. 92 tests OK.
 - **Pas encore déployé** (robot éteint) : `tools/deploy.sh esp motors` PUIS `tools/deploy.sh robot` (une Rasp
   à jour avec l'ancien firmware ferait répondre « E commande inconnue » à chaque C).
 

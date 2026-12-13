@@ -11,9 +11,10 @@ constexpr float DEG_TO_RAD_F = config::PI_F / 180.0f;
 }  // namespace
 
 
-void LineFollower::start(const Pose& a, const Pose& b){
+void LineFollower::start(const Pose& a, const Pose& b, bool dir_reversed) {
   a_ = a;
-  
+  dir_reversed_ = dir_reversed;
+
   const float dx = b.x_mm - a.x_mm;
   const float dy = b.y_mm - a.y_mm;
   
@@ -75,7 +76,12 @@ Twist LineFollower::update(const Pose& pose, float dt_s){
   Twist cmd = {0.0f, 0.0f};
   if(done_) return cmd;
 
-  LinePosition pos = locate(pose);
+  Pose virtual_pose = pose;
+  if(dir_reversed_){
+    virtual_pose.theta_deg = normalizeDeg(pose.theta_deg + 180.0f);
+  }
+
+  LinePosition pos = locate(virtual_pose);
 
   if(length_mm_ - pos.s_mm <= p_.end_tolerance_mm){
     cmd = {0.0f, 0.0f};
@@ -84,14 +90,14 @@ Twist LineFollower::update(const Pose& pose, float dt_s){
   }
   
   float ld_mm = lookaheadMm(v_mm_s_);
-  float alpha_deg = targetAngleDeg(pose, pos, ld_mm);
+  float alpha_deg = targetAngleDeg(virtual_pose, pos, ld_mm);
   float v_mm_s = speed(pos.s_mm, alpha_deg, dt_s);
   integral_mm2_ = std::clamp(integral_mm2_ + pos.e_mm * v_mm_s * dt_s, -p_.integral_max_mm2, p_.integral_max_mm2);
   float k = curvature(alpha_deg, pos, ld_mm) - p_.ki_per_mm3 * integral_mm2_;
 
   v_mm_s_ = v_mm_s;
   cmd.omega_deg_s = v_mm_s_ * k * RAD_TO_DEG_F;
-  cmd.v_mm_s = v_mm_s_;
+  cmd.v_mm_s = (dir_reversed_) ? -v_mm_s_ : v_mm_s_;
 
   return cmd;
 }

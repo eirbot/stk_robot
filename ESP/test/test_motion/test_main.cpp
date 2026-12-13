@@ -142,6 +142,13 @@ static Command velocity(float v, float omega) {
   return c;
 }
 
+static Command correction(float dx, float dy, float dtheta) {
+  Command c;
+  c.type = Command::Type::Correction;
+  c.correction = {dx, dy, dtheta};
+  return c;
+}
+
 static void assertPose(float x, float y, float theta, const Pose& p) {
   TEST_ASSERT_FLOAT_WITHIN(0.5f, x, p.x_mm);
   TEST_ASSERT_FLOAT_WITHIN(0.5f, y, p.y_mm);
@@ -245,7 +252,7 @@ void test_nouveau_goto_remplace_le_precedent() {
   b.runUntilIdle();
   TEST_ASSERT_EQUAL_size_t(2, b.rec.events.size());
   assertEvent(true, 2, b.rec.events[1]);
-  assertPose(0, 500, 90, b.mc.pose());
+  assertArrivee(0, 500, 90, b.mc.pose());
 }
 
 void test_halt_annule_le_goto() {
@@ -305,6 +312,20 @@ void test_obstacle_selon_le_sens() {
   TEST_ASSERT_EQUAL_INT(static_cast<int>(State::GotoPaused), static_cast<int>(b.mc.state()));
 }
 
+// Cible derrière : ligne droite suivie en marche arrière, qui rattrape aussi une correction en route
+void test_marche_arriere_suivie() {
+  Bench b({1000, 0, 0});
+  b.send(gotoCmd(1, 0, 0, 0));                 // dans l'axe, derrière : recul seul, sans rotation
+  b.wait(600);
+  TEST_ASSERT_TRUE(b.wheels.last_run_left < 0.0f && b.wheels.last_run_right < 0.0f);   // il recule
+  b.send(correction(0, 20, 0));                // la caméra le voit 20 mm trop à gauche
+  b.runUntilIdle();
+  assertEvent(true, 1, b.rec.events.at(0));
+  TEST_ASSERT_EQUAL_INT(0, b.wheels.moves);
+  assertArrivee(0, 0, 0, b.mc.tablePose());
+  TEST_ASSERT_FLOAT_WITHIN(3.5f, -20.0f, b.mc.pose().y_mm);
+}
+
 // Obstacle tout près : les rotations aussi sont bloquées
 void test_obstacle_stop_bloque_les_rotations() {
   Bench b;
@@ -356,13 +377,6 @@ void test_vitesse_avec_obstacle_devant() {
 }
 
 // --- Pose connue ------------------------------------------------------------------------------
-
-static Command correction(float dx, float dy, float dtheta) {
-  Command c;
-  c.type = Command::Type::Correction;
-  c.correction = {dx, dy, dtheta};
-  return c;
-}
 
 void test_correction_donne_la_pose_table() {
   // Mêmes conventions que Rasp/core/localisation.py (_compose) : rotation autour de l'origine puis translation
@@ -458,6 +472,7 @@ int main() {
   RUN_TEST(test_obstacle_devant_pause_puis_reprise);
   RUN_TEST(test_obstacle_persistant_abandon);
   RUN_TEST(test_obstacle_selon_le_sens);
+  RUN_TEST(test_marche_arriere_suivie);
   RUN_TEST(test_obstacle_stop_bloque_les_rotations);
   RUN_TEST(test_vitesse_puis_arret_sans_consigne);
   RUN_TEST(test_vitesse_annule_le_goto);

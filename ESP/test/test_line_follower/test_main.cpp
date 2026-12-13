@@ -39,8 +39,8 @@ struct Robot {
   float y_ligne = 0.0f;
 
   void step(const Twist& c) {
-    const float d = c.v_mm_s * DT_S;
-    p.theta_deg = normalizeDeg(p.theta_deg + c.omega_deg_s * DT_S + derive_deg_par_m * d / 1000.0f);
+    const float d = c.v_mm_s * DT_S;   // < 0 en marche arrière
+    p.theta_deg = normalizeDeg(p.theta_deg + c.omega_deg_s * DT_S + derive_deg_par_m * std::fabs(d) / 1000.0f);
     p.x_mm += d * std::cos(p.theta_deg * DEG);
     p.y_mm += d * std::sin(p.theta_deg * DEG);
     max_ecart_mm = std::max(max_ecart_mm, std::fabs(p.y_mm - y_ligne));
@@ -259,6 +259,42 @@ void test_enchainement_de_lignes() {
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 2.25f, f.update(r.p, DT_S).v_mm_s);   // repart de 0
 }
 
+// --- Marche arrière ------------------------------------------------------------------------
+
+void test_marche_arriere_premier_cycle() {
+  // Même situation que test_premier_cycle, robot retourné (dos à B) : v change de signe, omega non
+  LineFollower f;
+  f.start(pose(0, 0), pose(1000, 0), true);
+  const Twist c = f.update(pose(200, 50, 180), DT_S);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, -2.25f, c.v_mm_s);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -0.516f, c.omega_deg_s);
+}
+
+void test_marche_arriere_rattrape_la_derive() {
+  LineFollowerParams params;
+  params.v_max_mm_s = 1000.0f;
+  LineFollower f(params);
+  f.start(pose(0, 0), pose(1550, 0), true);
+  Robot r{pose(0, 0, 180)};
+  r.derive_deg_par_m = 3.0f;
+  const float t = run(f, r);
+  TEST_ASSERT_TRUE(t > 0 && t < 5.0f);          // pas bloqué : la rampe repart bien de la vitesse positive
+  TEST_ASSERT_TRUE(r.max_ecart_mm < 8.0f);
+  TEST_ASSERT_FLOAT_WITHIN(5.0f, 1550.0f, r.p.x_mm);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 0.0f, angleDiffDeg(180.0f, r.p.theta_deg));   // toujours dos à B
+}
+
+void test_marche_arriere_depart_de_travers() {
+  // 100 mm à gauche, l'arrière tourné de 20° vers la gauche : revient sur la ligne
+  LineFollower f;
+  f.start(pose(0, 0), pose(1500, 0), true);
+  Robot r{pose(0, 100, -160)};
+  const float t = run(f, r);
+  TEST_ASSERT_TRUE(t > 0 && t < 6.0f);
+  TEST_ASSERT_FLOAT_WITHIN(5.0f, 0.0f, r.p.y_mm);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 0.0f, angleDiffDeg(180.0f, r.p.theta_deg));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_avant_start_rien_ne_bouge);
@@ -279,5 +315,8 @@ int main() {
   RUN_TEST(test_integrale_cumulee_puis_bornee);
   RUN_TEST(test_fin_mesuree_le_long_de_la_ligne);
   RUN_TEST(test_enchainement_de_lignes);
+  RUN_TEST(test_marche_arriere_premier_cycle);
+  RUN_TEST(test_marche_arriere_rattrape_la_derive);
+  RUN_TEST(test_marche_arriere_depart_de_travers);
   return UNITY_END();
 }

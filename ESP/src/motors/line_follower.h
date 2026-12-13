@@ -12,8 +12,10 @@
 //   follower.start(a, b);
 //   toutes les MOTION_PERIOD_MS : cmd = follower.update(tablePose(), dt_s); appliquer cmd aux roues ;
 //   jusqu'à follower.done().
-// Marche avant seulement. Les rotations sur place (face à la ligne avant, cap final après) se font
-// en dehors de cette classe.
+// Marche arrière (start(a, b, true)) : le robot suit la ligne dos à B. Le calcul est celui d'un robot
+// virtuel à la même position, cap retourné de 180°, qui roule en marche avant ; la consigne du vrai robot
+// est la même, v changé de signe (omega inchangé : les deux caps tournent ensemble).
+// Les rotations sur place (vers la ligne avant, cap final après) se font en dehors de cette classe.
 #pragma once
 
 #include "pose.h"
@@ -53,9 +55,9 @@ class LineFollower {
  public:
   explicit LineFollower(const LineFollowerParams& params = LineFollowerParams()) : p_(params) {}
 
-  // Nouvelle ligne de a vers b (leurs caps sont ignorés), robot à l'arrêt.
+  // Nouvelle ligne de a vers b (leurs caps sont ignorés), robot à l'arrêt ; dir_reversed : en marche arrière.
   // Ligne plus courte que end_tolerance_mm : finie tout de suite.
-  void start(const Pose& a, const Pose& b);
+  void start(const Pose& a, const Pose& b, bool dir_reversed = false);
 
   // Un cycle : consigne à appliquer depuis la pose réelle (repère table), dt_s après le cycle
   // précédent. Consigne nulle une fois la ligne finie.
@@ -90,6 +92,7 @@ class LineFollower {
   float tx_ = 1.0f;  // vecteur unitaire de A vers B
   float ty_ = 0.0f;
   float length_mm_ = 0.0f;
+  bool dir_reversed_ = false;  // le robot recule le long de la ligne (B derrière lui)
 
   // État gardé d'un cycle à l'autre
   float v_mm_s_ = 0.0f;         // vitesse du cycle précédent
