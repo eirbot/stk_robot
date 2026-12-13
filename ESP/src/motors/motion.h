@@ -20,6 +20,7 @@
 #include <cstdint>
 
 #include "goto_planner.h"
+#include "line_follower.h"
 #include "odometry.h"
 #include "protocol.h"
 #include "wheel_driver.h"
@@ -76,7 +77,12 @@ class MotionController {
   // GoTo
   uint32_t goto_id_ = 0;
   float speed_factor_ = 1.0f;       // facteur de vitesse du GoTo (champ optionnel de G)
+  Pose target_table_;               // cible du GoTo en repère table (cible reçue, repère odo, + correction C)
   Segment segment_;                 // segment en cours (type None : aucun, le suivant est à lancer)
+  // Segment Drive en marche avant : suivi de la ligne en vitesse (follower_, run()) au lieu d'un move()
+  // en pas ; la marche arrière garde le move()
+  bool following_ = false;
+  LineFollower follower_;
   int32_t target_left_ = 0;         // compteurs de pas visés par le segment
   int32_t target_right_ = 0;
   bool idle_seen_ = false;          // roues arrêtées avant la cible...

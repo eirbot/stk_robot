@@ -80,6 +80,14 @@ void MotionController::update(uint32_t now_ms) {
           segment_ = {};
           state_ = State::GotoPaused;
           pause_since_ms_ = now_ms;
+        } else if (following_) {
+          // Segment Drive en marche avant : suivi de ligne au lieu d'un move() en pas
+          const Twist cmd = follower_.update(tablePose(), config::MOTION_PERIOD_MS / 1000.0f);
+          const kinematics::WheelSpeeds s = kinematics::wheelSpeedsFromTwist(cmd.v_mm_s, cmd.omega_deg_s);
+          wheels_.run(s.left_mm_s, s.right_mm_s, config::VELOCITY_ACCEL_MM_S2);
+          if (follower_.done()) {
+            segment_ = {};
+          }
         } else if (segmentFinished(now_ms)) {
           segment_ = {};
         }
@@ -114,13 +122,14 @@ void MotionController::update(uint32_t now_ms) {
 void MotionController::startGoto(const Command& cmd) {
   goto_id_ = cmd.id;
   speed_factor_ = cmd.speed_factor;
-  planner_.start(cmd.pose);
+  target_table_ = applyTransform(correction_, cmd.pose);
+  planner_.start(target_table_);
   segment_ = {};
   state_ = State::Goto;  // le premier segment part au prochain update(), roues arrêtées
 }
 
 void MotionController::startNextSegment(uint32_t now_ms) {
-  const Segment seg = planner_.next(odometry_.pose());
+  const Segment seg = planner_.next(tablePose());
   if (seg.type == Segment::Type::None) {
     finishGoto();
     return;
@@ -140,6 +149,15 @@ void MotionController::startNextSegment(uint32_t now_ms) {
 bool MotionController::launch(const Segment& seg) {
   int32_t left = 0, right = 0;
   float speed = 0.0f, accel = 0.0f;
+
+  if (seg.type == Segment::Type::Drive && seg.amount > 0.0f){
+    following_ = true;  // marche avant : suivi de ligne au lieu d'un move() en pas
+    follower_.start(tablePose(), target_table_);
+    segment_ = seg;
+    return true;
+  }
+
+  following_ = false;  // pas de suivi de ligne sur une rotation et sur une marche arrière : move() en pas
   if (seg.type == Segment::Type::Rotate) {
     // Sens + : roue droite en avant, gauche en arrière
     right = mmToStepsRounded(rotationDegToWheelMm(seg.amount));
@@ -151,6 +169,7 @@ bool MotionController::launch(const Segment& seg) {
     speed = config::DRIVE_SPEED_MM_S;
     accel = config::DRIVE_ACCEL_MM_S2;
   }
+
   speed *= speed_factor_;
   accel *= speed_factor_;
   segment_ = seg;

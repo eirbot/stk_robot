@@ -619,7 +619,11 @@ les refontes sont acceptées.
   (100 mm, +20°) rattrapé en 4 s. Rampe appliquée en dernier dans speed() (sinon cos(alpha) cumulé bridait
   la vitesse). Tests `ESP/test/test_line_follower/` (18, dont robot simulé avec dérive 3°/m ; vérifiés en
   réintroduisant les 7 erreurs du TD : toutes détectées), ajouté à l'env native. Pas commité.
-  Reste : branchement dans `MotionController`, commande série, essai sur le robot.
+  2026-12-13 : branché (TD) : GoTo entier en repère table (cible G reconvertie avec C, planner sur
+  tablePose), Drive en marche avant suivi en vitesse (follower_ + run), rotations et marche arrière en
+  move(). Tests test_motion adaptés (arrivée à 3,5 mm près, 2 move au lieu de 3) + test de rattrapage
+  d'une correction en route ; 87 OK. Pas commité. Reste : facteur de vitesse de G sur le suivi,
+  v_max (500 mm/s par défaut), flash + essai sur le robot.
 - **Pas encore déployé** (robot éteint) : `tools/deploy.sh esp motors` PUIS `tools/deploy.sh robot` (une Rasp
   à jour avec l'ancien firmware ferait répondre « E commande inconnue » à chaque C).
 

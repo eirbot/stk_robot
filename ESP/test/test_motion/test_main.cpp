@@ -148,6 +148,14 @@ static void assertPose(float x, float y, float theta, const Pose& p) {
   TEST_ASSERT_FLOAT_WITHIN(0.1f, 0.0f, angleDiffDeg(theta, p.theta_deg));
 }
 
+// Arrivée d'un GoTo : la ligne droite est suivie en vitesse (LineFollower), qui s'arrête à
+// end_tolerance_mm (3) de la cible le long de la ligne ; rotations en pas, cap exact
+static void assertArrivee(float x, float y, float theta, const Pose& p) {
+  TEST_ASSERT_FLOAT_WITHIN(3.5f, x, p.x_mm);
+  TEST_ASSERT_FLOAT_WITHIN(3.5f, y, p.y_mm);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 0.0f, angleDiffDeg(theta, p.theta_deg));
+}
+
 static void assertEvent(bool done, uint32_t id, const Event& e) {
   TEST_ASSERT_EQUAL_MESSAGE(done, e.done, done ? "D attendu" : "A attendu");
   TEST_ASSERT_EQUAL_UINT32(id, e.id);
@@ -164,9 +172,10 @@ void test_goto_complet() {
   b.runUntilIdle();
   TEST_ASSERT_EQUAL_size_t(1, b.rec.events.size());
   assertEvent(true, 1, b.rec.events[0]);
-  assertPose(1200, -800, 30, b.mc.pose());
-  assertPose(1200, -800, 30, b.rec.events[0].pose);  // pose jointe au D = pose finale
-  TEST_ASSERT_EQUAL_INT(3, b.wheels.moves);
+  assertArrivee(1200, -800, 30, b.mc.pose());
+  assertPose(b.mc.pose().x_mm, b.mc.pose().y_mm, b.mc.pose().theta_deg, b.rec.events[0].pose);  // pose jointe au D = pose finale
+  TEST_ASSERT_EQUAL_INT(2, b.wheels.moves);   // les deux rotations ; la ligne droite est suivie en vitesse
+  TEST_ASSERT_TRUE(b.wheels.runs > 0);
 }
 
 // Rotation sens + : roue droite en avant, gauche en arrière
@@ -178,21 +187,21 @@ void test_rotation_sens_des_roues() {
   TEST_ASSERT_EQUAL_INT32(-b.wheels.last_right, b.wheels.last_left);
 }
 
-// Facteur de vitesse du G : vitesse et accélération des segments réduites d'autant
+// Facteur de vitesse du G : vitesse et accélération des rotations réduites d'autant
 void test_goto_facteur_vitesse() {
   Bench b;
-  b.send(gotoCmd(1, 500, 0, 0));
+  b.send(gotoCmd(1, 0, 0, 90));                // rotation seule
   b.tick();
   const float pleine_v = b.wheels.last_speed, pleine_a = b.wheels.last_accel;
   b.runUntilIdle();
-  Command lent = gotoCmd(2, 1000, 0, 0);
+  Command lent = gotoCmd(2, 0, 0, 0);
   lent.speed_factor = 0.3f;
   b.send(lent);
   b.tick();
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.3f * pleine_v, b.wheels.last_speed);
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.3f * pleine_a, b.wheels.last_accel);
   b.runUntilIdle();
-  assertPose(1000, 0, 0, b.mc.pose());
+  assertPose(0, 0, 0, b.mc.pose());
 }
 
 void test_goto_deja_sur_place() {
@@ -245,7 +254,7 @@ void test_obstacle_devant_pause_puis_reprise() {
   b.runUntilIdle();
   TEST_ASSERT_EQUAL_size_t(1, b.rec.events.size());
   assertEvent(true, 1, b.rec.events[0]);
-  assertPose(1000, 0, 0, b.mc.pose());
+  assertArrivee(1000, 0, 0, b.mc.pose());
 }
 
 void test_obstacle_persistant_abandon() {
@@ -342,20 +351,43 @@ void test_correction_donne_la_pose_table() {
   assertPose(10, 980, 90, b.mc.tablePose());
 }
 
-void test_correction_suit_le_mouvement_sans_le_perturber() {
+void test_goto_en_repere_table() {
+  // La Rasp envoie la cible en repère odo (convertie avec C) : l'ESP retrouve la cible table et y va
   Bench b;
   b.send(correction(0, 50, 0));                           // la caméra voit le robot 50 mm plus à gauche
-  b.send(gotoCmd(1, 500, 0, 0));
-  b.wait(300);
-  b.send(correction(0, 60, 1));                           // correction pendant le GoTo : il continue
+  b.send(gotoCmd(1, 500, 0, 0));                          // cible table (500, 50), envoyée en odo
   b.runUntilIdle();
   TEST_ASSERT_EQUAL_INT(1, (int)b.rec.events.size());
   assertEvent(true, 1, b.rec.events[0]);
-  assertPose(500, 0, 0, b.mc.pose());
-  const Pose t = b.mc.tablePose();
-  TEST_ASSERT_FLOAT_WITHIN(0.5f, 500.0f * std::cos(0.0174533f), t.x_mm);
-  TEST_ASSERT_FLOAT_WITHIN(0.5f, 60.0f + 500.0f * std::sin(0.0174533f), t.y_mm);
-  TEST_ASSERT_FLOAT_WITHIN(0.05f, 1.0f, t.theta_deg);
+  assertArrivee(500, 0, 0, b.mc.pose());                  // odo : la trame D reste en repère odo
+  assertArrivee(500, 50, 0, b.mc.tablePose());            // table : sur la cible
+}
+
+void test_correction_pendant_le_goto() {
+  // Correction de cap pendant le GoTo : il continue, et la rotation finale vise le cap TABLE de la cible
+  Bench b;
+  b.send(correction(0, 50, 0));
+  b.send(gotoCmd(1, 500, 0, 0));
+  b.wait(300);
+  b.send(correction(0, 60, 1));                           // la caméra corrige le cap de +1°
+  b.runUntilIdle();
+  TEST_ASSERT_EQUAL_INT(1, (int)b.rec.events.size());
+  assertEvent(true, 1, b.rec.events[0]);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 0.0f, b.mc.tablePose().theta_deg);   // cap table de la cible
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, -1.0f, b.mc.pose().theta_deg);       // donc -1° en odo
+}
+
+void test_ligne_droite_rattrape_une_correction() {
+  // La caméra découvre en route que le robot est 20 mm trop à gauche : le suivi de ligne le ramène
+  // sur la ligne table pendant le trajet (avant, le move() en pas arrivait 20 mm à côté)
+  Bench b;
+  b.send(gotoCmd(1, 1000, 0, 0));
+  b.wait(600);
+  b.send(correction(0, 20, 0));
+  b.runUntilIdle();
+  assertEvent(true, 1, b.rec.events[0]);
+  assertArrivee(1000, 0, 0, b.mc.tablePose());
+  TEST_ASSERT_FLOAT_WITHIN(3.5f, -20.0f, b.mc.pose().y_mm);   // en odo, il a bien bougé de 20 mm
 }
 
 void test_set_pose_remet_la_correction_a_zero() {
@@ -377,8 +409,8 @@ void test_set_pose() {
   assertPose(200, -1200, 90, b.mc.pose());
   b.send(gotoCmd(1, 200, -1000, 90));
   b.runUntilIdle();
-  assertPose(200, -1000, 90, b.mc.pose());
-  TEST_ASSERT_EQUAL_INT(1, b.wheels.moves);  // déjà dans l'axe : une seule ligne droite
+  assertArrivee(200, -1000, 90, b.mc.pose());
+  TEST_ASSERT_EQUAL_INT(0, b.wheels.moves);  // déjà dans l'axe : une seule ligne droite, suivie en vitesse
 }
 
 void test_set_pose_annule_le_goto() {
@@ -408,7 +440,9 @@ int main() {
   RUN_TEST(test_vitesse_annule_le_goto);
   RUN_TEST(test_vitesse_avec_obstacle_devant);
   RUN_TEST(test_correction_donne_la_pose_table);
-  RUN_TEST(test_correction_suit_le_mouvement_sans_le_perturber);
+  RUN_TEST(test_goto_en_repere_table);
+  RUN_TEST(test_correction_pendant_le_goto);
+  RUN_TEST(test_ligne_droite_rattrape_une_correction);
   RUN_TEST(test_set_pose_remet_la_correction_a_zero);
   RUN_TEST(test_set_pose);
   RUN_TEST(test_set_pose_annule_le_goto);
