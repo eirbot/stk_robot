@@ -103,8 +103,9 @@ class RobotActions:
         """Déplacement en ligne droite (rotation, avance, rotation) : un GoTo de l'ESP.
 
         recaler : à l'arrivée, attendre une image caméra robot immobile et, si la caméra le voit à plus de
-        vision_odom.rattrapage_mm / _deg de la cible, petit GoTo de rattrapage (case « recaler après » du
-        bloc Blockly ; désactivé par défaut : le robot ne se recale que quand la stratégie le demande).
+        vision_odom.rattrapage_mm / _deg de la cible, petit GoTo de rattrapage, puis recalage fin au mm
+        (_recalage_fin) (case « recaler après » du bloc Blockly ; désactivé par défaut : le robot ne se
+        recale que quand la stratégie le demande).
         rattrapage : même chose, pour les appels internes (prioritaire sur recaler s'il est donné).
 
         retry : relance tant que l'ESP l'annule (obstacle) ; sinon renvoie False au premier refus.
@@ -151,6 +152,8 @@ class RobotActions:
                 self._noter_duree(depart, (real_x, real_y, real_theta), time.time() - t0)
             if rattrapage:
                 self._rattrapage(real_x, real_y, real_theta, manual, vitesse)
+            if recaler:
+                self._recalage_fin(real_x, real_y, real_theta, manual)
         else:
             shared.evenement("goto_annule", x=round(real_x), y=round(real_y))
         return success
@@ -302,6 +305,58 @@ class RobotActions:
             cx, cy = depart.correction_xy(x, y, pose, tol_mm)
             if not hardware.esp.goto(cx, cy, theta, manual=manual, vitesse=vitesse):
                 return
+
+    def _mesure_immobile(self, n, attente_max):
+        """Médiane (x, y) de n images caméra prises robot immobile, None si pas assez à temps."""
+        cfg = shared.cfg.get("vision_odom", {})
+        fin = time.time() + attente_max
+        while True:
+            t_min = hardware.esp.last_motion_time + cfg.get("latence_s", 0.075)
+            mesures = [m for m in shared.vision_poses if m[0] >= t_min]
+            if len(mesures) >= n:
+                break
+            if time.time() >= fin:
+                return None
+            time.sleep(0.05)
+        mesures = mesures[-n:]
+        x = sorted(frames.apply_camera_repere(m[1], m[2], m[3], cfg.get("repere", {}))[0] for m in mesures)
+        y = sorted(frames.apply_camera_repere(m[1], m[2], m[3], cfg.get("repere", {}))[1] for m in mesures)
+        return x[n // 2], y[n // 2]
+
+    def _recalage_fin(self, x, y, theta, manual):
+        """Arrivée au mm près (GoTo « recaler ») : médiane de vision_odom.precision_images images robot
+        immobile -> position (le cap reste celui de la fusion, appris en roulant), puis petites manœuvres
+        sans grande rotation (core/depart.manoeuvre_fine), jusqu'à precision_mm / precision_deg ou
+        precision_essais corrections. Coût : ~1 s de mesure par essai."""
+        cfg = shared.cfg.get("vision_odom", {})
+        if not shared.loc.enabled():
+            return None
+        tol_mm = float(cfg.get("precision_mm", 1.0))
+        tol_deg = float(cfg.get("precision_deg", 0.3))
+        n = int(cfg.get("precision_images", 8))
+        essais = int(cfg.get("precision_essais", 3))
+        recul = float(cfg.get("precision_recul_mm", 100.0))
+        sigma = float(cfg.get("cam_sigma_mm", 2.0)) / math.sqrt(n)
+        ecart = None
+        for essai in range(essais + 1):
+            self._check_abort(manual=manual)
+            mes = self._mesure_immobile(n, attente_max=3.0)
+            if mes is None:
+                print("[ACTION] Recalage fin : pas assez d'images caméra robot immobile")
+                return ecart
+            shared.loc.recaler_position(mes[0], mes[1], sigma)
+            shared.refresh_robot_pos()
+            pose = shared.loc.pose()
+            ecart = (math.hypot(x - pose[0], y - pose[1]), frames.angle_diff_deg(theta, pose[2]))
+            plan = depart.manoeuvre_fine(pose, (x, y, theta), tol_mm, tol_deg, recul_min_mm=recul)
+            print(f"[ACTION] Recalage fin {essai}: {ecart[0]:.1f} mm, {ecart[1]:+.2f}° -> {len(plan)} GoTo")
+            if not plan or essai == essais:
+                break
+            for cx, cy, cth in plan:
+                if not hardware.esp.goto(cx, cy, cth, manual=manual, vitesse=0.5):
+                    return ecart
+        shared.evenement("recalage_fin", mm=round(ecart[0], 1), deg=round(ecart[1], 2))
+        return ecart
 
     def set_speed(self, vx, vtheta):
         """Consigne de vitesse pour contrôle joystick."""

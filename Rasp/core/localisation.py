@@ -5,8 +5,14 @@ Principe
   firmware ignore un GoTo pendant un mouvement et « S » arrondit theta au degré.
   La Rasp tient une transformation rigide C (repère odo -> repère table) :
       pose_table = C(pose_odo)
-  que chaque mesure caméra corrige un peu (filtre de Kalman sur la pose, sans
-  termes croisés). Les GoTo sont convertis dans le repère odo avant envoi (to_odom).
+  que chaque mesure caméra corrige un peu (filtre de Kalman étendu sur la pose table, covariance
+  3 x 3 avec termes croisés). Les GoTo sont convertis dans le repère odo avant envoi (to_odom).
+
+Cap appris en roulant
+  Le cap lu sur le tag est bruité (~1,6° par image, 2026-12-14) ; la position l'est peu (~2 mm).
+  En roulant, une erreur de cap dévie la trajectoire : la covariance position/cap (jacobienne du
+  déplacement) laisse les écarts de position vus par la caméra corriger le cap. Sur 30 cm de ligne,
+  ~0,4°, bien mieux que le cap du tag.
 
 Latence
   Une image caméra décrit le robot `latence_s` avant sa réception. On la compare à
@@ -42,6 +48,7 @@ DEFAULTS = {
     "odo_sigma_mm_par_m": 20.0,
     "odo_sigma_deg_par_m": 1.0,
     "odo_sigma_deg_par_tour": 3.0,
+    "odo_ratio_lateral": 0.2,  # bruit odo en travers de la marche / le long (le cap porte la dérive latérale)
     "porte_sigma": 4.0,
     "inflation_rejet": 1.3,   # variance x ce facteur à chaque image hors de la porte (reprise après glissement)
     "ecart_max_mm": 300.0,
@@ -62,6 +69,28 @@ def image_en_retard(dt_s):
     return dt_s < RAFALE_S or dt_s > TROU_S
 P_MAX_MM2 = 500.0 ** 2   # plafonds de variance : au-delà, l'estimation ne veut plus rien dire
 P_MAX_DEG2 = 45.0 ** 2
+
+
+def _mat_mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _transpose(a):
+    return [[a[j][i] for j in range(3)] for i in range(3)]
+
+
+def _inv3(m):
+    (a, b, c), (d, e, f), (g, h, i) = m
+    det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+    if abs(det) < 1e-18:
+        raise ZeroDivisionError("matrice singulière")
+    return [[(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det],
+            [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
+            [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]]
+
+
+def _diag(a, b, c):
+    return [[a, 0.0, 0.0], [0.0, b, 0.0], [0.0, 0.0, c]]
 
 
 def _compose(c, x, y, theta):
@@ -97,8 +126,7 @@ class Localisation:
         self._c = (0.0, 0.0, 0.0)
         self._hist = deque()          # (t, x_odo, y_odo, theta_odo)
         self._odo = None              # dernière pose odo
-        self._p_xy = 0.0
-        self._p_th = 0.0
+        self._p = _diag(0.0, 0.0, 0.0)   # covariance (x mm, y mm, theta deg) de la pose table courante
         self.stats = {"acceptees": 0, "rejetees": 0, "derniere": None}
         self._reset_variance()
 
@@ -116,8 +144,18 @@ class Localisation:
 
     def _reset_variance(self):
         cfg = self.cfg()
-        self._p_xy = cfg["sigma_init_mm"] ** 2
-        self._p_th = cfg["sigma_init_deg"] ** 2
+        self._p = _diag(cfg["sigma_init_mm"] ** 2, cfg["sigma_init_mm"] ** 2, cfg["sigma_init_deg"] ** 2)
+
+    def _plafonner(self):
+        """Variances bornées (au-delà l'estimation ne veut plus rien dire) : toute la matrice est réduite
+        d'un même facteur par bloc pour rester une covariance valide."""
+        f = min(1.0, P_MAX_MM2 / max(self._p[0][0], self._p[1][1], 1e-12), P_MAX_DEG2 / max(self._p[2][2], 1e-12))
+        if f < 1.0:
+            self._p = [[v * f for v in ligne] for ligne in self._p]
+
+    def _gonfler(self, f):
+        self._p = [[v * f for v in ligne] for ligne in self._p]
+        self._plafonner()
 
     # --- Odométrie ---
     def reset(self, table_pose, odo_pose=None, t=None):
@@ -139,10 +177,24 @@ class Localisation:
             if self._odo is not None:
                 dist_m = math.hypot(x - self._odo[0], y - self._odo[1]) / 1000.0
                 tours = abs(angle_diff_deg(theta, self._odo[2])) / 360.0
-                self._p_xy = min(P_MAX_MM2, self._p_xy + cfg["odo_sigma_mm_par_m"] ** 2 * dist_m)
-                self._p_th = min(P_MAX_DEG2, self._p_th
-                                 + cfg["odo_sigma_deg_par_m"] ** 2 * dist_m
-                                 + cfg["odo_sigma_deg_par_tour"] ** 2 * tours)
+                # Jacobienne du déplacement : une erreur de cap de 1° décale la nouvelle position de
+                # (déplacement table) x 1° tourné de 90° -> termes croisés position/cap
+                a = _compose(self._c, *self._odo)
+                b = _compose(self._c, x, y, theta)
+                k = math.radians(1.0)
+                f = [[1.0, 0.0, -(b[1] - a[1]) * k], [0.0, 1.0, (b[0] - a[0]) * k], [0.0, 0.0, 1.0]]
+                # Bruit de position surtout le long de la marche (diamètre, glissement) ; en travers, une
+                # base différentielle ne dérive que par son cap, déjà modélisé (odo_ratio_lateral)
+                q_long = cfg["odo_sigma_mm_par_m"] ** 2 * dist_m
+                q_trav = q_long * float(cfg["odo_ratio_lateral"]) ** 2
+                q_th = cfg["odo_sigma_deg_par_m"] ** 2 * dist_m + cfg["odo_sigma_deg_par_tour"] ** 2 * tours
+                c, s_ = math.cos(math.radians(b[2])), math.sin(math.radians(b[2]))
+                q = [[q_long * c * c + q_trav * s_ * s_, (q_long - q_trav) * c * s_, 0.0],
+                     [(q_long - q_trav) * c * s_, q_long * s_ * s_ + q_trav * c * c, 0.0],
+                     [0.0, 0.0, q_th]]
+                p = _mat_mul(_mat_mul(f, self._p), _transpose(f))
+                self._p = [[p[i][j] + q[i][j] for j in range(3)] for i in range(3)]
+                self._plafonner()
             self._odo = (x, y, theta)
             self._hist.append((t, x, y, theta))
             while self._hist and self._hist[0][0] < t - HISTORY_S:
@@ -196,24 +248,49 @@ class Localisation:
 
             r_xy = cfg["cam_sigma_mm"] ** 2 + (v * cfg["latence_sigma_s"]) ** 2
             r_th = cfg["cam_sigma_deg"] ** 2 + (w * cfg["latence_sigma_s"]) ** 2
-            if gain is None:
-                porte = cfg["porte_sigma"]
-                if ecart > porte * math.sqrt(self._p_xy + r_xy) or abs(eth) > porte * math.sqrt(self._p_th + r_th):
-                    f = max(1.0, float(cfg["inflation_rejet"]))
-                    self._p_xy = min(self._p_xy * f, P_MAX_MM2)
-                    self._p_th = min(self._p_th * f, P_MAX_DEG2)
-                    return self._result(False, "hors de la porte statistique", ecart, eth)
-                k_xy = self._p_xy / (self._p_xy + r_xy)
-                k_th = self._p_th / (self._p_th + r_th)
-            else:
-                k_xy = k_th = max(0.0, min(1.0, gain))
-            # Innovation normalisée (x, y, theta) : ~3 en moyenne si les sigmas sont justes
-            nis = (ecart ** 2 / (self._p_xy + r_xy)) + eth ** 2 / (self._p_th + r_th)
+            cur = _compose(self._c, *self._odo)
+            if gain is not None:
+                # Recalage forcé (robot immobile) : la pose suit la caméra, l'incertitude devient la sienne
+                g = max(0.0, min(1.0, gain))
+                new = (cur[0] + g * ex, cur[1] + g * ey, normalize_deg(cur[2] + g * eth))
+                self._c = _from_pair(self._odo, new)
+                if g >= 1.0:
+                    self._p = _diag(r_xy, r_xy, r_th)
+                return self._result(True, "ok", ecart, eth, None)
 
-            new = (est[0] + k_xy * ex, est[1] + k_xy * ey, normalize_deg(est[2] + k_th * eth))
-            self._c = _from_pair(odo, new)
-            self._p_xy = (1.0 - k_xy) * self._p_xy if k_xy < 1 else r_xy
-            self._p_th = (1.0 - k_th) * self._p_th if k_th < 1 else r_th
+            # L'image décrit la pose d'il y a `latence_s` : une erreur de cap de la pose COURANTE déplace cette
+            # pose passée en la faisant tourner autour de la position courante -> h
+            k = math.radians(1.0)
+            h = [[1.0, 0.0, -(est[1] - cur[1]) * k], [0.0, 1.0, (est[0] - cur[0]) * k], [0.0, 0.0, 1.0]]
+            ph = _mat_mul(self._p, _transpose(h))
+            s_mat = _mat_mul(h, ph)
+            # Gigue de latence : l'image est décalée le long de la marche (axe du robot), pas en travers ;
+            # isotrope, elle noyait l'écart latéral qui renseigne le cap (5 mm à 500 mm/s)
+            r_cam = cfg["cam_sigma_mm"] ** 2
+            r_lat = (v * cfg["latence_sigma_s"]) ** 2
+            u = (math.cos(math.radians(est[2])), math.sin(math.radians(est[2])))
+            r = [[r_cam + r_lat * u[0] * u[0], r_lat * u[0] * u[1], 0.0],
+                 [r_lat * u[0] * u[1], r_cam + r_lat * u[1] * u[1], 0.0],
+                 [0.0, 0.0, r_th]]
+            s_mat = [[s_mat[i][j] + r[i][j] for j in range(3)] for i in range(3)]
+            try:
+                s_inv = _inv3(s_mat)
+            except ZeroDivisionError:
+                return self._result(False, "covariance singulière", ecart, eth)
+            nu = (ex, ey, eth)
+            # Innovation normalisée (Mahalanobis, 3 composantes) : ~3 en moyenne si les sigmas sont justes
+            nis = sum(nu[i] * s_inv[i][j] * nu[j] for i in range(3) for j in range(3))
+            if nis > cfg["porte_sigma"] ** 2:
+                self._gonfler(max(1.0, float(cfg["inflation_rejet"])))
+                return self._result(False, "hors de la porte statistique", ecart, eth)
+            gain_k = _mat_mul(ph, s_inv)
+            dx = [sum(gain_k[i][j] * nu[j] for j in range(3)) for i in range(3)]
+            new = (cur[0] + dx[0], cur[1] + dx[1], normalize_deg(cur[2] + dx[2]))
+            self._c = _from_pair(self._odo, new)
+            ikh = _mat_mul(gain_k, h)
+            ikh = [[(1.0 if i == j else 0.0) - ikh[i][j] for j in range(3)] for i in range(3)]
+            p = _mat_mul(ikh, self._p)
+            self._p = [[(p[i][j] + p[j][i]) / 2.0 for j in range(3)] for i in range(3)]
             return self._result(True, "ok", ecart, eth, nis)
 
     def _result(self, ok, raison, ecart=None, eth=None, nis=None):
@@ -221,6 +298,18 @@ class Localisation:
         res = {"ok": ok, "raison": raison, "ecart_mm": ecart, "ecart_deg": eth, "nis": nis}
         self.stats["derniere"] = res
         return res
+
+    def recaler_position(self, x, y, sigma_mm):
+        """Robot immobile, position mesurée (médiane de plusieurs images) : la position devient (x, y),
+        le cap est GARDÉ (appris en roulant, plus précis que le cap du tag). Renvoie l'écart (mm)."""
+        with self._lock:
+            if self._odo is None:
+                return None
+            cur = _compose(self._c, *self._odo)
+            self._c = _from_pair(self._odo, (x, y, cur[2]))
+            p_th = self._p[2][2]
+            self._p = _diag(sigma_mm ** 2, sigma_mm ** 2, p_th)
+            return math.hypot(x - cur[0], y - cur[1])
 
     # --- Conversions ---
     def to_odom(self, x, y, theta):
@@ -240,7 +329,7 @@ class Localisation:
     def sigma(self):
         """Écarts-types courants (mm, degrés)."""
         with self._lock:
-            return math.sqrt(self._p_xy), math.sqrt(self._p_th)
+            return math.sqrt(max(self._p[0][0], self._p[1][1])), math.sqrt(self._p[2][2])
 
     def correction(self):
         """C = (dx, dy, dtheta) : écart cumulé entre l'odométrie ESP et la table."""

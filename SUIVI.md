@@ -849,10 +849,28 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
   de tour (glissement ou centre décalé), à creuser pour la précision au mm.
 - Bruit caméra (robot immobile) : écart-type 2,2 / 1,6 mm et 1,6° par image ; médiane de 15 images ~0,5 mm.
 
+### Précision au mm : fusion, suivi, recalage fin (2026-12-14, déployé et flashé)
+- Diagnostic (série de 6 GoTo, médiane de 15 images à l'arrivée) : la pose estimée colle à la caméra (< 1 mm), mais
+  l'arrivée était à 2-7 mm trop court et jusqu'à 14 mm de côté. Le cap de l'odométrie dérive de ~0,45° par GoTo
+  (rotations sur place) ; l'écart latéral grandit en milieu de ligne (pleine vitesse) et le suivi le rattrapait trop lentement.
+- **Fusion** (`core/localisation.py`) : Kalman étendu 3x3 (termes croisés position/cap) : le cap est appris en roulant
+  par les écarts de position (0,8° -> 0,12° en 60 cm en simulation) ; gigue de latence le long de la marche seulement ;
+  bruit odométrique surtout longitudinal (`odo_ratio_lateral` 0,2). Test `test_cap_appris_en_roulant`.
+  Config robot : `cam_sigma_deg` 1,6 (bruit mesuré), `odo_sigma_deg_par_m` 0,2, `odo_sigma_mm_par_m` 5,
+  `latence_s` 0,04 (rejeu du journal : sauts longitudinaux à l'arrêt ±0,5 mm contre ±2 à 0,076).
+- **Suivi de ligne** : `ld_min` 80, `ld_gain` 0,15 s, `ki` 3e-8 (simulation : dérive ±5°/m, retard fusion 0,15-0,3 s) :
+  écart latéral à l'arrivée 6,3 mm max (13,7 avant), moyenne 3,6 (7,0).
+- **Recalage fin** (`RobotActions._recalage_fin`, GoTo `recaler=True`, aussi `/api/goto` avec `"recaler": true`) :
+  médiane de 8 images robot immobile -> position seule (cap de la fusion gardé, `Localisation.recaler_position`),
+  puis `core/depart.manoeuvre_fine` (avance/recul sur l'axe, ou recul puis retour en pente <= 5 % : pas de grande
+  rotation). Config `vision_odom.precision_mm` 1, `precision_deg` 0,3, `precision_images` 8, `precision_essais` 3,
+  `precision_recul_mm` 100. Essai : 0,8 à 3,6 mm à l'arrivée, mais ne converge pas et coûte 6-19 s :
+  les corrections de 1-4 mm s'arrêtent à `end_tolerance_mm` (3) -> TD « fin du suivi à 0,5 mm ».
+
 ## À faire
 
-- [ ] GoTo suivi de ligne : arrivée à 5-11 mm (caméra) ; la pose fusionnée finale est elle aussi à 5-8 mm de la
-      cible (fin à 3 mm + correction `C` qui bouge encore à l'arrêt ?) : à creuser si on veut < 5 mm.
+- [ ] TD : fin du suivi de ligne à 0,5 mm (`end_tolerance_mm`, petites lignes de 1-5 mm, dépassement de B), puis
+      refaire `precision2.py` (série recaler) : viser < 1,5 mm en 1 ou 2 corrections.
 - [ ] Calibration au coin : refaire après la correction diamètre/entraxe (résidus ~3 mm avant).
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).

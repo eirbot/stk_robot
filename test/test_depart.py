@@ -58,3 +58,29 @@ class TestCorrection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestManoeuvreFine(unittest.TestCase):
+    def test_deja_bon(self):
+        self.assertEqual(depart.manoeuvre_fine((1000, 0, 90), (1000.5, 0.3, 90.1), 1.0, 0.3), [])
+
+    def test_cap_seul_rotation_sur_place(self):
+        self.assertEqual(depart.manoeuvre_fine((1000, 0, 90), (1000.2, 0, 91), 1.0, 0.3), [(1000, 0, 91)])
+
+    def test_ecart_dans_l_axe_ligne_pure(self):
+        # Cible 4 mm devant (cap 90° : +y), 0,6 mm de côté : avance pure sur l'axe, pas de rotation
+        (x, y, th), = depart.manoeuvre_fine((1000, 0, 90), (1000.6, 4, 90), 1.0, 0.3)
+        self.assertAlmostEqual(x, 1000, delta=1e-9)
+        self.assertAlmostEqual(y, 4, delta=1e-9)
+        self.assertEqual(th, 90)
+
+    def test_ecart_lateral_recul_puis_pente_douce(self):
+        pose, cible = (1000, 0, 90), (1008, 2, 90)   # 8 mm à droite (x+ = côté droit en regardant +y)
+        recul, fin = depart.manoeuvre_fine(pose, cible, 1.0, 0.3, recul_min_mm=100, pente_max=0.05)
+        self.assertEqual(fin, cible)
+        self.assertAlmostEqual(recul[0], 1000, delta=1e-9)     # recul sur l'axe : pas de rotation
+        self.assertEqual(recul[2], 90)
+        # Dernière ligne : d = 160 mm (8 / 0,05) le long de l'axe, pente 8/160
+        self.assertAlmostEqual(cible[1] - recul[1], 160, delta=1e-9)
+        pente = abs(cible[0] - recul[0]) / (cible[1] - recul[1])
+        self.assertLessEqual(pente, 0.05 + 1e-9)

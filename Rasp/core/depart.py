@@ -55,3 +55,26 @@ def correction_xy(x, y, pose, tol_mm):
     if math.hypot(x - pose[0], y - pose[1]) < tol_mm:
         return pose[0], pose[1]
     return x, y
+
+
+def manoeuvre_fine(pose, cible, tol_mm, tol_deg, recul_min_mm=100.0, pente_max=0.05):
+    """GoTo (x, y, theta) qui amènent le robot de `pose` à `cible` (écart de quelques mm) sans grande
+    rotation : chaque rotation sur place glisse (~2 mm et ~0,5° par quart de tour, 2026-12-14).
+      - position bonne, cap faux : rotation sur place ;
+      - écart surtout le long de l'axe du robot : avance ou recul pur sur cet axe (l'écart latéral, sous
+        tol_mm, est ignoré : viser la cible ferait tourner de atan(lat / long), jusqu'à 90°) ;
+      - écart latéral : recul de D sur l'axe, puis GoTo vers la cible, abordée avec une pente <= pente_max
+        (D = |lat| / pente_max, au moins recul_min_mm) : rotations de quelques degrés seulement.
+    Liste vide si la pose est déjà dans les tolérances."""
+    th = math.radians(pose[2])
+    ux, uy = math.cos(th), math.sin(th)
+    dx, dy = cible[0] - pose[0], cible[1] - pose[1]
+    long_, lat = dx * ux + dy * uy, -dx * uy + dy * ux
+    dcap = (cible[2] - pose[2] + 180.0) % 360.0 - 180.0
+    if math.hypot(dx, dy) < tol_mm:
+        return [] if abs(dcap) < tol_deg else [(pose[0], pose[1], cible[2])]
+    if abs(lat) < tol_mm:
+        return [(pose[0] + long_ * ux, pose[1] + long_ * uy, cible[2])]
+    d = max(recul_min_mm, abs(lat) / pente_max)
+    # Recul en partant du point de l'axe le plus proche de la cible : la dernière ligne fait exactement d
+    return [(pose[0] + (long_ - d) * ux, pose[1] + (long_ - d) * uy, pose[2]), tuple(cible)]

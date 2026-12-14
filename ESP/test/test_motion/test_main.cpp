@@ -156,11 +156,12 @@ static void assertPose(float x, float y, float theta, const Pose& p) {
 }
 
 // Arrivée d'un GoTo : la ligne droite est suivie en vitesse (LineFollower), qui s'arrête à
-// end_tolerance_mm (3) de la cible le long de la ligne ; rotations en pas, cap exact
+// end_tolerance_mm (3) de la cible le long de la ligne ; rotations en pas, cap au seuil de rotation près
+// (une rotation finale < MIN_ROTATE_DEG est sautée : l'intégrale du suivi laisse ~0,15° après une correction)
 static void assertArrivee(float x, float y, float theta, const Pose& p) {
   TEST_ASSERT_FLOAT_WITHIN(3.5f, x, p.x_mm);
   TEST_ASSERT_FLOAT_WITHIN(3.5f, y, p.y_mm);
-  TEST_ASSERT_FLOAT_WITHIN(0.1f, 0.0f, angleDiffDeg(theta, p.theta_deg));
+  TEST_ASSERT_FLOAT_WITHIN(config::MIN_ROTATE_DEG, 0.0f, angleDiffDeg(theta, p.theta_deg));
 }
 
 static void assertEvent(bool done, uint32_t id, const Event& e) {

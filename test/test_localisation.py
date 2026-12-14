@@ -147,6 +147,31 @@ class TestFusion(unittest.TestCase):
         self.assertLess(err_fus[1], 2)
         self.assertGreater(fus.loc.stats["acceptees"], 100)
 
+    def test_cap_appris_en_roulant(self):
+        # Réglages du vrai robot (2026-12-14) : cap du tag bruité (1,6°), position précise (2 mm).
+        # Cap estimé faux de 0,8° au départ (glissement pendant une rotation) : après 600 mm en ligne,
+        # les écarts de position vus par la caméra l'ont corrigé (~0,12°) ; le cap du tag seul (filtre
+        # sans termes croisés) restait à ~0,3°.
+        cfg = {"latence_s": 0.08, "latence_sigma_s": 0.01, "cam_sigma_mm": 2.0, "cam_sigma_deg": 1.6,
+               "odo_sigma_mm_par_m": 5.0, "odo_sigma_deg_par_m": 0.2, "odo_sigma_deg_par_tour": 0.82,
+               "sigma_init_mm": 2.0, "sigma_init_deg": 1.0}
+        erreurs = []
+        for seed in range(10):
+            rng = random.Random(seed)
+            loc = Localisation(lambda: cfg)
+            loc.reset((1000.0, 0.0, 0.8), odo_pose=(1000.0, 0.0, 0.0), t=0.0)  # vrai cap : 0°
+            passe, t, x = [(0.0, 1000.0)], 0.0, 1000.0
+            for i in range(120):  # 600 mm à 500 mm/s, trame odo toutes les 10 ms
+                t += 0.01
+                x += 5.0
+                passe.append((t, x))
+                loc.on_odom(t, x, 0.0, 0.0)
+                if i % 10 == 9:  # image à 10 Hz, en retard de 80 ms
+                    vue = next(px for (tp, px) in reversed(passe) if tp <= t - 0.08)
+                    loc.on_camera(t, vue + rng.gauss(0, 2.0), rng.gauss(0, 2.0), rng.gauss(0, 1.6))
+            erreurs.append(abs(loc.pose()[2]))
+        self.assertLess(sum(erreurs) / len(erreurs), 0.2)
+
     def test_latence_compensee(self):
         # Images en retard de 0,6 s à 500 mm/s : sans compensation, chaque image
         # tire le robot 300 mm en arrière

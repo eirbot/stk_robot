@@ -241,8 +241,10 @@ class ZmqClient(threading.Thread):
         x, y, theta = float(payload.get("x", 0)), float(payload.get("y", 0)), float(payload.get("theta", 0))
         # vitesse : facteur ]0, 1] sur vitesses et accélérations de l'ESP (essais de glissement)
         vitesse = min(1.0, max(0.05, float(payload.get("vitesse", 1.0))))
+        # recaler : arrivée au mm près (rattrapage + recalage fin caméra, RobotActions.goto)
+        recaler = bool(payload.get("recaler", False))
         # Thread séparé : la réception ZMQ ne doit pas attendre la fin du déplacement (STOP)
-        threading.Thread(target=self._run_manual_goto, args=(x, y, theta, vitesse), daemon=True).start()
+        threading.Thread(target=self._run_manual_goto, args=(x, y, theta, vitesse, recaler), daemon=True).start()
 
     def _on_vision_pose(self, payload):
         try:
@@ -301,9 +303,11 @@ class ZmqClient(threading.Thread):
         if shared.loc.on_camera(mesure[0], x, y, theta)["ok"]:
             shared.refresh_robot_pos()
 
-    def _run_manual_goto(self, x, y, theta, vitesse=1.0):
+    def _run_manual_goto(self, x, y, theta, vitesse=1.0, recaler=False):
         try:
-            if hardware.esp:
+            if recaler and hardware.esp and shared.robot is not None:
+                shared.robot.goto(x, y, theta, manual=True, real=True, vitesse=vitesse, recaler=True)
+            elif hardware.esp:
                 # Coordonnées manuelles absolues : pas de symétrie JAUNE
                 hardware.esp.goto(x, y, theta, manual=True, vitesse=vitesse)
             else:

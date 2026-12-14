@@ -23,6 +23,16 @@ static Pose pose(float x, float y, float theta = 0.0f) {
   return p;
 }
 
+// Réglage du TD (Ld 150 + 0,4 s, plafond 600, sans intégrale) : valeurs attendues calculées avec
+static LineFollowerParams paramsTd() {
+  LineFollowerParams p;
+  p.ld_min_mm = 150.0f;
+  p.ld_max_mm = 600.0f;
+  p.ld_gain_s = 0.4f;
+  p.ki_per_mm3 = 0.0f;
+  return p;
+}
+
 static LinePosition position(float s, float e) {
   LinePosition p;
   p.s_mm = s;
@@ -111,7 +121,7 @@ void test_locate_diagonale() {
 // --- lookaheadMm ------------------------------------------------------------------------
 
 void test_lookahead() {
-  LineFollower f;
+  LineFollower f(paramsTd());
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 150.0f, f.lookaheadMm(0));
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 350.0f, f.lookaheadMm(500));
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 350.0f, f.lookaheadMm(-500));
@@ -175,7 +185,7 @@ void test_vitesse() {
 // --- update -----------------------------------------------------------------------------
 
 void test_premier_cycle() {
-  LineFollower f;
+  LineFollower f(paramsTd());
   f.start(pose(0, 0), pose(1000, 0));
   const Twist c = f.update(pose(200, 50), DT_S);
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 2.25f, c.v_mm_s);
@@ -263,7 +273,7 @@ void test_enchainement_de_lignes() {
 
 void test_marche_arriere_premier_cycle() {
   // Même situation que test_premier_cycle, robot retourné (dos à B) : v change de signe, omega non
-  LineFollower f;
+  LineFollower f(paramsTd());
   f.start(pose(0, 0), pose(1000, 0), true);
   const Twist c = f.update(pose(200, 50, 180), DT_S);
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, -2.25f, c.v_mm_s);

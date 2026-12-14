@@ -35,13 +35,15 @@ struct LinePosition {
 struct LineFollowerParams {
   // Distance de visée : Ld = ld_min + ld_gain * v, plafonnée à ld_max.
   // Petite : retour rapide sur la ligne mais oscillations ; grande : retour doux et lent.
-  float ld_min_mm = 150.0f;
+  // 2026-12-14 : 150 / 0,4 s laissait jusqu'à 14 mm d'écart latéral à l'arrivée (dérive à pleine vitesse
+  // rattrapée trop lentement) ; 80 / 0,15 s choisi en simulation (dérive +-5°/m, retard fusion 0,15-0,3 s).
+  float ld_min_mm = 80.0f;
   float ld_max_mm = 600.0f;
-  float ld_gain_s = 0.4f;
+  float ld_gain_s = 0.15f;
 
   // Intégrale de l'écart, contre une dérive constante (roues de diamètres différents).
-  // Instable au-delà de 4 / Ld^3 (2,4e-8 à Ld = 550 mm) : commencer à 0.
-  float ki_per_mm3 = 0.0f;
+  // Instable au-delà de 4 / Ld^3 (3,3e-7 à Ld = 230 mm, pleine vitesse).
+  float ki_per_mm3 = 3e-8f;
   float integral_max_mm2 = 20000.0f;
 
   float v_max_mm_s = 500.0f;  // prudent pour les premiers essais
