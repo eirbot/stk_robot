@@ -5,6 +5,9 @@ les refontes sont acceptées.
 
 ## État du dépôt
 
+- **2026-12-14 (soir)** : `base_deporte` 8c712ca poussé ; base à jour (bundle) ; robot : Rasp déployé (26f26de),
+  ESP moteurs flashé avec `end_tolerance_mm` 5. Tout éteint.
+
 - **2026-12-14** : robot **flashé et déployé** (ESP moteurs : commande `C`, `tablePose`, suivi de ligne avant/arrière ;
   Rasp : commande `C`, mesures brutes de la calibration au coin dans `logs/calib_tag/`). Pas encore essayé en GoTo.
   Config du robot : `tag_coin.cote_mm` 192,5 (mesuré), `arriere_mm` 103. Ne jamais éditer `config.json` du robot par `sed` (fichier
@@ -879,6 +882,11 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
 
 ## À faire
 
+- [ ] Internet de la base via le PC : la base (et son dnsmasq, `dhcp-option=3`) attend la passerelle 192.168.10.18,
+      le PC est en .17 -> réserver .18 au PC (`dhcp-host=9c:bf:0d:00:41:0e,192.168.10.18,pc` dans
+      `/etc/dnsmasq.conf` de la base, sudo) + NAT nft sur le PC vers le wifi ; sans ça la mise à jour Windows échoue
+      au `git pull` (passer par bundle + `tools/deploy.sh`). Vérifier aussi que GitHub en SSH passe (eduroam).
+- [ ] `end_tolerance_mm` à 5 (essai) : le recalage fin ne peut plus corriger sous 5 mm ; revenir à 1 pour la précision.
 - [ ] Recalage fin : trop lent (11-20 s) et stagne vers 1,5 mm ; pistes : fin de ligne à 0,5 mm + `MIN_DRIVE_MM` 0,5,
       corriger d'abord le latéral puis l'axial, ou `precision_mm` 2 / `precision_essais` 1 pour le match.
 - [ ] Calibration au coin : refaire après la correction diamètre/entraxe (résidus ~3 mm avant).
