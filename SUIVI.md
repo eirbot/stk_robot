@@ -5,6 +5,11 @@ les refontes sont acceptées.
 
 ## État du dépôt
 
+- **2026-12-14** : robot **flashé et déployé** (ESP moteurs : commande `C`, `tablePose`, suivi de ligne avant/arrière ;
+  Rasp : commande `C`, mesures brutes de la calibration au coin dans `logs/calib_tag/`). Pas encore essayé en GoTo.
+  Config du robot : `tag_coin.cote_mm` 192,5 (mesuré). Ne jamais éditer `config.json` du robot par `sed` (fichier
+  vidé une fois, restauré par `/api/config_edit` qui réécrit toute la config en mémoire) : passer par l'IHM/`config_edit`.
+
 - **2026-12-13** : `main` = `base_deporte` (661d6b5), poussés. Branches triées : 12 fusionnées ou contenues
   dans une autre supprimées, `queue_acc` archivée en tag `archive/queue_acc` (restaurer :
   `git push origin archive/queue_acc^{commit}:refs/heads/queue_acc`), de même aruco, feature-actionneur,
@@ -814,8 +819,18 @@ les refontes sont acceptées.
 3. Caméra embarquée : tag 13 imprimé sur une boîte, bouton Tags, `aligner_tag` (mesurer au réglet).
 4. Match complet avec une stratégie Blockly et chrono court (mode test off) : `retour_fin` à temps, puis Replay.
 
+### Supports moteur métal : calibration au coin (2026-12-14)
+- Bouton 4 : marche, mais un appui doit durer > 0,15 s (3 lectures à 50 ms) ; lancement à distance possible
+  (`POST /api/robot/hardware {"action":"aller_depart"}`, PIN).
+- Calibration au coin refusée deux fois (écart 5,8-5,9 mm), passée la 3e (3,7 mm) : tag 2, hauteur 453 mm (mesurée
+  453), décalage (-3, -3), cap -1,8°. Réanalyse hors ligne (`logs/calib_tag/calib_2026-12-08_22-18-07.json`) :
+  avec un départ décalé de +6 mm en x l'écart tombe à 1,4 mm -> le robot ne touche pas la bordure par son dos
+  (pièce qui dépasse ?) ou l'axe des roues n'est pas à 100 mm du dos.
+
 ## À faire
 
+- [ ] Coin : vérifier ce qui touche la bordure au dos du robot (départ +6 mm en x d'après la réanalyse) ;
+      si confirmé, `tag_coin.arriere_mm` 106 et relancer la calibration. Puis essais GoTo suivi de ligne.
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).
 - [ ] Calibration auto (sur une surface qui accroche) (Debug > Robot), essai LiDAR gauche/droite (point 3 des

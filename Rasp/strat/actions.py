@@ -23,6 +23,20 @@ DUREES_PATH = os.path.join(os.environ.get("ROBOT_TELEMETRY_DIR") or os.path.join
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs"), "durees_goto.jsonl")
 DUREES_MAX = 400
 MANUEL_RELANCES_S = 20.0  # GoTo hors match bloqué par un obstacle : abandon après ce délai
+# Mesures brutes de chaque calibration au coin (pose odométrie, tag vu) : réanalyse hors ligne
+CALIB_TAG_DIR = os.path.join(os.path.dirname(DUREES_PATH), "calib_tag")
+
+
+def _sauver_mesures_tag(coin, tag_id, mesures):
+    try:
+        os.makedirs(CALIB_TAG_DIR, exist_ok=True)
+        nom = os.path.join(CALIB_TAG_DIR, time.strftime("calib_%Y-%m-%d_%H-%M-%S.json"))
+        with open(nom, "w") as f:
+            json.dump({"coin": list(coin), "tag": tag_id,
+                       "mesures": [{"pose": list(p), "o": o, "rayons": r} for p, o, r in mesures]},
+                      f, default=lambda v: v.tolist() if hasattr(v, "tolist") else str(v))
+    except OSError as e:
+        print(f"[TAG] Mesures non enregistrées : {e}")
 
 
 class RetourFin(Exception):
@@ -491,6 +505,7 @@ class RobotActions:
                     print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) mesuré")
                 else:
                     print(f"[TAG] Arrêt ({pose[0]:.0f}, {pose[1]:.0f}, {pose[2]:.1f}°) : tag {tag_id} pas vu")
+            _sauver_mesures_tag(coin, tag_id, mesures)
             # Cap réel lu sur le tag, trajet en arc (l'odométrie ne voit pas le virage), rotations au bout
             res = calib_tag.resoudre_ligne(coin, [(math.hypot(p[0] - coin[0], p[1] - coin[1]),
                                                    _angle_diff(p[2], coin[2]), o, r) for p, o, r in mesures])
