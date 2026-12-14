@@ -830,9 +830,22 @@ les refontes sont acceptées.
   cap -1,5°** (en service). Plus gros résidu après la rotation de -90° (6,6 mm) ; la réanalyse avec départ libre ne
   gagne plus qu'1 mm, sans décalage net : reste ~3 mm de bruit/glissement en rotation (contre 1,8 mm avant les supports).
 
+### Essais du suivi de ligne sur le robot (2026-12-14)
+GoTo manuels depuis (1000, 1300, -90°), écart mesuré à la caméra zénithale :
+| Essai | Durée | Écart latéral max en route | Arrivée (caméra) |
+|---|---|---|---|
+| 1 m avant x0,5 | ~3,7 s | 7 mm | 4 mm |
+| 1 m arrière x0,5 | ~3,7 s | 8 mm | 8 mm |
+| 1 m avant x1 | ~2,9 s | 9 mm | 5 mm |
+| 1 m arrière x1 | ~2,2 s | 7 mm | 11 mm |
+| 1,55 m avant x1 (trajet du match) | ~2,9 s | 9 mm | 10 mm |
+| 1,55 m arrière x1 | ~3,0 s | 13 mm | 8 mm |
+Avant le suivi de ligne : 122 mm d'écart sur le trajet du match, rattrapages de ~4 s. Marche arrière sans demi-tour.
+
 ## À faire
 
-- [ ] Essais GoTo suivi de ligne (avant/arrière, facteur 0,5 puis 1) sur le robot à supports métal.
+- [ ] GoTo suivi de ligne : arrivée à 5-11 mm (caméra) ; la pose fusionnée finale est elle aussi à 5-8 mm de la
+      cible (fin à 3 mm + correction `C` qui bouge encore à l'arrêt ?) : à creuser si on veut < 5 mm.
 - [ ] Calibration au coin : résidus ~3 mm depuis les supports métal (1,8 avant) ; si ça gêne, recalibrer
       l'odométrie (diamètres/entraxe, `tools/essai_metre.py`, `essai_rotation.py`).
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
