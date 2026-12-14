@@ -870,7 +870,7 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
 ## À faire
 
 - [ ] TD : fin du suivi de ligne à 0,5 mm (`end_tolerance_mm`, petites lignes de 1-5 mm, dépassement de B), puis
-      refaire `precision2.py` (série recaler) : viser < 1,5 mm en 1 ou 2 corrections.
+      refaire `tools/essai_precision.py 1.0 1000,300,-90 1000,1300,-90 ...` : viser < 1,5 mm en 1 ou 2 corrections.
 - [ ] Calibration au coin : refaire après la correction diamètre/entraxe (résidus ~3 mm avant).
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).
