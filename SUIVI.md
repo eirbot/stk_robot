@@ -834,13 +834,13 @@ les refontes sont acceptées.
 GoTo manuels depuis (1000, 1300, -90°), écart mesuré à la caméra zénithale :
 | Essai | Durée | Écart latéral max en route | Arrivée (caméra) |
 |---|---|---|---|
-| 1 m avant x0,5 | ~3,7 s | 7 mm | 4 mm |
+| 1 m avant x0,5 | non mesurée | 7 mm | 4 mm |
 | 1 m arrière x0,5 | ~3,7 s | 8 mm | 8 mm |
 | 1 m avant x1 | ~2,9 s | 9 mm | 5 mm |
 | 1 m arrière x1 | ~2,2 s | 7 mm | 11 mm |
 | 1,55 m avant x1 (trajet du match) | ~2,9 s | 9 mm | 10 mm |
 | 1,55 m arrière x1 | ~3,0 s | 13 mm | 8 mm |
-Avant le suivi de ligne : 122 mm d'écart sur le trajet du match, rattrapages de ~4 s. Marche arrière sans demi-tour.
+Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de ligne : 122 mm d'écart sur le trajet du match, rattrapages de ~4 s. Marche arrière sans demi-tour.
 
 ## À faire
 
