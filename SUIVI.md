@@ -842,12 +842,18 @@ GoTo manuels depuis (1000, 1300, -90°), écart mesuré à la caméra zénithale
 | 1,55 m arrière x1 | ~3,0 s | 13 mm | 8 mm |
 Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de ligne : 122 mm d'écart sur le trajet du match, rattrapages de ~4 s. Marche arrière sans demi-tour.
 
+### Calibration odométrie supports métal (2026-12-14, flashée)
+- `essai_metre` 1,5 m aller-retour : odo -0,79 / -0,92 % -> `WHEEL_DIAMETER_MM` 72,9 -> 73,52.
+- `essai_rotation` 2 x 720° : odo +1,08 / +1,02 % -> `WHEEL_BASE_MM` 343,7 -> 350,3.
+- Vérifié après flash : distance +0,01 / -0,05 %, rotation 0,00 %. Centre de rotation : dérive 15 mm sur 8 quarts
+  de tour (glissement ou centre décalé), à creuser pour la précision au mm.
+- Bruit caméra (robot immobile) : écart-type 2,2 / 1,6 mm et 1,6° par image ; médiane de 15 images ~0,5 mm.
+
 ## À faire
 
 - [ ] GoTo suivi de ligne : arrivée à 5-11 mm (caméra) ; la pose fusionnée finale est elle aussi à 5-8 mm de la
       cible (fin à 3 mm + correction `C` qui bouge encore à l'arrêt ?) : à creuser si on veut < 5 mm.
-- [ ] Calibration au coin : résidus ~3 mm depuis les supports métal (1,8 avant) ; si ça gêne, recalibrer
-      l'odométrie (diamètres/entraxe, `tools/essai_metre.py`, `essai_rotation.py`).
+- [ ] Calibration au coin : refaire après la correction diamètre/entraxe (résidus ~3 mm avant).
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).
 - [ ] Calibration auto (sur une surface qui accroche) (Debug > Robot), essai LiDAR gauche/droite (point 3 des

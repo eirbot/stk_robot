@@ -12,12 +12,15 @@ namespace config {
 // --- Mécanique ---------------------------------------------------------------
 // Diamètre effectif (roues sur le vinyle) : 72 nominal x 1,0127, l'odométrie comptait 1,15-1,34 % de moins
 // que la caméra sur 1 m en X et en Y (tools/essai_metre.py, 2026-12-05 et 2026-12-07).
-constexpr float WHEEL_DIAMETER_MM = 72.9f;
+// Supports moteur métal (2026-12-14) : encore -0,79 / -0,92 % sur 1,5 m aller et retour -> 72,9 x 1,0085.
+constexpr float WHEEL_DIAMETER_MM = 73.52f;
 // Distance entre les points de contact des deux roues. Mesurée le 2026-10-19 (339,3 : 10 tours demandés ->
 // 10 tours + 60° avec 345 mm), puis 2026-12-07 : rotation odo/caméra +0,04 % sur 3 x 360° dans chaque sens
 // (tools/essai_rotation.py) avec 72 mm ; seul le rapport diamètre / entraxe compte en rotation, donc
 // entraxe x 72,9 / 72 x 1,0004.
-constexpr float WHEEL_BASE_MM = 343.7f;
+// Supports moteur métal (2026-12-14) : rotation odo/caméra +1,08 / +1,02 % sur 2 x 720° (avec 72,9 mm)
+// -> 343,7 x 1,0105 x 73,52 / 72,9.
+constexpr float WHEEL_BASE_MM = 350.3f;
 // Drivers MKS SERVO42D en boucle fermée (mode CR_CLOSE ; CR_vFOC donne des à-coups).
 // Le micro-pas doit être le MÊME que celui réglé dans le menu des drivers (MStep).
 // En boucle fermée il ne fixe que la finesse des consignes : à 16, un pas = 0,07 mm
