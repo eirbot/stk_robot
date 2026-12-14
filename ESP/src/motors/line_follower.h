@@ -50,7 +50,7 @@ struct LineFollowerParams {
   float accel_mm_s2 = 450.0f;
   float decel_mm_s2 = 450.0f;
 
-  float end_tolerance_mm = 3.0f;  // ligne finie quand il reste moins que ça à parcourir
+  float end_tolerance_mm = 1.0f;  // ligne finie quand il reste moins que ça à parcourir
 };
 
 class LineFollower {

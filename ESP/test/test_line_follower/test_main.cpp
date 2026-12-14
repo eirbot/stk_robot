@@ -81,8 +81,10 @@ void test_ligne_trop_courte_finie_tout_de_suite() {
   LineFollower f;
   f.start(pose(100, 100), pose(100, 100));   // A = B : pas de division par zéro
   TEST_ASSERT_TRUE(f.done());
-  f.start(pose(0, 0), pose(2, 0));            // < end_tolerance_mm (3)
+  f.start(pose(0, 0), pose(0.5f, 0));         // < end_tolerance_mm (1)
   TEST_ASSERT_TRUE(f.done());
+  f.start(pose(0, 0), pose(2, 0));            // petite correction du recalage fin : suivie
+  TEST_ASSERT_FALSE(f.done());
   f.start(pose(0, 0), pose(1000, 0));
   TEST_ASSERT_FALSE(f.done());
 }
@@ -254,8 +256,21 @@ void test_fin_mesuree_le_long_de_la_ligne() {
   f.start(pose(0, 0), pose(1000, 0));
   f.update(pose(900, 436), DT_S);
   TEST_ASSERT_FALSE(f.done());
-  f.update(pose(998, 436), DT_S);    // 2 mm avant B le long de la ligne : fini, même à côté
+  f.update(pose(999.5f, 436), DT_S);  // 0,5 mm avant B le long de la ligne : fini, même à côté
   TEST_ASSERT_TRUE(f.done());
+}
+
+void test_petite_correction_au_mm() {
+  // Correction de 5 mm du recalage fin, facteur de vitesse 0,5 : finit à moins de 1 mm de B
+  LineFollowerParams params;
+  params.v_max_mm_s *= 0.5f;
+  params.accel_mm_s2 *= 0.5f;
+  params.decel_mm_s2 *= 0.5f;
+  LineFollower f(params);
+  f.start(pose(0, 0), pose(5, 0));
+  Robot r{pose(0, 0)};
+  TEST_ASSERT_TRUE(run(f, r) > 0);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 5.0f, r.p.x_mm);
 }
 
 void test_enchainement_de_lignes() {
@@ -324,6 +339,7 @@ int main() {
   RUN_TEST(test_depart_de_travers);
   RUN_TEST(test_integrale_cumulee_puis_bornee);
   RUN_TEST(test_fin_mesuree_le_long_de_la_ligne);
+  RUN_TEST(test_petite_correction_au_mm);
   RUN_TEST(test_enchainement_de_lignes);
   RUN_TEST(test_marche_arriere_premier_cycle);
   RUN_TEST(test_marche_arriere_rattrape_la_derive);

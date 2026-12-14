@@ -23,6 +23,7 @@ DUREES_PATH = os.path.join(os.environ.get("ROBOT_TELEMETRY_DIR") or os.path.join
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs"), "durees_goto.jsonl")
 DUREES_MAX = 400
 MANUEL_RELANCES_S = 20.0  # GoTo hors match bloqué par un obstacle : abandon après ce délai
+ARRET_MARGE_S = 0.15      # recalage fin : images reçues au moins ce délai après la fin d'un GoTo
 # Mesures brutes de chaque calibration au coin (pose odométrie, tag vu) : réanalyse hors ligne
 CALIB_TAG_DIR = os.path.join(os.path.dirname(DUREES_PATH), "calib_tag")
 
@@ -306,12 +307,14 @@ class RobotActions:
             if not hardware.esp.goto(cx, cy, theta, manual=manual, vitesse=vitesse):
                 return
 
-    def _mesure_immobile(self, n, attente_max):
-        """Médiane (x, y) de n images caméra prises robot immobile, None si pas assez à temps."""
+    def _mesure_immobile(self, n, attente_max, apres=0.0):
+        """Médiane (x, y) de n images caméra prises robot immobile, None si pas assez à temps.
+        apres : n'accepter que les images reçues après cet instant (fin du dernier GoTo + marge) : le dernier
+        mouvement vu dans les trames odométriques (10 Hz, seuils 0,5 mm / 0,2°) peut précéder l'arrêt réel."""
         cfg = shared.cfg.get("vision_odom", {})
         fin = time.time() + attente_max
         while True:
-            t_min = hardware.esp.last_motion_time + cfg.get("latence_s", 0.075)
+            t_min = max(hardware.esp.last_motion_time, apres) + cfg.get("latence_s", 0.075)
             mesures = [m for m in shared.vision_poses if m[0] >= t_min]
             if len(mesures) >= n:
                 break
@@ -338,9 +341,10 @@ class RobotActions:
         recul = float(cfg.get("precision_recul_mm", 100.0))
         sigma = float(cfg.get("cam_sigma_mm", 2.0)) / math.sqrt(n)
         ecart = None
+        apres = time.time() + ARRET_MARGE_S
         for essai in range(essais + 1):
             self._check_abort(manual=manual)
-            mes = self._mesure_immobile(n, attente_max=3.0)
+            mes = self._mesure_immobile(n, attente_max=3.0, apres=apres)
             if mes is None:
                 print("[ACTION] Recalage fin : pas assez d'images caméra robot immobile")
                 return ecart
@@ -355,6 +359,7 @@ class RobotActions:
             for cx, cy, cth in plan:
                 if not hardware.esp.goto(cx, cy, cth, manual=manual, vitesse=0.5):
                     return ecart
+            apres = time.time() + ARRET_MARGE_S
         shared.evenement("recalage_fin", mm=round(ecart[0], 1), deg=round(ecart[1], 2))
         return ecart
 

@@ -3,6 +3,11 @@
 « Recalage fin » du robot. Hors match, PIN 2023.
 usage : tools/essai_precision.py vitesse x,y,theta [x,y,theta ...]
     ex. tools/essai_precision.py 1.0 1000,300,-90 1000,1300,-90"""
+import math
+import subprocess
+import sys
+import time
+
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import essai_metre as em
 em.post("/api/login", {"pin": "2023"})
