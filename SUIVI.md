@@ -867,10 +867,20 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
   `precision_recul_mm` 100. Essai : 0,8 à 3,6 mm à l'arrivée, mais ne converge pas et coûte 6-19 s :
   les corrections de 1-4 mm s'arrêtent à `end_tolerance_mm` (3) -> TD « fin du suivi à 0,5 mm ».
 
+### Précision au mm : essais après la fin de suivi à 1 mm et les patins remontés (2026-12-14)
+- TD : `end_tolerance_mm` 1 (cohérent avec `MIN_DRIVE_MM`), test `test_petite_correction_au_mm` ; flashé.
+- Recalage fin : n'accepte que les images reçues 0,15 s après la fin du GoTo (avant, des images d'avant l'arrêt réel
+  donnaient 5,6 mm au lieu de 1,8).
+- Patins avant remontés : odométrie inchangée (distance +0,05 / -0,01 %, rotation -0,04 %), dérive du centre en
+  rotation 5 / 0,6 mm sur 8 quarts de tour (15 mm avant).
+- Série de 7 GoTo « recaler » (`tools/essai_precision.py`) : arrivée **0,2 à 1,9 mm (moyenne 1,2)**, cap ±0,5°,
+  mais 11 à 20 s par GoTo : les corrections de 1-3 mm ratent de 1-3 mm (fin de ligne 1 mm avant B, rotations
+  du recul-retour), la boucle stagne autour de 1,5 mm.
+
 ## À faire
 
-- [ ] TD : fin du suivi de ligne à 0,5 mm (`end_tolerance_mm`, petites lignes de 1-5 mm, dépassement de B), puis
-      refaire `tools/essai_precision.py 1.0 1000,300,-90 1000,1300,-90 ...` : viser < 1,5 mm en 1 ou 2 corrections.
+- [ ] Recalage fin : trop lent (11-20 s) et stagne vers 1,5 mm ; pistes : fin de ligne à 0,5 mm + `MIN_DRIVE_MM` 0,5,
+      corriger d'abord le latéral puis l'axial, ou `precision_mm` 2 / `precision_essais` 1 pour le match.
 - [ ] Calibration au coin : refaire après la correction diamètre/entraxe (résidus ~3 mm avant).
 ### Sur le matériel (priorité, rien de tout ça n'a été essayé)
 - [x] Déployer le robot + flasher l'ESP moteurs (2026-10-27).
