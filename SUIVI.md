@@ -1,9 +1,13 @@
 # Suivi du projet — à lire en début de session, à mettre à jour en fin de tâche
 
-Dernière mise à jour : 2026-12-07. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
+Dernière mise à jour : 2026-12-27. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
 les refontes sont acceptées.
 
 ## État du dépôt
+
+- **2026-12-27** : branche `fiabilite-match` (depuis `base_deporte` 289feb2) : pannes en match, côté Rasp seulement.
+  **Ni fusionnée, ni déployée, ni essayée sur le robot.** Tests : 209 Python, JS et Go OK ; firmware : toujours
+  10 échecs dus à `end_tolerance_mm` = 5 (attendus, voir « À faire »).
 
 - **2026-12-14 (soir)** : `base_deporte` 8c712ca poussé ; base à jour (bundle) ; robot : Rasp déployé (26f26de),
   ESP moteurs flashé avec `end_tolerance_mm` 5. Tout éteint.
@@ -816,6 +820,18 @@ les refontes sont acceptées.
   après un redémarrage du robot : 3 min d'écart) ; vérifié : robot à l'heure 15 s après le lancement.
 - Après un redémarrage de la Rasp, le programme attend le bouton 3 (launcher) : la base voit le robot hors ligne.
 
+### Fiabilité en match (2026-12-27, branche `fiabilite-match`, pas essayé sur le robot)
+- **Fin de match** : moteurs coupés 1,5 s avant la fin (`match_state.ARRET_MOTEURS_S`) pour être immobile à 100 s
+  (-50 points sinon, règlement général H.4) ; actionneurs et chrono jusqu'à 100 s. Mode test : pas d'arrêt.
+- **Chrono** dans son propre thread (`ihm/tasks.py::boucle_chrono`) ; les GoTo vérifient aussi l'heure eux-mêmes
+  (`mouvement_permis`), même si ce thread meurt.
+- **LiDAR** : muet -> arrêt en 0,35 s (avant 1,9 s) ; erreur de traitement -> arrêt (avant : « voie libre ») ;
+  driver mort relancé toutes les 2 s, driver muet relancé après 6 s.
+- **Retour de fin** : aussi après une erreur de la stratégie, pendant un blocage par un obstacle, et GoTo refusé
+  s'il ne laisse plus le temps de rentrer. Modèle de temps : marche arrière comptée comme le firmware ; durées
+  apprises dans un nouveau fichier `logs/durees_goto2.jsonl` (réapprentissage : 8 GoTo).
+- Tests de panne : `test/test_lidar_thread.py`, `TestPannesEnMatch` dans `test/test_retour_fin.py`.
+
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
 2. LiDAR : quelqu'un le long de la bordure pendant un GoTo -> pas d'arrêt ; objet devant -> arrêt puis reprise.
@@ -881,6 +897,12 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
   du recul-retour), la boucle stagne autour de 1,5 mm.
 
 ## À faire
+
+- [ ] **Essayer `fiabilite-match` sur le robot** avant de fusionner : débrancher le LiDAR en roulant lentement (arrêt,
+      puis reprise au rebranchement), match complet (immobile à 100 s), obstacle devant pendant le retour, et
+      vérifier qu'il n'y a pas de faux arrêts LiDAR (« Aucun tour reçu ») sur la Pi en charge.
+- [ ] Mêmes garde-fous côté ESP moteurs (à flasher) : durée du match connue de l'ESP, état `L` périmé après 1 s.
+- [ ] 10 tests firmware rouges : `end_tolerance_mm` 1 -> 5 ; en faire un paramètre du GoTo (5 en match, 1 en recalage fin).
 
 - [ ] Internet de la base via le PC : la base (et son dnsmasq, `dhcp-option=3`) attend la passerelle 192.168.10.18,
       le PC est en .17 -> réserver .18 au PC (`dhcp-host=9c:bf:0d:00:41:0e,192.168.10.18,pc` dans

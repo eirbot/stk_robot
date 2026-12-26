@@ -2,6 +2,7 @@ import serial
 import threading
 import time
 import ihm.shared as shared  # On importe ton shared pour y stocker X, Y, Theta
+from core.match_state import mouvement_permis
 
 # Protocole série avec l'ESP moteurs (une commande par ligne ; référence : src/motors/protocol.h) :
 #   Rasp -> ESP : G id x y theta (GoTo), V vx omega, S x y theta, L etat, H, K (battement de cœur)
@@ -105,13 +106,18 @@ class ESPMotors:
     def connected(self):
         return self.ser is not None and self.ser.is_open
 
-    def goto(self, x, y, theta, manual=False, vitesse=1.0):
+    def goto(self, x, y, theta, manual=False, vitesse=1.0, surveiller=None):
         """GoTo en repère table : converti dans le repère odométrie de l'ESP (fusion caméra).
         vitesse : facteur ]0, 1] sur les vitesses et accélérations de l'ESP (champ optionnel de G).
+        surveiller : fonction appelée pendant l'attente (toutes les 0,2 s) ; si elle lève une exception, le
+        robot est arrêté et l'exception remonte (heure du retour de fin de match, robot bloqué).
+        Hors commandes manuelles, refusé dès l'heure d'arrêt des moteurs (core/match_state.mouvement_permis).
         Renvoie True si l'ESP a répondu « D », False s'il a été annulé (A, arrêt du match,
         délai dépassé). Lève ESPError si l'ESP n'est pas branché."""
         if not self.connected:
             raise ESPError(f"ESP moteurs non connecté ({self.port}) : déplacement impossible")
+        if not manual and not mouvement_permis(shared.state):
+            return False
         with self._goto_lock:
             goto_id = self._next_goto_id
             self._next_goto_id = goto_id % 1_000_000 + 1
@@ -131,11 +137,17 @@ class ESPMotors:
                         print("[MOTORS] 🛑 Arrêt demandé pendant déplacement manuel, envoi STOP")
                         self.stop_robot()
                         return False
-                elif not shared.state.get("match_running", False):
-                    # Si le match autonome est stoppé (IHM ou Bouton Stop)
-                    print("[MOTORS] 🛑 Match arrêté pendant mouvement, envoi STOP")
+                elif not mouvement_permis(shared.state):
+                    # Match stoppé (IHM, bouton) ou heure d'arrêt des moteurs
+                    print("[MOTORS] 🛑 Fin des déplacements du match, envoi STOP")
                     self.stop_robot()
                     return False
+                if surveiller:
+                    try:
+                        surveiller()
+                    except Exception:
+                        self.stop_robot()
+                        raise
                 if time.monotonic() > t_end:
                     print(f"[MOTORS] ⚠️ GoTo {goto_id} sans réponse de l'ESP après {GOTO_TIMEOUT_S:.0f} s : annulé")
                     self.stop_robot()

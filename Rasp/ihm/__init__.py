@@ -3,7 +3,7 @@ import threading
 import time
 from ihm.shared import send_log
 import ihm.shared as shared
-from ihm.tasks import background_loop
+from ihm.tasks import background_loop, boucle_chrono
 from ihm.zmq_client import ZmqClient
 
 # Classe simple pour rediriger les prints vers l'IHM via ZMQ
@@ -24,6 +24,9 @@ class LogCapture:
     def __getattr__(self, name): return getattr(self.orig, name)
 
 def run_ihm():
+    # Chrono du match d'abord : il ne dépend de rien d'autre (ni ZMQ, ni batterie, ni check-list)
+    threading.Thread(target=boucle_chrono, daemon=True, name="chrono").start()
+
     print("[IHM] Démarrage du client ZMQ...")
     
     # Initialisation et démarrage du client ZMQ

@@ -3,7 +3,7 @@
 Modèle d'un GoTo de l'ESP (rotation vers la cible, ligne droite, rotation finale) :
     durée = t0_s + distance / v_mm_s + rotations / w_deg_s
 v, w et t0 sont appris sur les GoTo réels du robot (strat/actions.py les note dans
-logs/durees_goto.jsonl) par moindres carrés ; valeurs par défaut tant qu'il n'y en a pas assez.
+logs/durees_goto2.jsonl) par moindres carrés ; valeurs par défaut tant qu'il n'y en a pas assez.
 
 Retour de fin de match (règlement 2027 : robot arrêté dans la salle du trône à 100 s) : la stratégie
 déclare sa pose de retour ; avant chaque déplacement, si le temps restant ne couvre plus le
@@ -25,12 +25,15 @@ def duree_goto(distance_mm, rotation_deg, modele=None):
 
 
 def rotations_goto(depart, cible):
-    """(distance, rotation totale) d'un GoTo ESP de depart (x, y, theta) à cible (x, y, theta)."""
+    """(distance, rotation totale) d'un GoTo ESP de depart (x, y, theta) à cible (x, y, theta).
+    Comme le firmware (goto_planner.cpp) : cible à plus de 90° du cap -> marche arrière, sans demi-tour."""
     dx, dy = cible[0] - depart[0], cible[1] - depart[1]
     d = math.hypot(dx, dy)
     if d < 1.0:
         return 0.0, abs(angle_diff_deg(cible[2], depart[2]))
     cap = math.degrees(math.atan2(dy, dx))
+    if abs(angle_diff_deg(cap, depart[2])) > 90.0:
+        cap += 180.0
     return d, abs(angle_diff_deg(cap, depart[2])) + abs(angle_diff_deg(cible[2], cap))
 
 

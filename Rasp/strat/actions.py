@@ -11,6 +11,7 @@ import time
 import hardware
 import ihm.shared as shared
 from core import calib_tag, depart, frames, temps_match
+from core.match_state import ARRET_MOTEURS_S, mouvement_permis
 
 _angle_diff = frames.angle_diff_deg
 DEPART_TOLERANCE = (5.0, 0.5)   # mm, degrés : placement au départ (aller_depart)
@@ -18,9 +19,10 @@ DEPART_CORRECTIONS = 3
 
 
 # Durées des GoTo réels (distance, rotation, durée) : modèle de temps appris (core/temps_match.py)
+# « 2 » : rotations comptées avec la marche arrière depuis le 2026-12-27, anciennes mesures incompatibles
 # (ROBOT_TELEMETRY_DIR : dossier des journaux du simulateur / des tests, pour ne pas mélanger)
 DUREES_PATH = os.path.join(os.environ.get("ROBOT_TELEMETRY_DIR") or os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs"), "durees_goto.jsonl")
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs"), "durees_goto2.jsonl")
 DUREES_MAX = 400
 MANUEL_RELANCES_S = 20.0  # GoTo hors match bloqué par un obstacle : abandon après ce délai
 ARRET_MARGE_S = 0.15      # recalage fin : images reçues au moins ce délai après la fin d'un GoTo
@@ -132,8 +134,17 @@ class RobotActions:
             print("[SIMU] GOTO virtuel (Pas de com)")
             return True
         shared.evenement("goto", x=round(real_x), y=round(real_y), theta=round(real_theta, 1))
+        if not manual:
+            self._verifier_temps((real_x, real_y, real_theta))   # ce GoTo, puis le retour
+        gene = []   # obstacle vu pendant le trajet : durée pas représentative
+
+        def surveiller():
+            if shared.state.get("obstacle_detected"):
+                gene.append(True)
+                if not manual:
+                    self._verifier_temps()   # bloqué : ne pas attendre au-delà de l'heure du retour
         depart, t0 = shared.loc.pose(), time.time()
-        success = hardware.esp.goto(real_x, real_y, real_theta, manual=manual, vitesse=vitesse)
+        success = hardware.esp.goto(real_x, real_y, real_theta, manual=manual, vitesse=vitesse, surveiller=surveiller)
         premier_refus = time.time()
         while not success and retry:
             if manual and shared.state.get("fsm_state") == "STOPPED":
@@ -141,15 +152,18 @@ class RobotActions:
             if manual and time.time() - premier_refus > MANUEL_RELANCES_S:
                 print(f"[ACTION] GOTO abandonné : bloqué depuis plus de {MANUEL_RELANCES_S:.0f} s")
                 break
-            if not manual and not shared.state.get("match_running", False):
+            if not manual and not mouvement_permis(shared.state):
                 break
             print(f"[ACTION] 🔄 GOTO annulé par l'ESP (Obstacle), recalcul et relance vers ({real_x}, {real_y}, {real_theta}°)")
             self._check_abort(manual=manual)
             time.sleep(0.5)
+            if not manual:
+                self._verifier_temps()
+            gene.clear()
             depart, t0 = shared.loc.pose(), time.time()
-            success = hardware.esp.goto(real_x, real_y, real_theta, manual=manual, vitesse=vitesse)
+            success = hardware.esp.goto(real_x, real_y, real_theta, manual=manual, vitesse=vitesse, surveiller=surveiller)
         if success:
-            if vitesse >= 1.0:  # le modèle de temps de match apprend les GoTo à pleine vitesse
+            if vitesse >= 1.0 and not gene:  # le modèle de temps de match apprend les GoTo à pleine vitesse
                 self._noter_duree(depart, (real_x, real_y, real_theta), time.time() - t0)
             if rattrapage:
                 self._rattrapage(real_x, real_y, real_theta, manual, vitesse)
@@ -189,11 +203,16 @@ class RobotActions:
         """Secondes avant la fin du match (100 s si pas de match)."""
         return temps_match.temps_restant(shared.state.get("start_time"), time.time())
 
-    def duree_retour(self):
-        """Durée estimée du retour (ligne droite x 1,25 pour les détours), 0 sans retour déclaré."""
+    def temps_mouvement(self):
+        """Secondes avant l'arrêt des moteurs (ARRET_MOTEURS_S avant la fin du match)."""
+        return self.temps_restant() - ARRET_MOTEURS_S
+
+    def duree_retour(self, depuis=None):
+        """Durée estimée du retour (ligne droite x 1,25 pour les détours), 0 sans retour déclaré.
+        depuis : pose (x, y, theta) réelle d'où l'on rentrerait (défaut : pose actuelle)."""
         if self.retour is None:
             return 0.0
-        pose = shared.loc.pose() or (shared.robot_pos["x"], shared.robot_pos["y"], shared.robot_pos["theta"])
+        pose = depuis or shared.loc.pose() or (shared.robot_pos["x"], shared.robot_pos["y"], shared.robot_pos["theta"])
         (x, y, theta), _ = self.retour
         d, r = temps_match.rotations_goto(pose, (x, y, theta))
         return temps_match.duree_goto(d * 1.25, r, self.modele_temps)
@@ -206,17 +225,25 @@ class RobotActions:
     def si_temps(self, secondes):
         """True s'il reste le temps de faire une action de `secondes` s ET de rentrer ensuite."""
         marge = self.retour[1] if self.retour else 0.0
-        ok = temps_match.assez_de_temps(self.temps_restant(), float(secondes), self.duree_retour(), marge)
+        ok = temps_match.assez_de_temps(self.temps_mouvement(), float(secondes), self.duree_retour(), marge)
         if not ok:
             print(f"[ACTION] Pas le temps ({self.temps_restant():.1f} s restantes) : action de {secondes} s sautée")
             shared.evenement("action_sautee", duree=secondes, restant=round(self.temps_restant(), 1))
         return ok
 
-    def _verifier_temps(self):
+    def _verifier_temps(self, cible=None):
+        """Lève RetourFin s'il faut rentrer maintenant, ou s'il ne resterait plus le temps de rentrer
+        après un GoTo vers cible (pose réelle)."""
         if self.retour is None or self.en_retour or not shared.state.get("match_running"):
             return
-        if temps_match.doit_rentrer(self.temps_restant(), self.duree_retour(), self.retour[1]):
+        reste, marge = self.temps_mouvement(), self.retour[1]
+        if temps_match.doit_rentrer(reste, self.duree_retour(), marge):
             raise RetourFin()
+        pose = shared.loc.pose()
+        if cible is not None and pose is not None:
+            aller = temps_match.duree_goto(*temps_match.rotations_goto(pose, cible), self.modele_temps)
+            if not temps_match.assez_de_temps(reste, aller, self.duree_retour(cible), marge):
+                raise RetourFin()
 
     def executer_retour(self):
         """Rentre à la pose de retour_fin (GoTo, arrêt LiDAR de l'ESP), sans plus regarder l'heure."""

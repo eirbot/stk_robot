@@ -14,7 +14,6 @@ Entrées :
 """
 
 import math
-import re
 
 from core.frames import angle_diff_deg
 
@@ -117,9 +116,3 @@ def evaluer(e):
 
 def pret(items):
     return not any(i["niveau"] == ERR for i in items)
-
-
-def depart_strategie(source):
-    """(x, y, theta) du premier robot.set_pos(...) d'une stratégie Python (côté BLEUE), ou None."""
-    m = re.search(r"\.set_pos\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)", source or "")
-    return tuple(float(v) for v in m.groups()) if m else None

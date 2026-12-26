@@ -62,11 +62,6 @@ class TestPreflight(unittest.TestCase):
         self.assertEqual((n["test_mode"], n["camera_emb"], n["temp_cpu"], n["camera_zen"]), (WARN,) * 4)
         self.assertTrue(preflight.pret(preflight.evaluer({**PRET, "test_mode": True})))
 
-    def test_depart_strategie(self):
-        src = 'def run(robot):\n    robot.set_pos(148, -1149.5, 90)\n    robot.goto(1, 2, 3)\n    robot.set_pos(0, 0, 0)\n'
-        self.assertEqual(preflight.depart_strategie(src), (148.0, -1149.5, 90.0))
-        self.assertIsNone(preflight.depart_strategie("robot.goto(1, 2, 3)"))
-
 
 if __name__ == "__main__":
     unittest.main()

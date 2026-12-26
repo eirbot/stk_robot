@@ -13,6 +13,10 @@ class TestTemps(unittest.TestCase):
         d, r = tm.rotations_goto((0, 0, 0), (0, 1000, 0))
         self.assertAlmostEqual(d, 1000)
         self.assertAlmostEqual(r, 180)                    # 90° pour viser, 90° pour revenir à 0
+        # Cible derrière : marche arrière comme le firmware, pas de demi-tour
+        d, r = tm.rotations_goto((1500, 0, 0), (0, 0, 0))
+        self.assertAlmostEqual(d, 1500)
+        self.assertAlmostEqual(r, 0)
         self.assertEqual(tm.rotations_goto((5, 5, 10), (5, 5, -80)), (0.0, 90.0))
 
     def test_duree_chemin(self):

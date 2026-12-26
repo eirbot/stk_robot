@@ -22,6 +22,9 @@ from core import obstacles
 
 ESP_REFRESH_S = 0.5     # « L » renvoyé au moins à cette période (sinon seulement sur changement)
 LOG_PERIOD_S = 2.0
+TIMEOUT_S = 0.35        # sans tour LiDAR pendant ce délai (3 tours à 10 Hz) : arrêt (avant : 2 s à l'aveugle)
+RELANCE_S = 2.0         # driver mort : délai entre deux lancements
+MUET_RELANCE_S = 6.0    # driver vivant mais muet (LiDAR redémarré : il attend un ordre SCAN) : relancé
 
 
 class LidarCollisionThread(threading.Thread):
@@ -38,16 +41,24 @@ class LidarCollisionThread(threading.Thread):
 
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(("127.0.0.1", 8080))
-        self.sock.settimeout(2.0)
+        self.sock.settimeout(TIMEOUT_S)
 
         self._esp_state = None
         self._esp_state_time = 0.0
         self._last_log = 0.0
+        self._last_alerte = 0.0
+        self._t_lancement = 0.0          # dernier lancement du driver par ce thread
+        self._t_paquet = time.monotonic()
         self._publish(obstacles.CLEAR)
 
     # --- Sorties -------------------------------------------------------------------------
     def _publish(self, state):
-        """État pour l'IHM (shared.state) et pour l'ESP (sur changement + rafraîchissement)."""
+        """État pour l'ESP (d'abord : c'est lui qui freine), puis pour l'IHM."""
+        now = time.time()
+        if state != self._esp_state or not 0 <= now - self._esp_state_time <= ESP_REFRESH_S:
+            self.robot.set_lidar_state(state)
+            self._esp_state = state
+            self._esp_state_time = now
         if state != shared.state.get("obstacle_type"):
             if state != obstacles.CLEAR:
                 print(f"[🛑 OBSTACLE] Type {state} (mode {shared.state.get('lidar_mode')})")
@@ -55,11 +66,13 @@ class LidarCollisionThread(threading.Thread):
                 print("[✅ LIBRE] Voie libre confirmée")
         shared.state["obstacle_detected"] = state != obstacles.CLEAR
         shared.state["obstacle_type"] = state
-        now = time.time()
-        if state != self._esp_state or now - self._esp_state_time > ESP_REFRESH_S:
-            self.robot.set_lidar_state(state)
-            self._esp_state = state
-            self._esp_state_time = now
+
+    def _alerte(self, message):
+        """Sécurité : sans tour LiDAR exploitable, tout s'arrête (jamais « voie libre » par défaut)."""
+        self._publish(self.detector.on_timeout(time.time()))
+        if time.monotonic() - self._last_alerte > LOG_PERIOD_S:
+            self._last_alerte = time.monotonic()
+            print(f"[⚠️ LIDAR] {message} : arrêt par sécurité.")
 
     def _filtrer(self, scan, now):
         """Efface les points hors table (pose fiable seulement) et publie les points restants."""
@@ -97,8 +110,18 @@ class LidarCollisionThread(threading.Thread):
                 except subprocess.TimeoutExpired:
                     shared.lidar_process.kill()
                 shared.lidar_process = None
-        elif shared.lidar_process is None and shared.lidar_bin:
-            print("[LIDAR THREAD] LiDAR activé : démarrage du capteur")
+        elif shared.lidar_bin:
+            now = time.monotonic()
+            if shared.lidar_process is not None and shared.lidar_process.poll() is None:
+                if now - max(self._t_paquet, self._t_lancement) < MUET_RELANCE_S:
+                    return True
+                print(f"[LIDAR THREAD] Driver muet depuis {MUET_RELANCE_S:.0f} s : relance")
+                shared.lidar_process.kill()
+                shared.lidar_process.wait(timeout=1.0)
+            elif shared.lidar_process is not None and now - self._t_lancement < RELANCE_S:
+                return True
+            self._t_lancement = now
+            print("[LIDAR THREAD] Démarrage du driver LiDAR")
             try:
                 shared.lidar_process = subprocess.Popen([shared.lidar_bin], preexec_fn=shared.die_with_parent)
             except OSError as e:
@@ -114,6 +137,7 @@ class LidarCollisionThread(threading.Thread):
             try:
                 mode = shared.state.get("lidar_mode", "OFF")
                 if not self._manage_process(mode):
+                    self._alerte("Driver impossible à lancer")
                     time.sleep(5)
                     continue
                 if mode == "OFF":
@@ -126,6 +150,7 @@ class LidarCollisionThread(threading.Thread):
                 scan = obstacles.parse_scan(data)
                 if scan is None:
                     continue
+                self._t_paquet = time.monotonic()
                 now = time.time()
                 scan = self._filtrer(scan, now)
                 self._send_frame(scan)
@@ -138,12 +163,12 @@ class LidarCollisionThread(threading.Thread):
 
             except socket.timeout:
                 if shared.state.get("lidar_mode", "OFF") != "OFF":
-                    print("[⚠️ ALERTE] Perte de com LiDAR. Arrêt par sécurité.")
-                    self._publish(self.detector.on_timeout(time.time()))
+                    self._alerte("Aucun tour reçu")
             except Exception as e:
                 if self.running:
-                    print(f"[LIDAR THREAD] Erreur : {e}")
-                    time.sleep(0.5)  # pas de boucle d'erreurs à pleine vitesse
+                    # L'ESP garderait sinon le dernier état reçu, souvent « voie libre »
+                    self._alerte(f"Erreur de traitement ({e!r})")
+                    time.sleep(0.1)  # pas de boucle d'erreurs à pleine vitesse
 
     def stop(self):
         self.running = False

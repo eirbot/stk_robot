@@ -31,6 +31,9 @@ class RecordingEffects:
     def on_match_start(self):
         self.calls.append(("start",))
 
+    def on_motion_end(self):
+        self.calls.append(("motion_end",))
+
     def on_match_end(self, reason):
         self.calls.append(("end", reason))
 
@@ -99,6 +102,38 @@ class TestMatch(Base):
         self.assertEqual(self.m.phase, ms.FINISHED)
         self.assertEqual(self.state["timer_str"], "0.0")
         self.assertIn(("end", "timer"), self.fx.calls)
+
+    def test_moteurs_arretes_avant_la_fin(self):
+        """Robot immobile à 100 s : moteurs coupés ARRET_MOTEURS_S avant, une seule fois, chrono inchangé."""
+        self.arm_and_start()
+        self.clock.advance(ms.MATCH_DURATION_S - ms.ARRET_MOTEURS_S - 0.1)
+        self.m.tick()
+        self.assertNotIn(("motion_end",), self.fx.calls)
+        self.assertTrue(ms.mouvement_permis(self.state, self.clock()))
+        self.clock.advance(0.2)
+        self.m.tick()
+        self.m.tick()
+        self.assertEqual(self.fx.calls.count(("motion_end",)), 1)
+        self.assertFalse(ms.mouvement_permis(self.state, self.clock()))
+        self.assertTrue(self.m.running)                  # le match et les actionneurs continuent
+        self.clock.advance(2)
+        self.m.tick()
+        self.assertEqual(self.fx.calls[-1], ("end", "timer"))
+        self.m.reset()                                   # match suivant : de nouveau armé
+        self.arm_and_start()
+        self.assertTrue(ms.mouvement_permis(self.state, self.clock()))
+        self.clock.advance(99)
+        self.m.tick()
+        self.assertEqual(self.fx.calls.count(("motion_end",)), 2)
+
+    def test_mouvement_permis_sans_chrono(self):
+        """L'heure suffit : plus de déplacement après la limite même si tick() n'est plus appelé."""
+        self.arm_and_start()
+        self.clock.advance(150)
+        self.assertTrue(self.m.running)
+        self.assertFalse(ms.mouvement_permis(self.state, self.clock()))
+        self.state["test_mode"] = True
+        self.assertTrue(ms.mouvement_permis(self.state, self.clock()))
 
     def test_strategie_finie_avant_100s_le_match_continue(self):
         self.arm_and_start()

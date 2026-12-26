@@ -359,6 +359,47 @@ def test_arret_du_match_pendant_goto():
         esp.stop()
 
 
+def test_heure_d_arret_des_moteurs():
+    """Même si le chrono ne tourne plus : GoTo en cours arrêté à l'heure, suivant jamais envoyé."""
+    mod, shared = load_module()
+    esp = mod.ESPMotors()
+    esp.start()
+    try:
+        shared.state["start_time"] = time.time() - 98.1      # moteurs coupés à 98,5 s
+        th, result = start_goto(esp, 100, 0, 0)
+        wait_goto(esp)
+        th.join(2)
+        assert result.get("ok") is False
+        assert "H" in sent_lines(esp)
+        assert esp.goto(200, 0, 0) is False
+        assert sum(l.startswith("G ") for l in sent_lines(esp)) == 1
+    finally:
+        esp.stop()
+
+
+def test_surveiller_interrompt_le_goto():
+    mod, _ = load_module()
+    esp = mod.ESPMotors()
+    esp.start()
+
+    class Fini(Exception):
+        pass
+
+    def surveiller():
+        raise Fini()
+    try:
+        try:
+            esp.goto(100, 0, 0, surveiller=surveiller)
+        except Fini:
+            pass
+        else:
+            raise AssertionError("exception perdue")
+        assert "H" in sent_lines(esp)
+        assert not esp._goto_waiters
+    finally:
+        esp.stop()
+
+
 def test_goto_sans_reponse_expire():
     mod, _ = load_module()
     mod.GOTO_TIMEOUT_S = 0.5

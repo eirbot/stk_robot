@@ -18,6 +18,9 @@ import threading
 import time
 
 MATCH_DURATION_S = 100.0
+# Moteurs arrêtés ce délai AVANT la fin : un robot lancé à 1 m/s met ~1 s à s'arrêter (1000 mm/s²), et la
+# tirette est vue 0,10 à 0,15 s après son retrait. Bouger après 100 s = -50 points (règlement général H.4).
+ARRET_MOTEURS_S = 1.5
 
 # Phases
 INIT = "INIT"
@@ -41,10 +44,22 @@ PUBLISHED_KEYS = (
 )
 
 
+def mouvement_permis(state, now=None):
+    """Un déplacement de stratégie est-il encore permis ? Match en cours et heure de l'arrêt des moteurs pas
+    atteinte. Recalculé depuis start_time : reste juste même si le thread du chrono est bloqué ou mort."""
+    if not state.get("match_running"):
+        return False
+    debut = state.get("start_time")
+    if not debut or state.get("test_mode"):
+        return True
+    return (time.time() if now is None else now) - debut < MATCH_DURATION_S - ARRET_MOTEURS_S
+
+
 class NoEffects:
     """Effets par défaut : rien (tests, simulation)."""
     def led(self, cmd): pass
     def on_match_start(self): pass
+    def on_motion_end(self): pass
     def on_match_end(self, reason): pass
     def on_stop(self): pass
     def on_reset(self): pass
@@ -61,6 +76,7 @@ class MatchState:
         self.effects = effects or NoEffects()
         self.clock = clock
         self._lock = threading.RLock()
+        self._moteurs_arretes = False
         self.version = 0            # incrémenté à chaque changement (publication vers la base)
         with self._lock:
             self.state.setdefault("bat_low", False)
@@ -126,6 +142,7 @@ class MatchState:
         })
 
     def _start(self):
+        self._moteurs_arretes = False
         self.state.update({
             "match_running": True,
             "match_finished": False,
@@ -239,6 +256,9 @@ class MatchState:
             if not self.running or not self.state["start_time"]:
                 return
             remaining = MATCH_DURATION_S - (self.clock() - self.state["start_time"])
+            if remaining <= ARRET_MOTEURS_S and not self.state["test_mode"] and not self._moteurs_arretes:
+                self._moteurs_arretes = True
+                self.effects.on_motion_end()
             if remaining <= 0 and not self.state["test_mode"]:
                 self._end("timer")
                 return

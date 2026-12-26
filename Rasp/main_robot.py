@@ -45,6 +45,12 @@ class RobotEffects:
         shared.send_led_cmd("PLAY:match_start")
         telemetry.start()  # journal du match (page Replay)
 
+    def on_motion_end(self):
+        # Un peu avant 100 s (ARRET_MOTEURS_S) : le robot doit être immobile à la fin du temps
+        esp, _ = self._hw()
+        if esp:
+            esp.stop_robot()
+
     def on_match_end(self, reason):
         if reason == "timer":
             # Règlement : à 100 s, arrêt des moteurs ET des actionneurs
@@ -140,7 +146,7 @@ if __name__ == "__main__":
         btn_thread = threading.Thread(target=run_buttons_loop, daemon=True)
         btn_thread.start()
 
-        # (Le chrono est géré par shared.match.tick(), appelé par la boucle de fond de l'IHM)
+        # (Le chrono est géré par shared.match.tick(), appelé par son propre thread : ihm/tasks.py::boucle_chrono)
 
         # Petit délai pour laisser le temps à Flask/SocketIO de démarrer
         time.sleep(3)

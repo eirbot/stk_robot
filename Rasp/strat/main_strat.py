@@ -94,6 +94,13 @@ def strat_loop(robot):
                     print("[STRAT] Stratégie terminée.")
                 except RetourFin:
                     print(f"[STRAT] Plus le temps ({robot.temps_restant():.1f} s) : retour de fin de match")
+                except Exception as e:
+                    if not shared.match.running:
+                        raise   # « Stop » de _check_abort : match arrêté, cas normal
+                    # Stratégie en erreur : le robot s'arrête, mais rentre quand même si un retour est déclaré
+                    print(f"[STRAT] Erreur d'exécution : {e!r}")
+                    shared.send_log(f"Erreur stratégie : {e}", "err")
+                    robot.stop()
                 # Retour déclaré (robot.retour_fin) : on y va, que la stratégie ait fini ou non
                 if shared.match.running and robot.retour is not None:
                     robot.executer_retour()
