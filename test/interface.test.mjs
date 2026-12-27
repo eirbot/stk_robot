@@ -15,9 +15,12 @@ before(async () => { if (chrome) { base = await demarrer(); nav = await lancer(c
 after(async () => { if (chrome) { await nav.fermer(); base.arreter(); } });
 beforeEach(() => base?.remettre());
 
+// Bureau rangé au premier chargement de chaque onglet : les tests partagent le même navigateur
+const NEUF = "try{if(!sessionStorage.neuf){localStorage.removeItem('stk-bureau');sessionStorage.neuf=1}}catch(e){}";
+
 // Ouvre une page, attend l'état du robot, la referme à la fin ; aucune erreur JavaScript tolérée
 async function avec(chemin, options, f) {
-    const p = await nav.page(`${base.url}/${chemin}${chemin.includes('?') ? '&' : '?'}theme=${options.theme || 'win95'}`, options);
+    const p = await nav.page(`${base.url}/${chemin}${chemin.includes('?') ? '&' : '?'}theme=${options.theme || 'win95'}`, { ...options, avant: NEUF + (options.avant || '') });
     try {
         await p.jusqua('window.robotFige === 0');
         await f(p);
@@ -170,7 +173,7 @@ test('axe de manette au repos à -1 : ne conduit jamais', opt, () => avec('contr
 test('robot muet : valeurs grisées et titre « Ne répond pas »', opt, () => avec('', {}, async (o) => {
     base.muet = true;
     assert.ok(await o.jusqua('document.documentElement.classList.contains("robot-fige")', 4000));
-    assert.match(await o.js('getComputedStyle(document.querySelector(".brand"),"::after").content'), /Ne répond pas/);
+    assert.match(await o.js('getComputedStyle(document.querySelector("#fen-match .win-titre > span"),"::after").content'), /Ne répond pas/);
     assert.match(await o.js('document.getElementById("sys-info").textContent'), /muet \d+ s/);
     base.muet = false;
     assert.ok(await o.jusqua('!document.documentElement.classList.contains("robot-fige")'));
@@ -192,6 +195,71 @@ test('mode confort : mémorisé, sans Clippy, sans débordement', opt, () => ave
         await o.js('setConfort(false)');
     }
 }));
+
+// --- Bureau de l'accueil (bureau.js) -----------------------------------------------------------------
+const boite = (id) => `(()=>{const r=document.getElementById('${id}').getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)})()`;
+for (const theme of ['win95', 'winxp']) {
+    test(`bureau ${theme} : fenêtres rangées sans se recouvrir, déplacer, réduire, fermer, rouvrir, mémoire`, opt, () => avec('', { theme }, async (o) => {
+        const b = {};
+        for (const id of ['fen-match', 'fen-robot', 'fen-commandes']) b[id] = await o.js(boite(id));
+        const ids = Object.keys(b);
+        ids.forEach((i, n) => ids.slice(n + 1).forEach(j => assert.ok(b[i][0] + b[i][2] <= b[j][0] || b[j][0] + b[j][2] <= b[i][0]
+            || b[i][1] + b[i][3] <= b[j][1] || b[j][1] + b[j][3] <= b[i][1], `${i} ${b[i]} sur ${j} ${b[j]}`)));
+        assert.equal(await o.js('document.querySelectorAll(".w95-task").length'), 3);
+        assert.equal(await o.js('[...document.querySelectorAll(".fenetre")].filter(f=>f.scrollWidth>f.clientWidth).length'), 0, 'ascenseur horizontal');
+        // déplacer par la barre de titre
+        const [x, y] = b['fen-match'];
+        const souris = (type, a, c, buttons) => o.cdp('Input.dispatchMouseEvent', { type, x: a, y: c, button: 'left', buttons, clickCount: 1 });
+        await souris('mousePressed', x + 120, y + 14, 1);
+        await souris('mouseMoved', x + 500, y + 300, 0);   // mouvement parasite sans bouton : ignoré
+        await souris('mouseMoved', x + 160, y + 74, 1);
+        await souris('mouseReleased', x + 160, y + 74, 0);
+        assert.deepEqual((await o.js(boite('fen-match'))).slice(0, 2), [x + 40, y + 60]);
+        // au clavier : une flèche = 20 px
+        await o.js('document.querySelector("#fen-robot .win-titre").focus()');
+        const avant = await o.js(boite('fen-robot'));
+        await o.taper('ArrowDown');
+        assert.equal((await o.js(boite('fen-robot')))[1], avant[1] + 20);
+        // réduire, reprendre par la barre des tâches
+        await o.js('document.querySelector("#fen-match [data-b=min]").click()');
+        assert.equal(await o.js('document.getElementById("fen-match").offsetParent'), null);
+        await o.js('document.querySelector(".w95-task[data-fen=fen-match]").click()');
+        assert.notEqual(await o.js('document.getElementById("fen-match").offsetHeight'), 0);
+        // fermer les commandes : STOP reste là ; icône du bureau pour rouvrir
+        await o.js('document.querySelector("#fen-commandes [data-b=fermer]").click()');
+        assert.equal(await o.js('document.querySelectorAll(".w95-task").length'), 2);
+        assert.ok(await o.js('document.querySelector(".stop-global").offsetParent !== null'));
+        await o.cdp('Page.reload');
+        assert.ok(await o.jusqua('document.readyState==="complete" && document.querySelectorAll(".w95-task").length === 2'), 'fermeture oubliée');
+        assert.deepEqual((await o.js(boite('fen-match'))).slice(0, 2), [x + 40, y + 60], 'place oubliée');
+        await o.js('document.querySelector("[data-ouvre=fen-commandes]").click()');
+        assert.notEqual(await o.js('document.getElementById("fen-commandes").offsetHeight'), 0);
+        // agrandir puis restaurer
+        await o.js('document.querySelector("#fen-match [data-b=max]").click()');
+        assert.ok((await o.js(boite('fen-match')))[2] >= 1279);
+        await o.js('document.querySelector("#fen-match [data-b=max]").click()');
+        assert.ok((await o.js(boite('fen-match')))[2] < 900);
+    }));
+}
+test('bureau : un match qui démarre rouvre le chrono et les commandes', opt, () => avec('', {}, async (o) => {
+    await o.js('document.querySelectorAll("[data-b=fermer]").forEach(b=>b.closest(".fenetre")&&b.click())');
+    assert.equal(await o.js('document.querySelectorAll(".w95-task").length'), 0);
+    base.etat.match_running = true;
+    base.etat.fsm_state = 'RUNNING';
+    assert.ok(await o.jusqua('document.getElementById("fen-match").offsetHeight > 0 && document.getElementById("fen-commandes").offsetHeight > 0'));
+}));
+test('fermer une page ramène au bureau ; Strat Studio demande s\'il reste des blocs', opt, async () => {
+    await avec('controle', {}, async (o) => {
+        await o.js('document.querySelector(".header [data-b=fermer]").click()');
+        assert.ok(await o.jusqua('location.pathname === "/" && !!document.querySelector(".fenetre")'));
+    });
+    await avec('blockly', {}, async (o) => {
+        await o.js('workspace.newBlock("robot_start").initSvg()');
+        await o.js('document.querySelector(".header [data-b=fermer]").click()');
+        await attendre(200);
+        assert.equal(await o.js('location.pathname + document.querySelectorAll(".w95-msgbox").length'), '/blockly1');
+    });
+});
 
 // --- Clavier ----------------------------------------------------------------------------------------
 test('boîtes de dialogue : focus gardé, Échap ferme une seule boîte, focus rendu', opt, () => avec('', {}, async (o) => {
@@ -261,7 +329,7 @@ test('icônes XP : chaque nom utilisé a son dessin', opt, async () => {
     const pages = readdirSync(new URL('templates/', web)).flatMap(f => [...readFileSync(new URL('templates/' + f, web), 'utf8').matchAll(/data-ico(?:-xp)?="([a-z]+)"/g)].map(m => m[1]));
     assert.deepEqual([...pixel, ...pages].filter(n => !xp.has(n)), []);
 });
-for (const p of ['', 'blockly']) {
+for (const p of ['media', 'blockly']) {
     test(`barre de menus au clavier (/${p})`, opt, () => avec(p, {}, async (o) => {
         await o.taper('F10');
         const premier = await o.js(actif);
@@ -272,7 +340,7 @@ for (const p of ['', 'blockly']) {
         await o.taper('Escape');
         assert.notEqual(await o.js(actif), premier);
         assert.equal(await o.js('document.activeElement.getAttribute("aria-expanded")'), 'false');
-        await o.taper(p ? 'x' : 'm', { alt: true });
+        await o.taper(p === 'blockly' ? 'x' : 'l', { alt: true });
         assert.equal(await o.js('document.querySelectorAll(".w95-mb-item.is-open").length'), 1);
     }));
 }

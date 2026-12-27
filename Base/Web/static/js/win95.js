@@ -247,6 +247,7 @@
 <button type="button" class="w95-start" aria-haspopup="menu" aria-expanded="false">
   <span class="w95-flag si-95" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img class="xp-drapeau si-xp" src="/xp/icone/demarrer" alt=""><b>Démarrer</b>
 </button>
+<button type="button" class="win-bureau" title="Afficher le bureau" aria-label="Afficher le bureau">${iconeWindows('home', 'w95-ico', 'bureau')}</button>
 <div class="w95-tasks"></div>
 <div class="w95-tray"><span class="w95-clock"></span></div>`;
 
@@ -262,6 +263,7 @@
         document.addEventListener('click', (e) => {
             if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false);
         });
+        bar.querySelector('.win-bureau').addEventListener('click', () => { if (window.Bureau) Bureau.montrerBureau(); else quitter(); });
         construireMenu();
         start.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); toggleMenu(true); }
@@ -284,7 +286,7 @@
         menu.setAttribute('aria-label', 'Démarrer');
         menu.hidden = true;
         const current = path();
-        const lien = (p, sous) => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}${sous ? `<small>${sous}</small>` : ''}</span></a>`;
+        const lien = (p, sous) => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${iconeWindows(p.icon, 'w95-ico', p.xp)}<span>${p.label}${sous ? `<small>${sous}</small>` : ''}</span></a>`;
         const themes = `<div class="w95-sub" role="none">
     <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">${ico('palette')}<span>Thèmes</span><i class="w95-arrow">▸</i></button>
     <div class="w95-submenu" role="menu" aria-label="Thèmes">
@@ -305,7 +307,7 @@
     ${lien(page('/controle'))}${lien(page('/map'))}${lien({ ...page('/media'), icon: 'lecteur' })}${lien(page('/led_studio'))}${lien(page('/replay'))}${lien(page('/demineur'))}
   </div>
   <div class="xp-droite" role="none">
-    ${lien({ href: '/', icon: 'home', label: 'Bureau' })}
+    ${lien({ href: '/', icon: 'home', label: 'Bureau', xp: 'bureau' })}
     ${lien({ href: '/debug', icon: 'gear', label: 'Panneau de configuration' })}
     ${lien(page('/update'))}
     <hr role="separator">
@@ -380,6 +382,7 @@
 
     // Un seul bouton dans la barre des tâches : l'application de la page
     function buildTasks() {
+        if (window.Bureau) return;   // accueil : un bouton par fenêtre (bureau.js)
         const box = bar.querySelector('.w95-tasks');
         const page = PAGES.find(p => p.href === path());
         const pt = document.querySelector('.page-title .w95-only') || document.querySelector('.page-title');
@@ -396,7 +399,15 @@
     const ABOUT = { label: 'À propos de EIRBOT', run: () => messageBox({
         title: 'À propos de EIRBOT', icon: 'info',
         text: `EIRBOT pour ${habillage().nom}\nEirbot — Coupe de France de robotique\n\nCe logiciel est fourni « tel quel ». Le robot aussi.` }) };
-    const CLOSE = { label: 'Fermer', run: () => { location.href = '/'; } };
+    const CLOSE = { label: 'Fermer', run: () => quitter() };
+
+    // Retour au bureau ; Strat Studio demande avant de perdre des blocs
+    async function quitter() {
+        const blocs = path() === '/blockly' && typeof workspace !== 'undefined' ? workspace.getAllBlocks(false).length : 0;
+        if (blocs && !await messageBox({ text: 'Quitter Strat Studio ?\nLes modifications non enregistrées seront perdues.', icon: 'question',
+            buttons: ['Quitter', 'Annuler'], defaultIndex: 1 }).then(i => i === 0)) return;
+        location.href = '/';
+    }
 
     // Par page : titre de la fenêtre, menus (items : label + run, ou '-' pour un séparateur),
     // champs de la barre d'état ({ mirror: sélecteur, fmt: 'Texte : %' } recopie un élément de la page)
@@ -513,6 +524,13 @@
         if (app.title && pt) {
             pt.innerHTML = `<span class="w95-hide">${pt.innerHTML}</span><span class="w95-only">${escape(app.title)}</span>`;
         }
+        // Vrais boutons de fenêtre : réduire ou fermer ramène au bureau
+        header.insertAdjacentHTML('beforeend', boutonsFenetre(app.title || 'EIRBOT'));
+        header.querySelector('[data-b="min"]').addEventListener('click', quitter);
+        header.querySelector('[data-b="fermer"]').addEventListener('click', quitter);
+        header.querySelector('[data-b="max"]').addEventListener('click', () => {
+            if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+        });
         if (app.menus && !document.getElementById('w95Menubar')) buildMenubar(header, app.menus);
         if (!frame.querySelector('.w95-statusbar')) buildStatusbar(frame, app.status);
         buildTabs();
@@ -619,6 +637,7 @@
                 tray.insertBefore(sysInfo, clock);
             }
             placerStop();
+            if (window.Bureau) Bureau.activer(bar.querySelector('.w95-tasks'));
             tick();
             if (!clockTimer) clockTimer = setInterval(tick, 10000);
             if (!updateTimer) {
@@ -628,6 +647,7 @@
         } else {
             if (bar) bar.hidden = true;
             placerStop();
+            if (window.Bureau) Bureau.desactiver();
             restoreCaps();
             sectionsSansOnglets();
             if (menu) menu.hidden = true;

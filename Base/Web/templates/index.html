@@ -17,6 +17,7 @@
     <script src="/static/js/checklist.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
     <script src="/static/js/menus.js" defer></script>
+    <script src="/static/js/bureau.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
@@ -34,8 +35,7 @@
 
     <main class="home">
         <!-- Match : équipe, chrono, position (aussi affiché sur l'écran 7" du robot) -->
-        <section class="dashboard">
-            <div class="xp-titre si-xp" aria-hidden="true">Match - EIRBOT</div>
+        <section class="dashboard" id="fen-match" data-fenetre="Match" data-icone="flag">
             <button id="team-display" class="team-box" onclick="sendAction('team')">...</button>
 
             <div id="timer" class="timer-box" role="timer" aria-label="Temps restant">100.0</div>
@@ -53,8 +53,7 @@
 
         <!-- Pilotage (PC / téléphone uniquement, masqué sur l'écran robot) -->
         <section class="side pc-only">
-            <div class="card status-card">
-                <div class="xp-titre si-xp" aria-hidden="true">État du robot</div>
+            <div class="card status-card" id="fen-robot" data-fenetre="État du robot" data-icone="robot">
                 <div class="status-line">
                     <span class="status-label">Tirette</span>
                     <div id="tirette-status" class="tirette-box status-non-armed">NON ARMÉE</div>
@@ -70,8 +69,7 @@
                 </div>
             </div>
 
-            <div class="card actions-card">
-                <div class="xp-titre si-xp" aria-hidden="true">Commandes</div>
+            <div class="card actions-card" id="fen-commandes" data-fenetre="Commandes" data-icone="play">
                 <!-- STOP toujours là, à la même place : un double appui ne tombe jamais sur GO -->
                 <button id="btn-stop" class="btn btn-danger btn-lg" data-stop onclick="sendAction('stop')"><svg class="icon"><use href="/static/icons/sprite.svg#i-circle-stop"></use></svg> STOP URGENCE</button>
                 <button id="btn-start" class="btn btn-success btn-lg" onclick="sendAction('start')"><svg class="icon"><use href="/static/icons/sprite.svg#i-play"></use></svg> GO MATCH</button>
@@ -80,13 +78,8 @@
                 <button class="btn btn-team" onclick="sendAction('team')"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left-right"></use></svg> Changer d'équipe</button>
             </div>
 
-            <!-- Explorateur de fichiers : habillage visible seulement en thème Windows 95 -->
+            <!-- Icônes des pages (tuiles) ; sur le bureau Windows, aussi celles des fenêtres (bureau.js) -->
             <div class="explorer">
-                <div class="explorer-chrome">
-                    <div class="card-title"><svg class="icon"><use href="/static/icons/sprite.svg#i-folder-open"></use></svg> C:\EIRBOT</div>
-                    <div class="explorer-menu"><span><u>F</u>ichier</span><span><u>E</u>dition</span><span><u>A</u>ffichage</span><span><u>?</u></span></div>
-                    <div class="explorer-address"><span>Adresse</span><span class="explorer-path">C:\EIRBOT\</span></div>
-                </div>
             <nav class="nav-grid" aria-label="Pages">
                 <a href="/controle" class="tile" style="--tile:#ff9800;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-joystick"></use></svg><svg class="w95-ico" data-ico="joystick" aria-hidden="true"></svg></span><span class="tile-label">Contrôle</span><span class="tile-sub">Joystick &amp; actionneurs</span></a>
                 <a href="/map" class="tile" style="--tile:#00bfa5;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-map"></use></svg><svg class="w95-ico" data-ico="map" aria-hidden="true"></svg></span><span class="tile-label">Carte</span><span class="tile-sub">Position en direct</span></a>
@@ -97,8 +90,10 @@
                 <a href="/regles" class="tile" style="--tile:#3f51b5;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-book-open"></use></svg><svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg></span><span class="tile-label"><span class="w95-hide">Règlement</span><span class="w95-only">Internet Explorer</span></span><span class="tile-sub">Règles 2027, score</span></a>
                 <a href="/update" class="tile" style="--tile:#43a047;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-download"></use></svg><svg class="w95-ico" data-ico="update" aria-hidden="true"></svg></span><span class="tile-label"><span class="w95-hide">Mises à jour</span><span class="w95-only">Windows Update</span></span><span class="tile-sub" id="tile-update-sub">Base et robot</span></a>
                 <a href="/demineur" class="tile" style="--tile:#757575;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-flag"></use></svg><svg class="w95-ico" data-ico="mine" aria-hidden="true"></svg></span><span class="tile-label">Démineur</span><span class="tile-sub">Pause entre deux matchs</span></a>
+                <button type="button" class="tile w95-only icone-fenetre" data-ouvre="fen-match"><span class="tile-icon"><svg class="w95-ico" data-ico="flag" aria-hidden="true"></svg></span><span class="tile-label">Match</span></button>
+                <button type="button" class="tile w95-only icone-fenetre" data-ouvre="fen-robot"><span class="tile-icon"><svg class="w95-ico" data-ico="robot" aria-hidden="true"></svg></span><span class="tile-label">État du robot</span></button>
+                <button type="button" class="tile w95-only icone-fenetre" data-ouvre="fen-commandes"><span class="tile-icon"><svg class="w95-ico" data-ico="play" aria-hidden="true"></svg></span><span class="tile-label">Commandes</span></button>
             </nav>
-                <div class="explorer-status"><span>9 objet(s)</span><span>Poste de travail</span></div>
             </div>
         </section>
     </main>

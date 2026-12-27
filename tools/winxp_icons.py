@@ -80,6 +80,7 @@ ICONES = {
     "iestop": '<path fill="{blanc}" stroke="#6b7a90" d="M6 3h14l6 6v20H6z"/><path fill="{ciel}" stroke="#6b7a90" d="M20 3v6h6z"/><path stroke="#cf2a10" stroke-width="3" stroke-linecap="round" d="M12 14.5l8 8M20 14.5l-8 8"/>',
     "session": '<rect x="4" y="4" width="24" height="24" rx="5" fill="{orange}" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.6"/><path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M15 15l8 8M19.500 19.500l-2.500 2.500"/>',
     "confort": '<circle cx="16" cy="16" r="12.5" fill="{obleu}" stroke="#0a2a86"/><circle cx="16" cy="8.700" r="2.200" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="M9 13c4 1.200 10 1.200 14 0M16 14v5M16 19l-3.500 6.500M16 19l3.500 6.500"/>',
+    "bureau": '<rect x="3" y="5" width="26" height="21" rx="2.5" fill="{gris}" stroke="#5d6b80"/><rect x="5.500" y="7.500" width="21" height="16" fill="{bleu}"/><path fill="#5cae3a" d="M5.500 19c7-5 14-2 21-1v5.500h-21z"/>',
     "document": '<path fill="{blanc}" stroke="#6b7a90" d="M6 3h14l6 6v20H6z"/><path fill="{ciel}" stroke="#6b7a90" d="M20 3v6h6z"/><path stroke="#8fb0e8" d="M9.500 13h13M9.500 16.500h13M9.500 20h13M9.500 23.500h9"/>',
 }
 

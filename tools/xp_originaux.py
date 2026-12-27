@@ -30,7 +30,7 @@ ICONES = {
     "iestop": "IEStop", "zap": "PowerOptions", "radar": "WirelessNetworkConnection", "ie": "InternetExplorer6",
     "calc": "Calculator", "mine": "Minesweeper", "update": "WindowsUpdate", "back": "Back", "forward": "Forward",
     "search": "Search", "house": "IEHome", "star": "Favorites", "print": "Printer", "document": "GenericDocument",
-    "session": "Logout", "confort": "Accessibility",
+    "session": "Logout", "bureau": "Desktop", "confort": "Accessibility",
 }
 # nom dans l'interface (sons de clippy.js) -> fichier d'origine
 SONS = {

@@ -67,6 +67,12 @@ html[data-theme="win95"] {
     --win-go: #004d00;          /* >= 4,5 : 1 sur --win-face */
     --win-danger: #8b0000;
     --win-taskbar-h: 32px;
+    --win-titre-h: 26px;
+    --win-inactif: linear-gradient(90deg, #707070, #a8a8a8);
+    --win-b-min: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M4 9h6v2H4z'/%3E%3C/svg%3E");
+    --win-b-max: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M3 2h9v9H3zM4 4v6h7V4z'/%3E%3C/svg%3E");
+    --win-b-rest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M5 2h7v6h-2v3H3V5h2zM6 4v1h4v2h1V4zM4 7v3h5V7z'/%3E%3C/svg%3E");
+    --win-b-fermer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v1H9v1h1v1h1v1h1v1h-2V9H9V8H7v1H6v1H4V9h1V8h1V7h1V6H6V5H5V4H4z'/%3E%3C/svg%3E");
     --win-select: #000080;
     --win-title: linear-gradient(90deg, #000080, #1084d0);
     --win-banner: linear-gradient(0deg, #000080, #1084d0);
@@ -289,8 +295,9 @@ html[data-shell="windows"] .header {
     padding-right: 70px;
 }
 
-html[data-shell="windows"] .card-title::after,
-html[data-shell="windows"] .header::after {
+html[data-shell="windows"] .header::after { display: none; }
+
+html[data-shell="windows"] .card-title::after {
     content: '';
     position: absolute;
     top: 50%;
@@ -306,7 +313,6 @@ html[data-shell="windows"] .header::after {
     pointer-events: none;
 }
 
-html[data-shell="windows"] .header::after { top: 8px; right: 10px; transform: none; }
 
 /* --- Icône des barres de titre (win95.js) : remplace les icônes du thème --- */
 .w95-title-ico { display: none; }
@@ -1380,3 +1386,96 @@ html[data-shell="windows"] .w95-appframe > #simu3d-container { overflow: hidden;
     html[data-shell="windows"] .w95-menubar { flex-wrap: wrap; }
     .w95-mb-item > button { padding-inline: 7px; }
 }
+
+/* =======================================================
+   Vraies fenêtres : boutons (toutes les pages) et bureau de l'accueil (bureau.js)
+   ======================================================= */
+.win-titre, .win-boutons, .win-bureau { display: none; }
+html[data-shell="windows"] .win-boutons { display: flex; gap: 2px; flex: none; margin-left: auto; }
+html[data-shell="windows"] .header > .win-boutons { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+html[data-shell="windows"] .win-boutons button { width: 24px; height: 24px; padding: 0; border: 0; background: var(--win-b-min) center / 20px 18px no-repeat; cursor: pointer; }
+html[data-shell="windows"] .win-boutons [data-b="max"] { background-image: var(--win-b-max); }
+html[data-shell="windows"] .win-boutons [data-b="fermer"] { background-image: var(--win-b-fermer); }
+html[data-shell="windows"] .win-boutons button:active { filter: brightness(.8); }
+html[data-shell="windows"] .win-boutons button:focus-visible { outline: 2px solid #fff; outline-offset: -1px; }
+html[data-shell="windows"] .win-bureau { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 24px; padding: 0; border: 1px solid transparent; background: none; cursor: pointer; }
+html[data-shell="windows"] .win-bureau:hover { border-color: var(--win-sunken-thin); }
+html[data-shell="windows"] .win-contexte { display: block; position: fixed; z-index: 100005; }
+
+/* L'accueil est le bureau : pas de fenêtre « EIRBOT » autour, ni ses menus */
+html[data-shell="windows"] body.w95-app:has(> main.home) { background: var(--page-bg); }
+html[data-shell="windows"] body.w95-app:has(> main.home) > :is(.w95-menubar, .w95-statusbar) { display: none !important; }
+html[data-shell="windows"] body.w95-app:has(> main.home) > .header { position: absolute !important; width: 1px; height: 1px; min-height: 0 !important; padding: 0 !important; border: 0; overflow: hidden; clip-path: inset(50%); }
+html[data-shell="windows"] body.w95-app:has(> main.home) > .header > .win-boutons { display: none; }
+html[data-shell="windows"] body.w95-app .home { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: none; padding: 10px; background: var(--win-fond, var(--page-bg)); overflow: auto; }
+html[data-shell="windows"] .home .side { display: contents; }
+
+html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre:not(#x) {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 10px;
+    flex: none;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 3px 3px 12px !important;
+    border: 2px solid !important;
+    border-color: var(--win-frame) !important;
+    border-radius: 0 !important;
+    background: var(--win-face) !important;
+    box-shadow: var(--win-frame-shadow) !important;
+    box-sizing: border-box;
+    container-type: inline-size;
+    overflow: hidden auto;
+}
+html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre:is([data-etat="reduite"], [data-etat="fermee"]):not(#x) { display: none !important; }
+html[data-shell="windows"] .fenetre > :not(.win-titre) { margin-inline: 12px !important; width: auto; flex: none; }
+html[data-shell="windows"] .win-titre { display: flex; align-items: center; gap: 6px; flex: none; position: sticky; top: 0; z-index: 3; height: var(--win-titre-h); padding: 0 2px 0 5px; background: var(--win-inactif); color: #fff; font-weight: 700; font-size: 15px; text-align: left; user-select: none; touch-action: none; }
+html[data-shell="windows"] .win-titre > span:not(.win-boutons) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html[data-shell="windows"] .est-active > .win-titre { background: var(--win-title); }
+html[data-shell="windows"] .win-titre:focus-visible { outline: 2px dotted #fff; outline-offset: -4px; }
+html[data-shell="windows"] .win-titre-ico { width: 18px; height: 18px; flex: none; }
+html[data-shell="windows"].robot-fige .fenetre:is(#fen-match, #fen-robot) > .win-titre > span:first-of-type::after { content: ' (Ne répond pas)'; }
+html[data-shell="windows"] .home .dashboard > .team-box { align-self: center; white-space: nowrap; font-size: clamp(1.2rem, 8cqw, 2.1rem); margin-top: auto !important; }
+html[data-shell="windows"] .home .dashboard > .timer-box { align-self: center; font-size: clamp(3.5rem, 24cqw, 10rem); }
+html[data-shell="windows"] .home .dashboard > .checklist-home { align-self: center; width: calc(100% - 24px); margin-bottom: auto !important; }
+html[data-shell="windows"] .home .dashboard > .test-mode-badge { align-self: center; }
+html[data-shell="windows"] .home .test-mode-badge.hidden { display: none; }
+
+/* Icônes du bureau */
+html[data-shell="windows"] .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 6px; }
+html[data-shell="windows"] button.icone-fenetre.w95-only { display: flex !important; }
+html[data-shell="windows"] .nav-grid .tile, html[data-shell="windows"] .nav-grid .tile:active { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; filter: none; text-align: center; font-weight: 400; cursor: pointer; }
+html[data-shell="windows"] .nav-grid .tile-icon { width: var(--win-ico-bureau, 32px); height: var(--win-ico-bureau, 32px); border: 0; border-radius: 0; background: none; }
+html[data-shell="windows"] .nav-grid .tile-icon .icon, html[data-shell="windows"] .nav-grid .tile-sub { display: none; }
+html[data-shell="windows"] .nav-grid .tile-icon .w95-ico { display: block; width: 100%; height: 100%; }
+html[data-shell="windows"] .nav-grid .tile-label { padding: 1px 4px; border: 1px dotted transparent; background: var(--page-bg-flat); color: #fff; font-family: var(--font); font-size: 14px; font-weight: 400; }
+html[data-shell="windows"] .nav-grid .tile:is(:hover, :focus-visible) .tile-label { border-color: #ffff80; background: var(--win-select); }
+html[data-shell="windows"] .nav-grid .tile:is(:hover, :focus-visible) .w95-ico { filter: brightness(.7) sepia(1) hue-rotate(190deg) saturate(3); }
+html[data-shell="windows"] .nav-grid .tile:focus-visible { outline: none; }
+
+@media (min-width: 901px) and (min-height: 501px) {
+    html[data-shell="windows"] body.w95-app .home:not(#x) { display: block; padding: 0; overflow: hidden; }
+    html[data-shell="windows"] .nav-grid { position: absolute; inset: 12px auto 12px 10px; width: max-content; grid-template-columns: none; grid-template-rows: repeat(auto-fill, 82px); grid-auto-flow: column; grid-auto-columns: 98px; }
+    html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre:not(#x) { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--l, 420px); height: var(--h, auto); max-height: calc(100% - var(--y, 0px)); min-width: 260px; min-height: 90px; max-width: 100%; z-index: var(--z, 1); resize: both; }
+    html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre[data-max]:not(#x) { inset: 0; width: 100%; height: 100%; max-height: none; resize: none; }
+    html[data-shell="windows"] .fenetre[data-max] [data-b="max"] { background-image: var(--win-b-rest); }
+    html[data-shell="windows"] .win-titre { cursor: default; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+    html[data-shell="windows"] .fenetre [data-b="max"], html[data-shell="windows"] .win-bureau { display: none; }
+    html[data-shell="windows"] .win-titre { touch-action: auto; }
+}
+@media (pointer: coarse) {
+    html[data-shell="windows"] { --win-titre-h: 40px; }
+    html[data-shell="windows"] .win-boutons button { width: 40px; height: 40px; background-size: 26px 24px; }
+    html[data-shell="windows"] .header > .win-boutons { gap: 0; right: 0; }
+}
+
+/* Contrôle : titre des actionneurs dans son bandeau, pas sur la bordure du cadre */
+html[data-shell="windows"] body.w95-app .card:not(.pin-card):not(.w95-about) .actuators-header .card-title { position: static; padding: 0 !important; background: none !important; color: #fff !important; font-weight: 700; }
+html[data-shell="windows"] body.w95-app .actuators-section { padding-top: 14px !important; }
+
+/* Téléphone : les fenêtres sont empilées et ont leurs icônes ; la place va à STOP */
+@media (max-width: 600px) { html[data-shell="windows"] body:has(> main.home) .w95-tasks { visibility: hidden; } }

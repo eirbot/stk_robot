@@ -49,8 +49,9 @@
 
     // Icônes Windows : <svg class="w95-ico" data-ico="nom">, dessin selon l'habillage (pixels de 95 :
     // icons/win95.svg ; XP : /xp/icone/<nom>, original ou dessin maison, xporiginaux.go). Refait à chaque changement de thème.
-    window.iconeWindows = function (nom, classe) {
-        return '<svg class="' + (classe || 'w95-ico') + '" data-ico="' + nom + '" aria-hidden="true">' + dessinIcone(nom) + '</svg>';
+    window.iconeWindows = function (nom, classe, nomXP) {
+        return '<svg class="' + (classe || 'w95-ico') + '" data-ico="' + nom + (nomXP ? '" data-ico-xp="' + nomXP : '') + '" aria-hidden="true">' +
+            dessinIcone(nomXP && window.habillage().icones === 'xp' ? nomXP : nom) + '</svg>';
     };
     function dessinIcone(nom) {
         return window.habillage().icones === 'xp'

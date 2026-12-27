@@ -35,7 +35,7 @@ var menubar = document.getElementById('w95Menubar');
 var closeMenus = WinMenus.barre(menubar).fermer;   // menus.js : souris et clavier
 
 var MENU_ACTIONS = {
-    quit: function () { location.href = '/'; },
+    quit: function () { document.querySelector('.header [data-b="fermer"]').click(); },
     undo: function () { workspace.undo(false); },
     redo: function () { workspace.undo(true); },
     cleanup: function () { workspace.cleanUp(); },

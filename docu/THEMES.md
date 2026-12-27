@@ -13,8 +13,9 @@
   Démarrer, rendu des blocs, assistant, écran d'arrêt). `.si-95` / `.si-xp` : élément propre à l'un ou à l'autre.
 - **Icônes** : `<svg class="w95-ico" data-ico="nom">`, rempli par `habillerIcones()`. Pixels de 95 :
   `tools/win95_icons.py` ; XP : `tools/winxp_icons.py` -> `static/icons/xp/`. Une nouvelle icône va dans les deux.
-- **Windows XP** : l'accueil est un bureau (fenêtres et icônes sur le fond d'écran, en-tête et menus masqués),
-  assistant « Boulon » le chien au lieu de Clippy.
+- **Bureau** (`bureau.js`, 95 et XP) : une fenêtre = `[data-fenetre="Titre"][data-icone="nom"]` avec un `id`, son icône =
+  `[data-ouvre="id"]`. La disposition de départ (`ranger()`) suppose l'ordre match, robot, commandes.
+- **Windows XP** : assistant « Boulon » le chien au lieu de Clippy.
 
 - **Sons** (`clippy.js`, `w95Sound(nom)`) : un jeu par Windows (`JEUX`), mêmes noms.
 

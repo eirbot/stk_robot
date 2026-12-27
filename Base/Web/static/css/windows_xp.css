@@ -10,7 +10,7 @@ html[data-theme="winxp"][data-shell] {
     --win-go: #1b5e00;
     --win-danger: #a00000;
     --win-select: #1c4fb4;
-    --win-title: linear-gradient(180deg, #2a7bf0 0, #0b55dd 12%, #0a50d6 80%, #0a3fae 100%);
+    --win-title: linear-gradient(#0997ff 0, #0053ee 9%, #0050ee 18%, #0066ff 85%, #0066ff 92%, #003dd7 97%);
     --win-banner: linear-gradient(0deg, #0a3fae, #2a7bf0);
     --win-raised: #7f9db9 #003c74 #003c74 #7f9db9;
     --win-raised-shadow: inset 0 1px #fff, inset 0 -2px 3px rgba(0, 0, 0, .12);
@@ -21,6 +21,14 @@ html[data-theme="winxp"][data-shell] {
     --win-sunken-shadow: none;
     --win-sunken-thin: #d0ccb9;
     --win-taskbar-h: 34px;
+    --win-titre-h: 30px;
+    --win-ico-bureau: 48px;
+    --win-fond: url('/xp/fond') center 40% / cover;
+    --win-inactif: linear-gradient(#9fbdf5 0, #7a9be6 10%, #7f9fe8 85%, #6f8fdc);
+    --win-b-min: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23g)' stroke='%23fff'/%3E%3Cpath d='M3 2.5h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' d='M5 15h7'/%3E%3C/svg%3E");
+    --win-b-max: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23g)' stroke='%23fff'/%3E%3Cpath d='M3 2.5h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M5 6h11v10H5zM5 7h11'/%3E%3C/svg%3E");
+    --win-b-rest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23g)' stroke='%23fff'/%3E%3Cpath d='M3 2.5h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.6' d='M8 5h8v7h-3M5 9h8v7H5zM5 9.5h8'/%3E%3C/svg%3E");
+    --win-b-fermer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23f5a08a'/%3E%3Cstop offset='.5' stop-color='%23de4a24'/%3E%3Cstop offset='1' stop-color='%23a82a08'/%3E%3C/linearGradient%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23g)' stroke='%23fff'/%3E%3Cpath d='M3 2.5h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' d='M6 6l9 9M15 6l-9 9'/%3E%3C/svg%3E");
 
     --card-title-color: #fff;
     --header-text: #fff;
@@ -163,9 +171,8 @@ html[data-theme="winxp"][data-shell] .header {
 }
 html[data-theme="winxp"][data-shell] body.w95-app .header { min-height: 36px; padding-right: 96px; }
 html[data-theme="winxp"][data-shell] body.w95-app .header :is(.page-title, .brand) { font: 700 16px 'Trebuchet MS', var(--font); }
-html[data-theme="winxp"][data-shell] :is(.card-title, .header)::after { width: 67px; height: 21px; right: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x2='1' y2='1'%3E%3Cstop stop-color='%23f5a08a'/%3E%3Cstop offset='.5' stop-color='%23de4a24'/%3E%3Cstop offset='1' stop-color='%23a82a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 15h7'/%3E%3C/g%3E%3Cg transform='translate(23)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='1.5' d='M5 5.500h11V16H5z'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 6h11'/%3E%3C/g%3E%3Cg transform='translate(46)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23r)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='2.600' stroke-linecap='round' d='M6 6l9 9M15 6l-9 9'/%3E%3C/g%3E%3C/svg%3E") no-repeat; }
-html[data-theme="winxp"][data-shell] .header::after { top: 50%; right: 8px; transform: translateY(-50%); }
-html[data-theme="winxp"][data-shell] :is(.explorer .card-title, .w95-winbar, .w95-msgbox-title, .xp-titre, .tux-titlebar, .modal-header, .actuators-header) {
+html[data-theme="winxp"][data-shell] .card-title::after { width: 67px; height: 21px; right: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x2='1' y2='1'%3E%3Cstop stop-color='%23f5a08a'/%3E%3Cstop offset='.5' stop-color='%23de4a24'/%3E%3Cstop offset='1' stop-color='%23a82a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 15h7'/%3E%3C/g%3E%3Cg transform='translate(23)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='1.5' d='M5 5.500h11V16H5z'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 6h11'/%3E%3C/g%3E%3Cg transform='translate(46)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23r)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='2.600' stroke-linecap='round' d='M6 6l9 9M15 6l-9 9'/%3E%3C/g%3E%3C/svg%3E") no-repeat; }
+html[data-theme="winxp"][data-shell] :is(.w95-winbar, .w95-msgbox-title, .tux-titlebar, .modal-header, .actuators-header) {
     background: linear-gradient(#0997ff 0, #0053ee 9%, #0050ee 18%, #0066ff 85%, #0066ff 92%, #003dd7 97%) !important;
     color: #fff;
     font: 700 14px 'Trebuchet MS', var(--font);
@@ -276,29 +283,7 @@ html[data-theme="winxp"][data-shell] .w95-submenu button { min-height: 28px; pad
 @media (min-width: 640px) { html[data-theme="winxp"][data-shell] .w95-submenu { right: auto; left: 100%; } }
 html[data-theme="winxp"][data-shell] .w95-shutdown { background: linear-gradient(#0e3aa0 0 12%, #fff 12% 12.3%, #5a7edc 12.3% 87.7%, #f28a1e 87.7% 88%, #0e3aa0 88%); color: #fff; font: italic 700 clamp(1.3rem, 4vw, 2.3rem) 'Trebuchet MS', var(--font); text-shadow: 2px 2px 3px rgba(0, 0, 40, .5); }
 
-/* ---------- Bureau (accueil) : fenêtres posées sur le fond d'écran, icônes à même le bureau ---------- */
-html[data-theme="winxp"][data-shell] body.w95-app:has(> main.home) > :is(.header, .w95-menubar, .w95-statusbar) { position: absolute !important; width: 1px; height: 1px; min-height: 0; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%); }
-html[data-theme="winxp"][data-shell] body.w95-app .home {
-    max-width: none;
-    padding: 18px max(18px, 2vw);
-    gap: 18px;
-    background: url('/xp/fond') center 40% / cover;
-}
-html[data-theme="winxp"][data-shell] .xp-titre { display: flex !important; align-items: center; position: relative; height: 30px; padding: 0 80px 0 10px; border-radius: 7px 7px 0 0; text-align: left; }
-html[data-theme="winxp"][data-shell] .xp-titre::after { content: ''; position: absolute; top: 5px; right: 6px; width: 67px; height: 21px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%237aa7ff'/%3E%3Cstop offset='.5' stop-color='%232a5fe0'/%3E%3Cstop offset='1' stop-color='%231543b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x2='1' y2='1'%3E%3Cstop stop-color='%23f5a08a'/%3E%3Cstop offset='.5' stop-color='%23de4a24'/%3E%3Cstop offset='1' stop-color='%23a82a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 15h7'/%3E%3C/g%3E%3Cg transform='translate(23)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23b)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='1.5' d='M5 5.500h11V16H5z'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='3' d='M5 6h11'/%3E%3C/g%3E%3Cg transform='translate(46)'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3.5' fill='url(%23r)' stroke='%23fff'/%3E%3Cpath d='M3 2.500h15' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cpath stroke='%23fff' fill='none' stroke-width='2.600' stroke-linecap='round' d='M6 6l9 9M15 6l-9 9'/%3E%3C/g%3E%3C/svg%3E") no-repeat; }
-html[data-theme="winxp"][data-shell].robot-fige .dashboard > .xp-titre { padding-right: 80px; }
-html[data-theme="winxp"][data-shell].robot-fige .dashboard > .xp-titre::before { content: '(Ne répond pas)'; order: 2; margin-left: 6px; }
-html[data-theme="winxp"][data-shell] .home .dashboard { overflow: hidden; padding-top: 48px !important; border: 3px solid #0831d9 !important; border-top: 0 !important; border-radius: 8px 8px 0 0 !important; background: #ece9d8; box-shadow: 4px 5px 14px rgba(0, 0, 0, .4) !important; }
-html[data-theme="winxp"][data-shell] .home .dashboard > .xp-titre { position: absolute; inset: 0 -3px auto; }
-html[data-theme="winxp"][data-shell] body.w95-app .home .card:not(.pin-card):not(.w95-about) { margin-top: 0 !important; padding: 0 12px 12px !important; border: 3px solid #0831d9 !important; border-top: 0 !important; border-radius: 8px 8px 0 0 !important; background: #ece9d8 !important; box-shadow: 4px 5px 14px rgba(0, 0, 0, .4) !important; }
-html[data-theme="winxp"][data-shell] .home .card > .xp-titre { margin: 0 -15px 4px; }
-html[data-theme="winxp"][data-shell] .explorer { padding: 0; border: 0; background: none; box-shadow: none; }
-html[data-theme="winxp"][data-shell] :is(.explorer-chrome, .explorer-status) { display: none; }
-html[data-theme="winxp"][data-shell] .explorer .nav-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px 6px; min-height: 0; padding: 4px 0; border: 0; background: none; box-shadow: none; }
-html[data-theme="winxp"][data-shell] .explorer .tile-icon, html[data-theme="winxp"][data-shell] .explorer .tile-icon .w95-ico { width: 48px; height: 48px; }
-html[data-theme="winxp"][data-shell] .explorer .tile-label { padding: 2px 7px; border: 0; border-radius: 3px; background: rgba(8, 40, 110, .72); color: #fff; font-size: 13px; }
-html[data-theme="winxp"][data-shell] .explorer .tile:is(:hover, :focus-visible) .tile-label { background: #316ac5; box-shadow: 0 0 0 1px #fff; }
-html[data-theme="winxp"][data-shell] .explorer .tile:is(:hover, :focus-visible) .w95-ico { filter: brightness(.8) saturate(1.4) drop-shadow(0 0 3px #316ac5); }
+/* ---------- Bureau (accueil) ---------- */
 html[data-theme="winxp"][data-shell] .team-box { border-radius: 4px !important; border: 1px solid #0a2f7a !important; background: linear-gradient(rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .14)), var(--team) !important; text-shadow: 1px 1px 2px rgba(0, 0, 0, .4); }
 html[data-theme="winxp"][data-shell] body.mode-JAUNE .team-box { text-shadow: none; }
 html[data-theme="winxp"][data-shell] .timer-box { border: 1px solid #0a2f7a; border-radius: 6px; background: linear-gradient(#0c2a6b, #061640); color: #fff; font-family: 'Trebuchet MS', var(--font) !important; text-shadow: 0 0 14px rgba(120, 180, 255, .8); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); }
@@ -402,8 +387,7 @@ html[data-theme="winxp"][data-shell] .tux-titlebar { margin: 0 -3px; padding: 5p
 @media (max-width: 700px) {
     html[data-theme="winxp"][data-shell] .w95-start { padding: 0 12px 2px 8px; font-size: 15px; }
     html[data-theme="winxp"][data-shell] .w95-taskbar { gap: 4px; }
-    html[data-theme="winxp"][data-shell] body.w95-app .home { padding: 10px; gap: 12px; }
-}
+    }
 @media (pointer: coarse) {
     html[data-theme="winxp"][data-shell] .w95-start { height: 100%; }
     html[data-theme="winxp"][data-shell] .xp-colonnes :is(a, button), html[data-theme="winxp"][data-shell] .xp-pied button { min-height: 44px; }
@@ -430,3 +414,19 @@ html[data-theme="winxp"][data-shell] .wmp-btn { flex: none; }
 html[data-theme="winxp"][data-shell] .wmp-vol { min-width: 0; flex: 0 1 auto; }
 html[data-theme="winxp"][data-shell] .wmp-vol input { min-width: 30px; }
 html[data-theme="winxp"][data-shell] .ie-home-link { border: 1px solid #a5b7e0; border-radius: 4px; background: linear-gradient(#fff, #eef3ff); }
+
+/* Fenêtres du bureau et boutons */
+html[data-theme="winxp"][data-shell] .win-boutons button { background-size: 21px 21px; border-radius: 4px; }
+html[data-theme="winxp"][data-shell] .win-boutons button:hover { filter: brightness(1.18); }
+html[data-theme="winxp"][data-shell] body.w95-app .home .fenetre.fenetre.fenetre.fenetre:not(#x) { padding: 0 0 12px !important; border: 3px solid #7a9be6 !important; border-top: 0 !important; border-radius: 8px 8px 0 0 !important; box-shadow: 4px 5px 14px rgba(0, 0, 0, .4) !important; }
+html[data-theme="winxp"][data-shell] body.w95-app .home .fenetre.fenetre.fenetre.fenetre.est-active:not(#x) { border-color: #0831d9 !important; }
+html[data-theme="winxp"][data-shell] .win-titre { margin: 0; padding: 0 3px 0 7px; font: 700 14px 'Trebuchet MS', var(--font); text-shadow: 1px 1px 1px rgba(0, 0, 40, .75); }
+html[data-theme="winxp"][data-shell] .nav-grid .tile-label { padding: 2px 7px; border: 0; border-radius: 3px; background: rgba(8, 40, 110, .72); font-size: 13px; }
+html[data-theme="winxp"][data-shell] .nav-grid .tile:is(:hover, :focus-visible) .tile-label { background: #316ac5; box-shadow: 0 0 0 1px #fff; }
+html[data-theme="winxp"][data-shell] .nav-grid .tile:is(:hover, :focus-visible) .w95-ico { filter: brightness(.8) saturate(1.4) drop-shadow(0 0 3px #316ac5); }
+html[data-theme="winxp"][data-shell] .w95-task:not(.is-active) { background: linear-gradient(#5e9bf7, #3c81f3 20%, #3a7cef 80%, #2a62d0); box-shadow: inset 1px 1px rgba(255, 255, 255, .3), inset -1px -1px rgba(0, 0, 0, .2); }
+html[data-theme="winxp"][data-shell] .win-bureau { height: 26px; border-radius: 3px; }
+html[data-theme="winxp"][data-shell] .win-bureau .w95-ico { width: 20px; height: 20px; }
+html[data-theme="winxp"][data-shell] .win-bureau:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .18); }
+@media (min-width: 901px) and (min-height: 501px) { html[data-theme="winxp"][data-shell] .nav-grid { grid-template-rows: repeat(auto-fill, 90px); grid-auto-columns: 104px; } }
+@media (pointer: coarse) { html[data-theme="winxp"][data-shell] { --win-titre-h: 40px; } html[data-theme="winxp"][data-shell] .win-boutons button { background-size: 28px 28px; } }

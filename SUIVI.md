@@ -835,7 +835,10 @@ les refontes sont acceptées.
   dessinées (`tools/winxp_icons.py`), sons propres à XP, bureau avec fond d'écran, menu Démarrer à deux colonnes, IE 6, lecteur, Windows
   Update, démineur, chien « Boulon ». Icônes, sons et fond d'origine : hors git
   (`tools/xp_originaux.py`), à copier sur la base (`docu/THEMES.md`).
-- Tests : `test/interface.test.mjs` (77, Chromium), `assets_test.go`, `stop_test.go`.
+- **Bureau** (`static/js/bureau.js`, 95 et XP) : l'accueil est un vrai bureau ; Match, État du robot et Commandes sont des
+  fenêtres (déplacer, redimensionner, réduire, agrandir, fermer ; place gardée par navigateur), rouvertes par leur icône
+  ou au départ d'un match. Clic droit : ranger. Réduire / fermer marchent aussi sur les autres pages (retour au bureau).
+- Tests : `test/interface.test.mjs` (81, Chromium), `assets_test.go`, `stop_test.go`.
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
