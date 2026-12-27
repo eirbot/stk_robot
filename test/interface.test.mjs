@@ -35,7 +35,7 @@ const actif = '(document.activeElement.getAttribute("aria-label")||document.acti
 const CONTRASTE_STOP = `(()=>{const s=getComputedStyle(document.querySelector('.stop-global'));
  const L=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
  const a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})()`;
-for (const theme of ['win95', 'stk']) {
+for (const theme of ['win95', 'winxp', 'stk']) {
     for (const p of PAGES) {
         test(`${theme} /${p} : STOP visible, commandes nommées, rien ne saute`, opt, () => avec(p, { theme }, async (o) => {
             const [x, y] = await o.centre('.stop-global');
@@ -46,12 +46,12 @@ for (const theme of ['win95', 'stk']) {
             const anonymes = nodes.filter(n => !n.ignored && roles.includes(n.role?.value) && !n.name?.value?.trim());
             assert.equal(anonymes.length, 0, JSON.stringify(anonymes.map(n => n.role.value)));
             assert.equal(await o.js('document.querySelectorAll("h1").length>0 && !!document.querySelector("main")'), true);
-            if (theme === 'win95') assert.ok(await o.js('window.__cls') < 0.15, `décalage ${await o.js('window.__cls')}`);
+            if (theme !== 'stk') assert.ok(await o.js('window.__cls') < 0.15, `décalage ${await o.js('window.__cls')}`);
         }));
     }
 }
-for (const p of PAGES) {
-    test(`téléphone /${p} : pas de défilement horizontal, STOP à l'écran`, opt, () => avec(p, { largeur: 390, hauteur: 800, tactile: true }, async (o) => {
+for (const [p, theme] of PAGES.flatMap(p => [[p, 'win95'], [p, 'winxp']])) {
+    test(`téléphone ${theme} /${p} : pas de défilement horizontal, STOP à l'écran`, opt, () => avec(p, { theme, largeur: 390, hauteur: 800, tactile: true }, async (o) => {
         assert.ok(await o.js('document.documentElement.scrollWidth <= innerWidth'), 'déborde');
         const [x, y] = await o.centre('.stop-global');
         assert.ok(x > 0 && x < 390 && y > 0 && y < 800);
@@ -223,6 +223,33 @@ test('menu Démarrer au clavier', opt, () => avec('controle', {}, async (o) => {
     assert.equal(await o.js('document.querySelector(".w95-menu").hidden && document.activeElement.className'), 'w95-start');
     assert.equal(vitesses().length, 0, 'les flèches du menu ne conduisent pas le robot');
 }));
+test('Windows XP : menu à deux colonnes au clavier, thème changé sans recharger', opt, () => avec('controle', { theme: 'winxp' }, async (o) => {
+    await o.js('document.querySelector(".w95-start").focus()');
+    await o.taper('Enter');
+    assert.match(await o.js(actif), /^Internet Explorer/);
+    await o.taper('t');
+    assert.match(await o.js(actif), /^Thèmes/);
+    await o.taper('ArrowRight');
+    assert.match(await o.js(actif), /^STK/);
+    await o.taper('Escape');
+    await o.taper('Escape');
+    assert.equal(await o.js('document.activeElement.className'), 'w95-start');
+    const pixels = 'document.querySelectorAll("svg[data-ico] use").length', volumes = 'document.querySelectorAll("svg[data-ico] image").length';
+    assert.ok(await o.js(volumes) > 5);
+    assert.equal(await o.js(pixels), 0, 'icône de Windows 95 restée dans XP');
+    await o.js('setTheme("win95")');
+    await attendre(100);
+    assert.equal(await o.js(volumes), 0, 'icône XP restée dans Windows 95');
+    assert.equal(await o.js('document.querySelectorAll(".w95-menu").length + "/" + document.querySelectorAll(".xp-colonnes").length'), '1/0');
+}));
+test('icônes XP : chaque nom utilisé a son dessin', opt, async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const web = new URL('../Base/Web/', import.meta.url);
+    const xp = new Set(readdirSync(new URL('static/icons/xp/', web)).map(f => f.replace('.svg', '')));
+    const pixel = [...readFileSync(new URL('static/icons/win95.svg', web), 'utf8').matchAll(/id="w95-([a-z]+)"/g)].map(m => m[1]);
+    const pages = readdirSync(new URL('templates/', web)).flatMap(f => [...readFileSync(new URL('templates/' + f, web), 'utf8').matchAll(/data-ico="([a-z]+)"/g)].map(m => m[1]));
+    assert.deepEqual([...pixel, ...pages].filter(n => !xp.has(n)), []);
+});
 for (const p of ['', 'blockly']) {
     test(`barre de menus au clavier (/${p})`, opt, () => avec(p, {}, async (o) => {
         await o.taper('F10');

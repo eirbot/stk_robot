@@ -103,7 +103,7 @@
         if (!box) return;
         const i = await box({
             title: 'Linux', icon: 'info', buttons: ['Oui', 'Non'],
-            text: 'Bonne nouvelle : vous l\'utilisez déjà.\nLa base et le robot tournent sous Linux ; Windows 95 n\'est qu\'un thème.\n\nArrêter Windows maintenant ?',
+            text: 'Bonne nouvelle : vous l\'utilisez déjà.\nLa base et le robot tournent sous Linux ; ' + habillage().nom + ' n\'est qu\'un thème.\n\nArrêter Windows maintenant ?',
         });
         if (i === 0 && window.w95Shutdown) window.w95Shutdown();
     }

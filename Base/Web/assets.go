@@ -87,7 +87,7 @@ func cacheStatique(webDir string) fiber.Handler {
 		switch {
 		case v != "" && v == empreinteFichier(filepath.Join(webDir, chemin)):
 			c.Set("Cache-Control", "public, max-age=31536000, immutable")
-		case strings.HasPrefix(chemin, "/static/fonts/"):
+		case strings.HasPrefix(chemin, "/static/fonts/"), strings.HasPrefix(chemin, "/static/icons/xp/"):
 			c.Set("Cache-Control", "public, max-age=86400")
 		default:
 			c.Set("Cache-Control", "no-cache")

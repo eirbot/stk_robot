@@ -8,13 +8,13 @@
 - **Aspect** : `windows.css` (commun, règles `[data-shell="windows"]`, plus le bloc de variables de Windows 95) ;
   `windows_xp.css` redéfinit les variables `--win-*` et quelques formes.
 
-## Windows XP : état
-Ébauche visible avec `?theme=winxp` seulement (`ESSAIS` dans `theme.js`), jamais mémorisée.
-Pour le finir :
-1. le déplacer de `ESSAIS` à `THEMES`, et l'ajouter à `uiThemes` dans `uitheme.go` ;
-2. menu Démarrer à deux colonnes, boutons de fenêtre XP, ascenseurs, barres d'outils ;
-3. icônes (celles de 95 servent en attendant), textes « Windows 95 » des boîtes « À propos » et de Clippy ;
-4. passer `test/interface.test.mjs` avec `winxp` dans la liste des thèmes.
+  Il porte `[data-shell]` en plus dans chaque sélecteur pour passer avant les feuilles des pages.
+- `HABILLAGES` (theme.js) : ce que les scripts ont besoin de savoir d'un Windows (nom, icônes, forme du menu
+  Démarrer, rendu des blocs, assistant, écran d'arrêt). `.si-95` / `.si-xp` : élément propre à l'un ou à l'autre.
+- **Icônes** : `<svg class="w95-ico" data-ico="nom">`, rempli par `habillerIcones()`. Pixels de 95 :
+  `tools/win95_icons.py` ; XP : `tools/winxp_icons.py` -> `static/icons/xp/`. Une nouvelle icône va dans les deux.
+- **Windows XP** : l'accueil est un bureau (fenêtres et icônes sur le fond d'écran, en-tête et menus masqués),
+  assistant « Boulon » le chien au lieu de Clippy.
 
 ## Fond d'écran
 La photo d'origine appartient à Microsoft et ce dépôt est **public** : elle n'est pas suivie par git.

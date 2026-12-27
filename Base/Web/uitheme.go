@@ -17,7 +17,7 @@ import (
 const uiThemeFile = "ui_theme.txt"
 
 // Mêmes noms que THEMES dans static/js/theme.js
-var uiThemes = map[string]bool{"stk": true, "nuit": true, "sombre": true, "win95": true}
+var uiThemes = map[string]bool{"stk": true, "nuit": true, "sombre": true, "win95": true, "winxp": true}
 
 var uiTheme struct {
 	sync.Mutex

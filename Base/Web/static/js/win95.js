@@ -31,8 +31,7 @@
             && !document.body.classList.contains('robot-screen');
     }
 
-    // Icônes pixel art 16x16 (static/icons/win95.svg, généré par tools/win95_icons.py)
-    const ico = (name) => `<svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg?v=7#w95-${name}"></use></svg>`;
+    const ico = (nom) => iconeWindows(nom);   // dessin selon l'habillage (theme.js)
     const path = () => location.pathname.replace(/\/$/, '') || '/';
 
     // Icône de la barre de titre d'une fenêtre, d'après son titre (sinon celle de la page)
@@ -64,7 +63,7 @@
         root.querySelectorAll('.card-title, .header .page-title, .header .brand').forEach(el => {
             if (el.querySelector(':scope > .w95-title-ico')) return;
             const name = el.matches('.card-title') ? titleIcon(el.textContent) : (page ? page.icon : 'home');
-            el.insertAdjacentHTML('afterbegin', ico(name).replace('class="w95-ico"', 'class="w95-ico w95-title-ico"'));
+            el.insertAdjacentHTML('afterbegin', iconeWindows(name, 'w95-ico w95-title-ico'));
         });
     }
 
@@ -88,7 +87,7 @@
             const m = use && /#i-([a-z0-9-]+)/.exec(use.getAttribute('href') || '');
             const target = m && SWAP[m[1]];
             if (target) {
-                svg.insertAdjacentHTML('afterend', ico(target).replace('class="w95-ico"', 'class="w95-ico w95-swap"'));
+                svg.insertAdjacentHTML('afterend', iconeWindows(target, 'w95-ico w95-swap'));
             } else if (svg.parentElement && !svg.parentElement.textContent.trim()) {
                 svg.classList.add('w95-keep');
             }
@@ -156,7 +155,7 @@
             win.setAttribute('aria-describedby', id + '-p');
             win.innerHTML = `
 <div class="w95-msgbox-title"><span id="${id}-t">${escape(o.title)}</span><button type="button" class="w95-msgbox-close" aria-label="Fermer"></button></div>
-<div class="w95-msgbox-body">${ico(o.icon).replace('class="w95-ico"', 'class="w95-ico w95-msgbox-ico"')}<p id="${id}-p"></p></div>
+<div class="w95-msgbox-body">${iconeWindows(o.icon, 'w95-ico w95-msgbox-ico')}<p id="${id}-p"></p></div>
 <div class="w95-msgbox-buttons">${o.buttons.map((b, i) => `<button type="button" data-i="${i}"${i === o.defaultIndex ? ' class="is-default"' : ''}>${escape(b)}</button>`).join('')}</div>`;
             win.querySelector('p').textContent = String(o.text);
 
@@ -246,35 +245,11 @@
         bar.setAttribute('aria-label', 'Barre des tâches');
         bar.innerHTML = `
 <button type="button" class="w95-start" aria-haspopup="menu" aria-expanded="false">
-  <span class="w95-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Démarrer</b>
+  <span class="w95-flag si-95" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img class="xp-drapeau si-xp" src="/static/icons/xp/demarrer.svg" alt=""><b>Démarrer</b>
 </button>
 <div class="w95-tasks"></div>
 <div class="w95-tray"><span class="w95-clock"></span></div>`;
 
-        menu = document.createElement('div');
-        menu.className = 'w95-menu';
-        menu.setAttribute('role', 'menu');
-        menu.setAttribute('aria-label', 'Démarrer');
-        menu.hidden = true;
-        const current = path();
-        menu.innerHTML = `
-<div class="w95-menu-banner" aria-hidden="true"><b>EIRBOT</b>95</div>
-<div class="w95-menu-items" role="none">
-  ${PAGES.filter(p => p.top).map(p => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
-  <hr role="separator">
-  ${PAGES.filter(p => !p.top).map(p => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
-  <hr role="separator">
-  <div class="w95-sub" role="none">
-    <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">${ico('palette')}<span>Thèmes</span><i class="w95-arrow">▸</i></button>
-    <div class="w95-submenu" role="menu" aria-label="Thèmes">
-      ${Object.entries(window.EIRBOT_THEMES || {}).map(([k, v]) => `<button type="button" role="menuitemradio" tabindex="-1" data-theme="${k}" aria-checked="${k === getTheme()}"${k === getTheme() ? ' class="is-current"' : ''}>${escape(v)}</button>`).join('')}
-    </div>
-  </div>
-  <button type="button" role="menuitemcheckbox" tabindex="-1" data-action="confort" aria-checked="false">${ico('gear')}<span>Mode confort</span><i class="w95-check" aria-hidden="true">✓</i></button>
-  <button type="button" role="menuitem" tabindex="-1" data-action="shutdown">${ico('power')}<span>Arrêter Windows…</span></button>
-</div>`;
-
-        document.body.appendChild(menu);
         document.body.appendChild(bar);
         tray = bar.querySelector('.w95-tray');
         clock = bar.querySelector('.w95-clock');
@@ -287,6 +262,75 @@
         document.addEventListener('click', (e) => {
             if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false);
         });
+        construireMenu();
+        start.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); toggleMenu(true); }
+        });
+        document.addEventListener('stk:confort', () => {
+            menu.querySelector('[data-action="confort"]').setAttribute('aria-checked', String(confort()));
+        });
+        buildApp();
+        buildTasks();
+    }
+
+    // Menu Démarrer : liste (95) ou deux colonnes (XP) ; mêmes entrées, mêmes actions, même clavier
+    let menuPour = null;
+    function construireMenu() {
+        if (menu) menu.remove();
+        menuPour = habillage().nom;
+        menu = document.createElement('div');
+        menu.className = 'w95-menu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', 'Démarrer');
+        menu.hidden = true;
+        const current = path();
+        const lien = (p, sous) => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}${sous ? `<small>${sous}</small>` : ''}</span></a>`;
+        const themes = `<div class="w95-sub" role="none">
+    <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">${ico('palette')}<span>Thèmes</span><i class="w95-arrow">▸</i></button>
+    <div class="w95-submenu" role="menu" aria-label="Thèmes">
+      ${Object.entries(window.EIRBOT_THEMES || {}).map(([k, v]) => `<button type="button" role="menuitemradio" tabindex="-1" data-theme="${k}" aria-checked="${k === getTheme()}"${k === getTheme() ? ' class="is-current"' : ''}>${escape(v)}</button>`).join('')}
+    </div>
+  </div>`;
+        const confortItem = `<button type="button" role="menuitemcheckbox" tabindex="-1" data-action="confort" aria-checked="false">${ico(habillage().icones === 'xp' ? 'search' : 'gear')}<span>Mode confort</span><i class="w95-check" aria-hidden="true">✓</i></button>`;
+        const page = (href) => PAGES.find(p => p.href === href);
+        const arreter = (texte) => `<button type="button" role="menuitem" tabindex="-1" data-action="shutdown">${ico('power')}<span>${texte}</span></button>`;
+        if (habillage().demarrer === 'colonnes') {
+            menu.innerHTML = `
+<div class="xp-session" aria-hidden="true"><span class="xp-photo">${ico('robot')}</span><b>EIRBOT</b></div>
+<div class="xp-colonnes" role="none">
+  <div class="xp-gauche" role="none">
+    ${lien(page('/regles'), 'Règlement 2027')}
+    ${lien(page('/blockly'), 'Créer une stratégie')}
+    <hr role="separator">
+    ${lien(page('/controle'))}${lien(page('/map'))}${lien(page('/media'))}${lien(page('/led_studio'))}${lien(page('/replay'))}${lien(page('/demineur'))}
+  </div>
+  <div class="xp-droite" role="none">
+    ${lien({ href: '/', icon: 'home', label: 'Bureau' })}
+    ${lien({ href: '/debug', icon: 'gear', label: 'Panneau de configuration' })}
+    ${lien(page('/update'))}
+    <hr role="separator">
+    ${themes}
+    ${confortItem}
+  </div>
+</div>
+<div class="xp-pied" role="none">
+  <button type="button" role="menuitem" tabindex="-1" data-action="session">${ico('refresh')}<span>Fermer la session</span></button>
+  ${arreter("Arrêter l'ordinateur")}
+</div>`;
+        } else {
+            menu.innerHTML = `
+<div class="w95-menu-banner" aria-hidden="true"><b>EIRBOT</b>95</div>
+<div class="w95-menu-items" role="none">
+  ${PAGES.filter(p => p.top).map(p => lien(p)).join('')}
+  <hr role="separator">
+  ${PAGES.filter(p => !p.top).map(p => lien(p)).join('')}
+  <hr role="separator">
+  ${themes}
+  ${confortItem}
+  ${arreter('Arrêter Windows…')}
+</div>`;
+        }
+        document.body.appendChild(menu);
         const sub = menu.querySelector('.w95-sub'), subBtn = sub.querySelector('[aria-haspopup]');
         const sousMenu = {
             ouvrir: () => { sub.classList.add('is-open'); subBtn.setAttribute('aria-expanded', 'true'); },
@@ -296,26 +340,20 @@
             e.stopPropagation();
             if (sub.classList.contains('is-open')) sousMenu.fermer(); else sousMenu.ouvrir();   // tactile : pas de survol
         });
-        clavierMenu = WinMenus.vertical(menu, { fermer: () => { toggleMenu(false); start.focus(); }, sousMenu });
-        start.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); toggleMenu(true); }
-        });
+        clavierMenu = WinMenus.vertical(menu, { fermer: () => { toggleMenu(false); bar.querySelector('.w95-start').focus(); }, sousMenu });
         const confortBtn = menu.querySelector('[data-action="confort"]');
-        const majConfort = () => confortBtn.setAttribute('aria-checked', String(confort()));
-        majConfort();
-        document.addEventListener('stk:confort', majConfort);
+        confortBtn.setAttribute('aria-checked', String(confort()));
         confortBtn.addEventListener('click', () => { toggleMenu(false); setConfort(!confort()); });
         menu.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
             toggleMenu(false);
             if (window.setTheme) window.setTheme(b.dataset.theme);
         }));
+        const session = menu.querySelector('[data-action="session"]');
+        if (session) session.addEventListener('click', () => { toggleMenu(false); setTheme('stk'); });
         menu.querySelector('[data-action="shutdown"]').addEventListener('click', () => {
             toggleMenu(false);
             shutdown();
         });
-
-        buildApp();
-        buildTasks();
     }
 
     function toggleMenu(open) {
@@ -331,7 +369,7 @@
     function shutdown() {
         const screen = document.createElement('div');
         screen.className = 'w95-shutdown';
-        screen.innerHTML = '<p>Il est maintenant possible d\'éteindre<br>votre ordinateur en toute sécurité.</p>';
+        screen.innerHTML = `<p>${habillage().arret}</p>`;
         document.body.appendChild(screen);
         setTimeout(() => {
             screen.remove();
@@ -356,7 +394,7 @@
     const click = (sel) => () => { const el = document.querySelector(sel); if (el) el.click(); };
     const ABOUT = { label: 'À propos de EIRBOT', run: () => messageBox({
         title: 'À propos de EIRBOT', icon: 'info',
-        text: 'EIRBOT pour Windows 95\nEirbot — Coupe de France de robotique\n\nCe logiciel est fourni « tel quel ». Le robot aussi.' }) };
+        text: `EIRBOT pour ${habillage().nom}\nEirbot — Coupe de France de robotique\n\nCe logiciel est fourni « tel quel ». Le robot aussi.` }) };
     const CLOSE = { label: 'Fermer', run: () => { location.href = '/'; } };
 
     // Par page : titre de la fenêtre, menus (items : label + run, ou '-' pour un séparateur),
@@ -565,6 +603,7 @@
                 }))).observe(document.body, { childList: true, subtree: true });
             }
             bar.hidden = false;
+            if (menuPour !== habillage().nom) construireMenu();
             if (!capsOriginal.size) fixCaps(document.body);
             document.body.classList.add('w95-has-taskbar', 'w95-app');
             // Les infos système (IP, robot, batterie) vont dans la zone de notification

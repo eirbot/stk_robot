@@ -105,6 +105,11 @@ html[data-shell="windows"] code {
 html[data-shell="windows"] .w95-hide { display: none !important; }
 html[data-shell="windows"] span.w95-only { display: inline !important; }
 
+/* Propre à un seul Windows : .si-95 / .si-xp (icônes, textes) */
+.si-xp { display: none !important; }
+html[data-theme="winxp"] .si-95 { display: none !important; }
+html[data-theme="winxp"] .si-xp { display: revert !important; }
+
 /* --- Fenêtres et boutons en relief --- */
 html[data-shell="windows"] .card,
 html[data-shell="windows"] .dashboard,
@@ -1358,4 +1363,20 @@ html[data-confort][data-shell="windows"] { --win-shade: #404040; }
 @media (forced-colors: active) {
     html[data-shell="windows"] :focus-visible { outline: 3px solid Highlight; }
     .stop-global { border: 3px solid ButtonText !important; }
+}
+
+/* Grand écran : l'ascenseur au bord de la fenêtre, le contenu centré à la même largeur qu'avant */
+html[data-shell="windows"] .w95-appframe > main:is(.control-container, .page, .media-page) {
+    max-width: none;
+    width: 100%;
+    padding-inline: max(20px, calc((100% - 1360px) / 2));
+}
+
+/* Carte 3D : la scène remplit la fenêtre, rien à faire défiler */
+html[data-shell="windows"] .w95-appframe > #simu3d-container { overflow: hidden; }
+
+/* Téléphone : six menus (Internet Explorer) tiennent sur une ligne, sinon passent dessous */
+@media (max-width: 480px) {
+    html[data-shell="windows"] .w95-menubar { flex-wrap: wrap; }
+    .w95-mb-item > button { padding-inline: 7px; }
 }

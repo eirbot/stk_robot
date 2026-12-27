@@ -76,9 +76,9 @@
         } else {
             o.frequency.setValueAtTime(freq, t);
         }
-        g.gain.setValueAtTime(0.0001, t);
+        g.gain.setValueAtTime(0.01, t);
         g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        g.gain.exponentialRampToValueAtTime(0.01, t + dur);
         o.connect(g).connect(a.destination);
         o.start(t);
         o.stop(t + dur + 0.05);
@@ -115,6 +115,38 @@
   <path class="clippy-brows" d="M20 28 q10 -8 18 0 M46 28 q10 -8 18 0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
 </svg>`;
 
+    // Windows XP : Boulon, le chien robot de la fenêtre Rechercher
+    const CHIEN = `
+<svg viewBox="0 0 80 120" aria-hidden="true">
+  <defs><linearGradient id="bou-p" x2="0" y2="1"><stop stop-color="#ffd98a"/><stop offset="1" stop-color="#dd8a1e"/></linearGradient>
+  <linearGradient id="bou-o" x2="0" y2="1"><stop stop-color="#b5651d"/><stop offset="1" stop-color="#7a3d0c"/></linearGradient></defs>
+  <ellipse cx="40" cy="114" rx="26" ry="4" opacity=".25"/>
+  <path class="boulon-queue" d="M60 96q14-4 13-20" fill="none" stroke="#b5651d" stroke-width="7" stroke-linecap="round"/>
+  <path d="M22 112q-4-34 18-38 22 4 18 38z" fill="url(#bou-p)" stroke="#7a3d0c" stroke-width="1.5"/>
+  <path d="M31 112q0-20 9-24 9 4 9 24z" fill="#fff4dc"/>
+  <ellipse cx="28" cy="111" rx="8" ry="4.5" fill="#fff4dc" stroke="#7a3d0c"/><ellipse cx="52" cy="111" rx="8" ry="4.5" fill="#fff4dc" stroke="#7a3d0c"/>
+  <path d="M26 73q14 8 28 0v6q-14 8-28 0z" fill="#1c5fd6"/><circle cx="40" cy="82" r="4" fill="#ffd21f" stroke="#a87800"/>
+  <path d="M40 14c17 0 25 12 25 29 0 19-11 31-25 31S15 62 15 43c0-17 8-29 25-29z" fill="url(#bou-p)" stroke="#7a3d0c" stroke-width="1.5"/>
+  <path d="M19 22C6 22 3 38 6 54c1 6 9 6 11-1 1-8 3-19 9-27zM61 22c13 0 16 16 13 32-1 6-9 6-11-1-1-8-3-19-9-27z" fill="url(#bou-o)" stroke="#5c2c06" stroke-width="1.5"/>
+  <ellipse cx="40" cy="58" rx="15" ry="12" fill="#fff4dc"/>
+  <g class="clippy-eyes"><ellipse cx="31" cy="40" rx="6.5" ry="7.5" fill="#fff" stroke="#3a1c04"/><ellipse cx="49" cy="40" rx="6.5" ry="7.5" fill="#fff" stroke="#3a1c04"/>
+  <circle class="clippy-pupil" cx="33" cy="42" r="3.2"/><circle class="clippy-pupil" cx="51" cy="42" r="3.2"/></g>
+  <path class="clippy-brows" d="M24 29q7-5 13-1M43 28q6-4 13 1" fill="none" stroke="#7a3d0c" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="40" cy="52" rx="5" ry="3.7" fill="#2a1404"/><path d="M40 56v4q-5 5-9 1M40 60q5 5 9 1" fill="none" stroke="#3a1c04" stroke-width="1.7" stroke-linecap="round"/>
+</svg>`;
+    const PERSONNAGES = {
+        trombone: { nom: 'Clippy', svg: SVG, blagues: JOKES },
+        chien: { nom: 'Boulon', svg: CHIEN, blagues: JOKES.filter(b => !/feuilles/.test(b)).concat([
+            "Ouaf ! J'ai cherché vos points partout. Même sous la table.",
+            "Je peux rapporter la balle. Le robot, lui, rapporte surtout des pénalités.",
+            "Que recherchez-vous ? Une stratégie qui marche ? Aucun résultat.",
+            "J'ai enterré la vis M3 qui manquait. Bonne chance.",
+            "Il est interdit de caresser le robot pendant le match. Moi, en revanche…",
+            "Votre LiDAR me voit comme un obstacle. C'est vexant.",
+        ]) },
+    };
+    const perso = () => PERSONNAGES[habillage().assistant];
+
     let root = null, bubble = null, textEl = null, timer = null, hideTimer = null;
     let lastJoke = -1, greeted = false;
 
@@ -134,6 +166,7 @@
     function build() {
         root = document.createElement('div');
         root.className = 'clippy';
+        root.dataset.perso = perso().nom;
         root.innerHTML = `
 <div class="clippy-bubble" role="status">
   <p class="clippy-text"></p>
@@ -142,7 +175,7 @@
     <button type="button" class="clippy-shut">Ferme-la</button>
   </div>
 </div>
-<button type="button" class="clippy-body" aria-label="Clippy : une blague" title="Clippy">${SVG}</button>`;
+<button type="button" class="clippy-body" aria-label="${perso().nom} : une blague" title="${perso().nom}">${perso().svg}</button>`;
         document.body.appendChild(root);
         bubble = root.querySelector('.clippy-bubble');
         textEl = root.querySelector('.clippy-text');
@@ -157,9 +190,10 @@
 
     function randomJoke() {
         let i;
-        do { i = Math.floor(Math.random() * JOKES.length); } while (i === lastJoke && JOKES.length > 1);
+        const blagues = perso().blagues;
+        do { i = Math.floor(Math.random() * blagues.length); } while (i === lastJoke && blagues.length > 1);
         lastJoke = i;
-        return JOKES[i];
+        return blagues[i];
     }
 
     function say(text, sound) {
@@ -191,6 +225,7 @@
 
     // Affiche ou retire Clippy selon le thème courant
     function sync() {
+        if (root && root.dataset.perso !== perso().nom) { root.remove(); root = null; }   // autre Windows
         if (active()) {
             if (!root) build();
             root.hidden = false;
@@ -215,7 +250,7 @@
     const TUX_TAUNTS = [
         "Ne l'écoutez pas ! Il n'a même pas de bouton Démarrer.",
         "Un pingouin ? Ici ? Appelez la sécurité.",
-        "Linux, c'est bien, mais est-ce que Linux a un trombone ?",
+        "Linux, c'est bien, mais est-ce que Linux a un assistant comme moi ?",
     ];
 
     function hookTux() {

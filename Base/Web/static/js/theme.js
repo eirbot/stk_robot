@@ -9,10 +9,17 @@
         stk: 'STK (jour)',
         nuit: 'STK (nuit)',
         sombre: 'Sombre',
-        win95: 'Windows 95'
+        win95: 'Windows 95',
+        winxp: 'Windows XP'
     };
     var SHELLS = { win95: 'windows', winxp: 'windows' };
-    var ESSAIS = { winxp: 'Windows XP' };   // ébauche : ?theme=winxp seulement, ni dans les menus ni mémorisé
+    // Ce qui change d'un Windows à l'autre dans les scripts (l'aspect est dans windows.css / windows_xp.css)
+    var HABILLAGES = {
+        win95: { nom: 'Windows 95', icones: 'pixel', demarrer: 'liste', blocs: 'win95', assistant: 'trombone',
+                 arret: "Il est maintenant possible d'éteindre<br>votre ordinateur en toute sécurité." },
+        winxp: { nom: 'Windows XP', icones: 'xp', demarrer: 'colonnes', blocs: 'geras', assistant: 'chien',
+                 arret: 'Arrêt de Windows en cours…' }
+    };
     var DEFAULT = 'stk';
     var KEY = 'eirbot-theme';
 
@@ -25,15 +32,39 @@
     }
 
     function apply(name) {
-        if (!THEMES[name] && !ESSAIS[name]) name = DEFAULT;
+        if (!THEMES[name]) name = DEFAULT;
         var html = document.documentElement;
         html.setAttribute('data-theme', name);
         // Famille d'interface : « windows » = barre des tâches, menus, fenêtres (windows.css, win95.js),
         // quel que soit l'habillage (Windows 95 aujourd'hui, XP plus tard : docu/THEMES.md)
         if (SHELLS[name]) html.setAttribute('data-shell', SHELLS[name]);
         else html.removeAttribute('data-shell');
+        if (document.body) window.habillerIcones(document);
         return name;
     }
+
+    window.habillage = function () {
+        return HABILLAGES[document.documentElement.getAttribute('data-theme')] || HABILLAGES.win95;
+    };
+
+    // Icônes Windows : <svg class="w95-ico" data-ico="nom">, dessin selon l'habillage (pixels de 95 :
+    // icons/win95.svg ; volumes de XP : icons/xp/<nom>.svg). Refait à chaque changement de thème.
+    window.iconeWindows = function (nom, classe) {
+        return '<svg class="' + (classe || 'w95-ico') + '" data-ico="' + nom + '" aria-hidden="true">' + dessinIcone(nom) + '</svg>';
+    };
+    function dessinIcone(nom) {
+        return window.habillage().icones === 'xp'
+            ? '<image href="/static/icons/xp/' + nom + '.svg" width="100%" height="100%"></image>'
+            : '<use href="/static/icons/win95.svg#w95-' + nom + '"></use>';
+    }
+    window.habillerIcones = function (racine) {
+        var style = window.habillage().icones;
+        racine.querySelectorAll('svg[data-ico]').forEach(function (svg) {
+            if (svg.getAttribute('data-style') === style) return;
+            svg.setAttribute('data-style', style);
+            svg.innerHTML = dessinIcone(svg.getAttribute('data-ico'));
+        });
+    };
 
     var fromUrl = new URLSearchParams(window.location.search).get('theme');
     var current = apply(fromUrl || load() || DEFAULT);
@@ -103,6 +134,7 @@
 
     // Remplit automatiquement tous les <select data-theme-select>
     document.addEventListener('DOMContentLoaded', function () {
+        window.habillerIcones(document);
         document.querySelectorAll('select[data-theme-select]').forEach(function (sel) {
             sel.innerHTML = '';
             Object.keys(THEMES).forEach(function (key) {

@@ -830,8 +830,11 @@ les refontes sont acceptées.
   cibles de 24 px (44 au doigt) ; téléphone et zoom 200 % ; Clippy et Tux absents pendant un match ; mode Confort
   (menu Démarrer). Corrigé : cap faux dans Debug, tirette, compteur de tags, page Contrôle qui perdait son style.
 - **Cache** : `Base/Web/assets.go` ajoute l'empreinte du contenu, plus de `?v=` à la main.
-- **Thèmes** : comportement et aspect séparés (`docu/THEMES.md`) ; ébauche Windows XP : `?theme=winxp`.
-- Tests : `test/interface.test.mjs` (52, Chromium), `assets_test.go`, `stop_test.go`.
+- **Thèmes** : comportement et aspect séparés (`docu/THEMES.md`).
+- **Windows XP** (branche `theme-xp`, au-dessus de `interface-accessible`) : thème complet, dans les menus. 41 icônes
+  dessinées (`tools/winxp_icons.py`), bureau avec fond d'écran, menu Démarrer à deux colonnes, IE 6, lecteur, Windows
+  Update, démineur, chien « Boulon ». Vraie photo de fond : hors git, à copier sur la base (`docu/THEMES.md`).
+- Tests : `test/interface.test.mjs` (76, Chromium), `assets_test.go`, `stop_test.go`.
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
@@ -901,7 +904,7 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
 
 - [ ] **Changer le PIN de la base** (`Base/pin.txt`) : l'ancien était écrit ici, et le dépôt est public.
 - [ ] Interface : essayer avec le vrai robot (STOP confirmé, manette débranchée, téléphone verrouillé), puis un lecteur d'écran.
-- [ ] Windows XP à finir (`docu/THEMES.md`) ; carte 3D à alléger (29 Mo, rendu continu).
+- [ ] Carte 3D à alléger (29 Mo, rendu continu).
 
 - [ ] Internet de la base via le PC : la base (et son dnsmasq, `dhcp-option=3`) attend la passerelle 192.168.10.18,
       le PC est en .17 -> réserver .18 au PC (`dhcp-host=9c:bf:0d:00:41:0e,192.168.10.18,pc` dans

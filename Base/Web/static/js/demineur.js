@@ -17,7 +17,7 @@ const mine = {
     t0: 0, timer: null, flagMode: false,
 };
 
-const W95 = (name) => `<svg class="mine-ico" aria-hidden="true"><use href="/static/icons/win95.svg?v=7#w95-${name}"></use></svg>`;
+const W95 = (name) => iconeWindows(name, 'mine-ico');
 
 // Visages du bouton : normal, « oh » pendant un clic, lunettes de soleil (gagné), mort (perdu)
 const FACES = {

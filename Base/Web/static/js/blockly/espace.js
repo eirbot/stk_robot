@@ -98,7 +98,7 @@ class W95Renderer extends Blockly.geras.Renderer {
 Blockly.blockRendering.register('win95', W95Renderer);
 
 function wantedRenderer() {
-    return document.documentElement.getAttribute('data-shell') === 'windows' ? 'win95' : 'geras';
+    return document.documentElement.getAttribute('data-shell') === 'windows' ? habillage().blocs : 'geras';
 }
 
 var currentRenderer = wantedRenderer();

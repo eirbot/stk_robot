@@ -33,26 +33,26 @@
         <div class="ie-chrome w95-only">
             <div class="ie-toolbar">
                 <button type="button" class="ie-tb" id="ie-back" onclick="ieBack()" title="Précédente">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-arrow" d="M2 10l7-7v4h9v6H9v4z"/></svg><span>Précédente</span></button>
+                    <svg class="si-xp" data-ico="back" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-arrow" d="M2 10l7-7v4h9v6H9v4z"/></svg><span>Précédente</span></button>
                 <button type="button" class="ie-tb" id="ie-fwd" onclick="ieForward()" title="Suivante">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-arrow" d="M18 10l-7-7v4H2v6h9v4z"/></svg><span>Suivante</span></button>
+                    <svg class="si-xp" data-ico="forward" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-arrow" d="M18 10l-7-7v4H2v6h9v4z"/></svg><span>Suivante</span></button>
                 <button type="button" class="ie-tb" onclick="ieStop()" title="Arrêter">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-stop" d="M6 1h8l5 5v8l-5 5H6l-5-5V6z"/><path d="M6 6l8 8M14 6l-8 8" stroke="#fff" stroke-width="2.4"/></svg><span>Arrêter</span></button>
+                    <svg class="si-xp" data-ico="stop" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-stop" d="M6 1h8l5 5v8l-5 5H6l-5-5V6z"/><path d="M6 6l8 8M14 6l-8 8" stroke="#fff" stroke-width="2.4"/></svg><span>Arrêter</span></button>
                 <button type="button" class="ie-tb" onclick="ieRefresh()" title="Actualiser">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-page" d="M3 1h10l4 4v14H3z"/><path d="M14 9a4 4 0 1 1-2-3.5M12 3v3h3" fill="none" stroke="#008000" stroke-width="2"/></svg><span>Actualiser</span></button>
+                    <svg class="si-xp" data-ico="refresh" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-page" d="M3 1h10l4 4v14H3z"/><path d="M14 9a4 4 0 1 1-2-3.5M12 3v3h3" fill="none" stroke="#008000" stroke-width="2"/></svg><span>Actualiser</span></button>
                 <button type="button" class="ie-tb" onclick="ieGo('accueil')" title="Démarrage">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-roof" d="M10 1l9 8h-3v10H4V9H1z"/><path d="M8 12h4v7H8z" fill="#800000"/></svg><span>Démarrage</span></button>
+                    <svg class="si-xp" data-ico="house" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-roof" d="M10 1l9 8h-3v10H4V9H1z"/><path d="M8 12h4v7H8z" fill="#800000"/></svg><span>Démarrage</span></button>
                 <span class="ie-tb-sep"></span>
                 <button type="button" class="ie-tb" id="ie-fav-btn" onclick="ieFavorites()" title="Favoris">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ie-folder" d="M1 5h6l2 2h10v11H1z"/><path d="M13 8l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#ffff00" stroke="#000" stroke-width=".6"/></svg><span>Favoris</span></button>
+                    <svg class="si-xp" data-ico="star" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path class="ie-folder" d="M1 5h6l2 2h10v11H1z"/><path d="M13 8l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#ffff00" stroke="#000" stroke-width=".6"/></svg><span>Favoris</span></button>
                 <button type="button" class="ie-tb" onclick="iePrint()" title="Imprimer">
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 1h10v6H5z" fill="#fff" stroke="#000"/><path class="ie-printer" d="M1 7h18v8h-3v-3H4v3H1z"/><path d="M4 12h12v7H4z" fill="#fff" stroke="#000"/></svg><span>Imprimer</span></button>
-                <div class="ie-throbber" id="ie-throbber" aria-hidden="true"><svg class="w95-ico"><use href="/static/icons/win95.svg#w95-ie"></use></svg></div>
+                    <svg class="si-xp" data-ico="print" aria-hidden="true"></svg><svg class="si-95" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 1h10v6H5z" fill="#fff" stroke="#000"/><path class="ie-printer" d="M1 7h18v8h-3v-3H4v3H1z"/><path d="M4 12h12v7H4z" fill="#fff" stroke="#000"/></svg><span>Imprimer</span></button>
+                <div class="ie-throbber" id="ie-throbber" aria-hidden="true"><svg class="w95-ico" data-ico="ie"></svg></div>
             </div>
             <form class="ie-address" id="ie-address" autocomplete="off">
                 <label for="ie-url"><u>A</u>dresse</label>
                 <div class="ie-addr-box">
-                    <svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-ie"></use></svg>
+                    <svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg>
                     <input type="text" id="ie-url" spellcheck="false" value="http://intranet.eirbot/">
                 </div>
                 <button type="submit" class="ie-go">OK</button>
@@ -72,14 +72,14 @@
         <div class="ie-body">
             <aside class="ie-favs" id="ie-favs" hidden>
                 <div class="ie-favs-title">Favoris <button type="button" onclick="ieFavorites()" aria-label="Fermer">×</button></div>
-                <a href="#accueil"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-ie"></use></svg> Page de démarrage</a>
-                <a href="#jeu"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-ie"></use></svg> Règlement 2027</a>
-                <a href="#jeu/points"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-ie"></use></svg> Barème des points</a>
-                <a href="#jeu/plan"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-map"></use></svg> Plan de la table</a>
-                <a href="#general"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-ie"></use></svg> Règles générales</a>
-                <a href="#general/penalites"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-warning"></use></svg> Pénalités</a>
-                <a href="#score"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-calc"></use></svg> Calculateur de score</a>
-                <a href="#pdf"><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-folder"></use></svg> Documents PDF</a>
+                <a href="#accueil"><svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg> Page de démarrage</a>
+                <a href="#jeu"><svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg> Règlement 2027</a>
+                <a href="#jeu/points"><svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg> Barème des points</a>
+                <a href="#jeu/plan"><svg class="w95-ico" data-ico="map" aria-hidden="true"></svg> Plan de la table</a>
+                <a href="#general"><svg class="w95-ico" data-ico="ie" aria-hidden="true"></svg> Règles générales</a>
+                <a href="#general/penalites"><svg class="w95-ico" data-ico="warning" aria-hidden="true"></svg> Pénalités</a>
+                <a href="#score"><svg class="w95-ico" data-ico="calc" aria-hidden="true"></svg> Calculateur de score</a>
+                <a href="#pdf"><svg class="w95-ico" data-ico="folder" aria-hidden="true"></svg> Documents PDF</a>
             </aside>
 
             <div class="ie-view" id="ie-view">
