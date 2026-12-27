@@ -78,6 +78,8 @@ button.mine-face svg { width: 22px; height: 22px; }
     grid-auto-rows: var(--cell);
 }
 
+.mine-row { display: contents; }
+
 .mine-cell {
     display: grid;
     place-items: center;
@@ -117,9 +119,9 @@ button.mine-face svg { width: 22px; height: 22px; }
     .mine-flag-mode { display: none !important; }
 }
 
-/* Windows 95 : taille d'origine (cases de 16 px), police Arial pour les chiffres */
-html[data-shell="windows"] .mine-frame { --cell: 16px; }
-html[data-shell="windows"] .mine-cell { border-width: 2px; font-family: Arial, sans-serif !important; font-size: 11px; }
+/* Windows 95 : cases de 24 px (16 à l'origine : trop petit pour viser), police Arial pour les chiffres */
+html[data-shell="windows"] .mine-frame { --cell: 24px; }
+html[data-shell="windows"] .mine-cell { border-width: 2px; font-family: Arial, sans-serif !important; font-size: 15px; }
 html[data-shell="windows"] .mine-cell.is-open { border-width: 0 1px 1px 0; }
 html[data-shell="windows"] .w95-appframe > main.mine-page { justify-content: flex-start; padding-top: 20px; }
 

@@ -187,7 +187,7 @@ body {
 }
 
 .target-hints {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-family: var(--font-mono);
     color: var(--cyan);
     background: var(--chip-bg);
@@ -219,7 +219,7 @@ body {
 .tb-num {
     background: var(--chip-bg);
     color: var(--chip-text);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-family: var(--font-mono);
     padding: 1px 6px;
     border-radius: 4px;
@@ -301,7 +301,7 @@ body {
 
 .compass-mark {
     position: absolute;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--chip-text);
     pointer-events: none;
@@ -431,7 +431,7 @@ body {
 }
 
 .key-sub {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     opacity: 0.7;
 }
 
@@ -794,7 +794,7 @@ html[data-theme="stk"] .actuator-card.targeted .act-title {
 }
 
 .act-badge {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--chip-muted);
     background: var(--chip-bg);
     border: 1px solid var(--border);
@@ -1003,7 +1003,7 @@ html[data-theme="stk"] .actuator-card.targeted .act-title {
     background: var(--accent);
     color: var(--accent-text);
     font-weight: 800;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     padding: 2px 6px;
     border-radius: 4px;
     border: 1px solid var(--line);

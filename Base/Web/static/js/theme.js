@@ -11,7 +11,8 @@
         sombre: 'Sombre',
         win95: 'Windows 95'
     };
-    var SHELLS = { win95: 'windows' };
+    var SHELLS = { win95: 'windows', winxp: 'windows' };
+    var ESSAIS = { winxp: 'Windows XP' };   // ébauche : ?theme=winxp seulement, ni dans les menus ni mémorisé
     var DEFAULT = 'stk';
     var KEY = 'eirbot-theme';
 
@@ -24,7 +25,7 @@
     }
 
     function apply(name) {
-        if (!THEMES[name]) name = DEFAULT;
+        if (!THEMES[name] && !ESSAIS[name]) name = DEFAULT;
         var html = document.documentElement;
         html.setAttribute('data-theme', name);
         // Famille d'interface : « windows » = barre des tâches, menus, fenêtres (windows.css, win95.js),
@@ -39,6 +40,13 @@
     if (fromUrl && THEMES[fromUrl]) save(current);
 
     window.EIRBOT_THEMES = THEMES;
+
+    // Mode « Confort » (securite.js) : posé avant le premier rendu ; ?confort=1 ou 0 dans l'URL
+    try {
+        var cf = new URLSearchParams(window.location.search).get('confort');
+        if (cf !== null) localStorage.setItem('eirbot-confort', cf);
+        if (localStorage.getItem('eirbot-confort') === '1') document.documentElement.setAttribute('data-confort', '');
+    } catch (e) { /* stockage bloqué */ }
 
     // Icône du sprite (/static/icons/sprite.svg), à insérer via innerHTML :
     //   btn.innerHTML = icon('camera') + ' Caméra active';

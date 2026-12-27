@@ -32,23 +32,7 @@ new MutationObserver(function () {
 }).observe(statusEl, { childList: true, subtree: true, characterData: true });
 
 var menubar = document.getElementById('w95Menubar');
-function closeMenus() {
-    menubar.querySelectorAll('.w95-mb-item.is-open').forEach(function (i) { i.classList.remove('is-open'); });
-}
-menubar.querySelectorAll('.w95-mb-item > button').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var item = b.parentElement, open = item.classList.contains('is-open');
-        closeMenus();
-        if (!open) item.classList.add('is-open');
-    });
-    // Un menu ouvert : survoler les autres titres les ouvre, comme sous Windows
-    b.addEventListener('mouseenter', function () {
-        if (menubar.querySelector('.w95-mb-item.is-open')) { closeMenus(); b.parentElement.classList.add('is-open'); }
-    });
-});
-document.addEventListener('click', closeMenus);
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+var closeMenus = WinMenus.barre(menubar).fermer;   // menus.js : souris et clavier
 
 var MENU_ACTIONS = {
     quit: function () { location.href = '/'; },
@@ -73,15 +57,17 @@ function showAbout() {
     var overlay = document.createElement('div');
     overlay.className = 'pin-overlay';
     overlay.innerHTML =
-        '<div class="card w95-about">' +
-        '<h2 class="card-title">À propos de Strat Studio</h2>' +
+        '<div class="card w95-about" role="dialog" aria-modal="true" aria-labelledby="about-titre">' +
+        '<h2 class="card-title" id="about-titre">À propos de Strat Studio</h2>' +
         '<div class="w95-about-body">' +
         '<svg class="w95-about-ico"><use href="/static/icons/win95.svg?v=7#w95-puzzle"></use></svg>' +
         '<div><b>Strat Studio pour Windows 95</b><br>Eirbot — Coupe de France de robotique<br><br>' +
         'Ce logiciel est fourni « tel quel ».<br>Le robot aussi.</div></div>' +
         '<div class="row"><button type="button" class="btn">OK</button></div></div>';
-    overlay.querySelector('button').addEventListener('click', function () { overlay.remove(); });
     document.body.appendChild(overlay);
+    var rendreFocus = piegerFocus(overlay, fermer);
+    function fermer() { overlay.remove(); rendreFocus(); }
+    overlay.querySelector('button').addEventListener('click', fermer);
     overlay.querySelector('button').focus();
 }
 

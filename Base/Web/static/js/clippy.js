@@ -95,6 +95,7 @@
     const FUNNY = ['ding', 'chord', 'tada', 'boing', 'pouet'];
 
     function play(name) {
+        if (document.documentElement.hasAttribute('data-confort')) return;
         try { SOUNDS[name](); } catch (e) { /* audio indisponible */ }
     }
 
@@ -121,8 +122,10 @@
         return document.documentElement.getAttribute('data-shell') === 'windows'
             && !document.body.classList.contains('robot-screen')
             && new URLSearchParams(location.search).get('mode') !== 'robot'
-            && !muted();
+            && !muted() && !document.documentElement.hasAttribute('data-confort') && !enMatch;
     }
+
+    let enMatch = false;   // pas de blagues pendant un match
 
     function muted() {
         try { return sessionStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
@@ -139,7 +142,7 @@
     <button type="button" class="clippy-shut">Ferme-la</button>
   </div>
 </div>
-<button type="button" class="clippy-body" title="Clippy">${SVG}</button>`;
+<button type="button" class="clippy-body" aria-label="Clippy : une blague" title="Clippy">${SVG}</button>`;
         document.body.appendChild(root);
         bubble = root.querySelector('.clippy-bubble');
         textEl = root.querySelector('.clippy-text');
@@ -229,6 +232,8 @@
         hookTux();
         sync();
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        document.addEventListener('stk:match', (e) => { enMatch = e.detail.enCours; sync(); });
+        document.addEventListener('stk:confort', sync);
         // Les navigateurs bloquent le son avant une première interaction
         document.addEventListener('pointerdown', () => { if (active()) audio(); }, { once: true });
     }

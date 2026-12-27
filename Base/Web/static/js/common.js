@@ -19,6 +19,7 @@ function setClass(el, v) {
 class SocketWrapper {
     constructor() {
         this.listeners = {};
+        this.tMessage = Date.now();   // dernier message reçu (securite.js : lien muet)
         this.connect();
 
         // Onglet en arrière-plan (téléphone verrouillé...) : on coupe le flux 10 Hz
@@ -38,6 +39,7 @@ class SocketWrapper {
         this.ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
 
         this.ws.onmessage = (event) => {
+            this.tMessage = Date.now();
             try {
                 const packet = JSON.parse(event.data);
                 const type = packet.type;
@@ -92,6 +94,14 @@ class SocketWrapper {
         this.ws.onerror = (err) => {
             console.error("WebSocket error:", err);
         };
+    }
+
+    // Connexion morte sans fermeture (Wi-Fi perdu) : on n'attend pas onclose
+    relancer() {
+        const mort = this.ws;
+        if (mort) { mort.onclose = mort.onmessage = mort.onerror = null; mort.close(); }
+        this.connect();
+        this.tMessage = Date.now();
     }
 
     on(event, callback) {
@@ -168,6 +178,9 @@ async function allerDepart() {
 
 function sendAction(act) {
     console.log("Envoi action :", act);
+    if (act === 'stop') { arreterRobot(); return; }      // répété jusqu'à confirmation (securite.js)
+    if (act === 'start' && !goPossible()) return;
+    if (act === 'start' || act === 'reset') annulerStop();
     fetch('/api/action/' + act, { method: 'POST' });  // erreurs affichées par le fetch ci-dessous
 }
 
@@ -178,6 +191,7 @@ function toast(msg, type) {
         document.dispatchEvent(new CustomEvent('stk:error', { detail: msg }));
         if (window.w95Alert && window.w95Alert(msg, 'error')) return;
     }
+    annoncer(msg, type === 'err' || type === 'alerte');
     let box = document.getElementById('toast-box');
     if (!box) {
         box = document.createElement('div');
@@ -188,8 +202,9 @@ function toast(msg, type) {
     el.className = 'toast toast-' + (type || 'info');
     el.textContent = msg;
     box.appendChild(el);
-    setTimeout(() => el.classList.add('toast-out'), 3500);
-    setTimeout(() => el.remove(), 4000);
+    const duree = type === 'alerte' ? 10000 : type === 'err' ? 6000 : 4000;
+    setTimeout(() => el.classList.add('toast-out'), duree - 500);
+    setTimeout(() => el.remove(), duree);
 }
 
 // Confirmation Oui / Non -> Promise<bool> : boîte Win95 en thème win95, confirm() du navigateur sinon
@@ -207,11 +222,11 @@ function askPin() {
         const overlay = document.createElement('div');
         overlay.className = 'pin-overlay';
         overlay.innerHTML = `
-            <form class="card pin-card">
-                <h2 class="card-title">Code PIN</h2>
+            <form class="card pin-card" role="dialog" aria-modal="true" aria-labelledby="pin-titre">
+                <h2 class="card-title" id="pin-titre">Code PIN</h2>
                 <p class="muted">Cette action est protégée.</p>
                 <input type="password" inputmode="numeric" autocomplete="current-password" class="pin-input" aria-label="Code PIN">
-                <div class="pin-error"></div>
+                <div class="pin-error" role="alert"></div>
                 <div class="row pin-actions">
                     <button type="button" class="btn btn-ghost pin-cancel">Annuler</button>
                     <button type="submit" class="btn btn-primary">Valider</button>
@@ -221,9 +236,9 @@ function askPin() {
         const form = overlay.querySelector('form');
         const input = overlay.querySelector('.pin-input');
         const error = overlay.querySelector('.pin-error');
-        const done = (ok) => { overlay.remove(); pinPrompt = null; resolve(ok); };
+        const rendreFocus = piegerFocus(form, () => done(false));
+        const done = (ok) => { overlay.remove(); rendreFocus(); pinPrompt = null; resolve(ok); };
         overlay.querySelector('.pin-cancel').addEventListener('click', () => done(false));
-        overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(false); });
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const r = await nativeFetch('/api/login', {
@@ -373,7 +388,7 @@ function updateSysInfoDisplay(rawVolt) {
         if (fv !== '--.-V') window.lastVolt = fv;
     }
     const v = window.lastVolt || '--.-V';
-    const html = `<span class="sys-info-item">Base: ${escapeHtml(baseIp)}</span><span class="sys-info-sep">|</span><span class="sys-info-item${window.robotOnline === false ? ' sys-info-offline' : ''}">Robot: ${window.robotOnline === false ? 'hors ligne' : escapeHtml(raspIp)}</span><span class="sys-info-sep">|</span><span class="sys-info-item sys-info-volt">${v}</span>`;
+    const html = `<span class="sys-info-item">Base: ${escapeHtml(baseIp)}</span><span class="sys-info-sep">|</span><span class="sys-info-item${window.robotOnline === false || window.robotFige ? ' sys-info-offline' : ''}">Robot: ${window.robotOnline === false ? 'hors ligne' : window.robotFige ? 'muet ' + window.robotFige + ' s' : escapeHtml(raspIp)}</span><span class="sys-info-sep">|</span><span class="sys-info-item sys-info-volt">${v}</span>`;
     if (html !== window._lastSysInfoHtml) {
         window._lastSysInfoHtml = html;
         sysInfoEl.innerHTML = html;

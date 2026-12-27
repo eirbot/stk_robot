@@ -37,7 +37,7 @@ html[data-theme="win95"] {
 
     --text: #000000;
     --text-muted: #404040;
-    --text-faint: #808080;
+    --text-faint: #505050;
     --brand: #ffffff;
     --btn-fg: #000000;
 
@@ -46,10 +46,10 @@ html[data-theme="win95"] {
     --orange: #c0c0c0;
     --blue: #000080;
     --yellow: #ffff00;
-    --success: #008000;
+    --success: #004d00;
     --success-strong: #008000;
     --warning: #808000;
-    --danger: #c00000;
+    --danger: #8b0000;
     --danger-strong: #c00000;
     --cyan: #000080;
     --timer: #00ff00;
@@ -64,6 +64,9 @@ html[data-theme="win95"] {
        Un autre Windows (XP...) redéfinit seulement ce bloc et quelques formes. */
     --win-face: #c0c0c0;
     --win-shade: #808080;
+    --win-go: #004d00;          /* >= 4,5 : 1 sur --win-face */
+    --win-danger: #8b0000;
+    --win-taskbar-h: 32px;
     --win-select: #000080;
     --win-title: linear-gradient(90deg, #000080, #1084d0);
     --win-banner: linear-gradient(0deg, #000080, #1084d0);
@@ -142,8 +145,8 @@ html[data-shell="windows"] .btn-nav {
     filter: none !important;
 }
 
-html[data-shell="windows"] .btn-success { color: #006400 !important; }
-html[data-shell="windows"] .btn-danger  { color: #a00000 !important; }
+html[data-shell="windows"] .btn-success { color: var(--win-go) !important; }
+html[data-shell="windows"] .btn-danger  { color: var(--win-danger) !important; }
 html[data-shell="windows"] .btn-team,
 html[data-shell="windows"] .team-box    { background: var(--team) !important; color: var(--team-text) !important; }
 html[data-shell="windows"] body.mode-BLEUE .team-box,
@@ -473,8 +476,9 @@ html[data-shell="windows"] .w95-tabs {
 }
 
 .w95-tab:focus-visible {
-    outline: 1px dotted #000;
-    outline-offset: -4px;
+    outline: 2px dotted #000;
+    outline-offset: -5px;
+    box-shadow: none;
 }
 
 html[data-shell="windows"] .w95-tabpanel {
@@ -499,7 +503,7 @@ html[data-shell="windows"] .w95-propsheet-buttons {
 
 .w95-propsheet-buttons button {
     min-width: 75px;
-    height: 23px;
+    min-height: 26px;
     background: var(--win-face);
     color: #000;
     font-size: 15px;
@@ -539,6 +543,7 @@ html[data-shell="windows"] .w95-menubar {
 .w95-mb-item > button {
     background: none;
     border: 1px solid transparent;
+    min-height: 24px;
     padding: 2px 8px;
     color: #000;
     font-size: 15px;
@@ -574,6 +579,7 @@ html[data-shell="windows"] .w95-menubar {
 .w95-mb-menu button {
     display: block;
     width: 100%;
+    min-height: 24px;
     padding: 4px 24px;
     background: none;
     border: 0;
@@ -584,7 +590,8 @@ html[data-shell="windows"] .w95-menubar {
     position: relative;
 }
 
-.w95-mb-menu button:hover {
+.w95-mb-menu button:hover,
+.w95-mb-menu button:focus {
     background: var(--win-select);
     color: #fff;
 }
@@ -614,6 +621,9 @@ html[data-shell="windows"] .w95-statusbar {
 }
 
 .w95-statusbar > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 1px 6px;
     border: 1px solid;
     border-color: var(--win-sunken-thin);
@@ -632,7 +642,7 @@ html[data-shell="windows"] .w95-statusbar {
 /* --- Boîtes de dialogue (MessageBox, win95.js) --- */
 .w95-msgbox-shield {
     position: fixed;
-    inset: 0;
+    inset: 0 0 var(--win-taskbar-h);   /* la barre des tâches, donc STOP, reste utilisable */
     z-index: 100020;
     background: transparent;
 }
@@ -641,6 +651,8 @@ html[data-shell="windows"] .w95-statusbar {
     position: absolute;
     min-width: 260px;
     max-width: min(480px, calc(100vw - 16px));
+    max-height: calc(100% - 8px);
+    overflow: auto;
     padding: 3px;
     background: var(--win-face);
     color: #000;
@@ -675,10 +687,11 @@ html[data-shell="windows"] .w95-statusbar {
 /* Bouton fermer : seul bouton de la barre d'une boîte de dialogue */
 .w95-msgbox-close {
     flex: none;
-    width: 16px;
-    height: 14px;
+    width: 24px;
+    height: 20px;
     padding: 0;
     border: 0;
+    background-position: center !important;
     background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='14' shape-rendering='crispEdges'><rect width='16' height='14' fill='%23000'/><rect width='15' height='13' fill='%23fff'/><rect x='1' y='1' width='14' height='12' fill='%23808080'/><rect x='1' y='1' width='13' height='11' fill='%23dfdfdf'/><rect x='2' y='2' width='12' height='10' fill='%23c0c0c0'/><path d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-2V9h-1V8H7v1H6v1H4V9h1V8h1V7h1V6H6V5H5V4H4z' fill='%23000'/></svg>") no-repeat;
     cursor: pointer;
 }
@@ -713,7 +726,7 @@ html[data-shell="windows"] .w95-statusbar {
 
 .w95-msgbox-buttons button {
     min-width: 75px;
-    height: 23px;
+    min-height: 26px;
     padding: 0 10px;
     background: var(--win-face);
     color: #000;
@@ -730,8 +743,8 @@ html[data-shell="windows"] .w95-statusbar {
 }
 
 .w95-msgbox-buttons button:focus {
-    outline: 1px dotted #000;
-    outline-offset: -5px;
+    outline: 2px dotted #000;
+    outline-offset: -6px;
 }
 
 .w95-msgbox-buttons button:active {
@@ -741,10 +754,10 @@ html[data-shell="windows"] .w95-statusbar {
 }
 
 /* --- Barre des tâches, menu Démarrer (win95.js) --- */
-body.w95-has-taskbar { padding-bottom: 34px; }
+body.w95-has-taskbar { padding-bottom: calc(var(--win-taskbar-h) + 2px); }
 body.w95-has-taskbar .header > .page-title { margin: 0 auto; }  /* infos système parties dans la barre */
-body.w95-has-taskbar .clippy { bottom: 44px; }
-body.w95-has-taskbar #toast-box { bottom: 48px; }
+body.w95-has-taskbar .clippy { bottom: calc(var(--win-taskbar-h) + 12px); }
+body.w95-has-taskbar #toast-box { bottom: calc(var(--win-taskbar-h) + 16px); }
 
 .w95-taskbar,
 .w95-taskbar *,
@@ -759,7 +772,7 @@ body.w95-has-taskbar #toast-box { bottom: 48px; }
     right: 0;
     bottom: 0;
     z-index: 100003;
-    height: 32px;
+    height: var(--win-taskbar-h);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -829,6 +842,7 @@ body.w95-has-taskbar #toast-box { bottom: 48px; }
 .w95-tasks {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
     display: flex;
     gap: 3px;
     padding-left: 4px;
@@ -953,14 +967,15 @@ html[data-shell="windows"] .w95-tray .sys-info-item {
     font: inherit;
 }
 
-html[data-shell="windows"] .w95-tray .sys-info-offline { color: #c00000 !important; font-weight: 700; }
+html[data-shell="windows"] .w95-tray .sys-info-offline { color: #8b0000 !important; font-weight: 700; }
 .w95-tray .sys-info-sep { color: var(--win-shade); }
 
 /* Menu Démarrer */
 .w95-menu {
     position: fixed;
     left: 2px;
-    bottom: 30px;
+    bottom: calc(var(--win-taskbar-h) - 2px);
+    max-height: calc(100dvh - var(--win-taskbar-h));
     z-index: 100004;
     display: flex;
     min-width: 210px;
@@ -1014,10 +1029,13 @@ html[data-shell="windows"] .w95-tray .sys-info-offline { color: #c00000 !importa
 .w95-menu button:hover,
 .w95-menu a:focus-visible,
 .w95-menu button:focus-visible,
+.w95-menu a:focus,
+.w95-menu button:focus,
 .w95-sub.is-open > button {
     background: var(--win-select);
     color: #fff;
     outline: none;
+    box-shadow: none;
 }
 
 .w95-menu a.is-current span { font-weight: 700; }
@@ -1086,8 +1104,6 @@ html[data-shell="windows"] ::-webkit-scrollbar-button:single-button {
 html[data-shell="windows"] ::-webkit-scrollbar-corner { background: var(--win-face); }
 
 @media (max-width: 600px) {
-    body.w95-has-taskbar .clippy { transform: scale(0.65); transform-origin: bottom right; right: 8px; }
-    .w95-task { flex: 0 0 auto; }
     .w95-task:not(.is-active) span { display: none; }
     .w95-tray .sys-info-item:first-child,
     .w95-tray .sys-info-item:first-child + .sys-info-sep,
@@ -1256,3 +1272,90 @@ html[data-shell="windows"] .tux-buttons button { min-width: 64px; padding: 3px 8
     .clippy, .clippy * { animation: none !important; }
 }
 
+/* =======================================================
+   Accessibilité et petits écrans
+   ======================================================= */
+
+/* Page affichée une fois construite (barres, menus, titres posés par win95.js) : rien ne « saute » au
+   chargement. Si un script manque, elle apparaît quand même au bout de 1,5 s. */
+html[data-shell="windows"]:not(.win-pret) body { visibility: hidden; animation: win-montrer 0s 1.5s forwards !important; }
+@keyframes win-montrer { to { visibility: visible; } }
+
+/* Focus : pointillés à l'intérieur du bouton, comme sous Windows, mais épais */
+html[data-shell="windows"] :focus-visible {
+    outline: 2px dotted #000;
+    outline-offset: -6px;
+}
+html[data-shell="windows"] :is(input, select, .ui-select-button, .mine-cell, .log-box, .charts-container, .virtual-key):focus-visible { outline: 2px solid var(--win-select); outline-offset: 1px; }
+html[data-shell="windows"] :is(.btn-team, .team-box, .btn-danger, .stop-global, .target-btn.active, .btn-preset.active):focus-visible { outline-color: #fff; }
+html[data-shell="windows"] .w95-msgbox-close:focus-visible { outline: 2px solid #fff; outline-offset: 0; }
+
+/* STOP : le seul bouton rouge plein */
+html[data-shell="windows"] .btn-danger[data-stop],
+html[data-shell="windows"] .stop-global {
+    background: #b00000 !important;
+    color: #fff !important;
+}
+html[data-shell="windows"] .btn-danger[data-stop] .w95-swap { display: none; }
+html[data-shell="windows"] .stop-global {
+    min-height: 0;
+    height: calc(var(--win-taskbar-h) - 6px);
+    padding: 0 12px;
+    border: 2px solid;
+    border-color: var(--win-raised);
+    border-radius: 0;
+    font-size: 15px;
+}
+html[data-shell="windows"] .stop-global:active { border-color: var(--win-pressed); }
+html[data-shell="windows"][data-stop="envoi"] .stop-global { background: #7a4a00 !important; }
+html[data-shell="windows"][data-stop="ok"] .stop-global { background: #00600a !important; }
+html[data-shell="windows"][data-stop="echec"] .stop-global { background: #000 !important; color: #ffe000 !important; }
+
+/* Boutons grisés, à la façon de Windows */
+html[data-shell="windows"] .btn:disabled { color: #5a5a5a !important; opacity: 1; cursor: default; }
+html[data-shell="windows"] .btn-team:disabled { background: var(--win-face) !important; }
+
+/* Robot muet : « (Ne répond pas) » dans la barre de titre */
+html[data-shell="windows"].robot-fige body:not(.robot-screen) .header > :is(.page-title, .brand)::after { content: '\00a0(Ne répond pas)'; }
+
+.w95-check { margin-left: auto; font-style: normal; visibility: hidden; }
+[aria-checked="true"] > .w95-check { visibility: visible; }
+.w95-balloon.is-urgent { border-width: 2px; border-color: #b00000; }
+html[data-shell="windows"] .w95-balloon .w95-balloon-x { width: 24px; height: 24px; }
+html[data-shell="windows"] input[type="range"] { min-height: 24px; }
+html[data-shell="windows"] :is(.clippy-actions, .tux-buttons) button { min-height: 24px; }
+
+html[data-shell="windows"] .btn,
+html[data-shell="windows"] :is(.ie-go, .regles-tabs a, .regles-tabs button, #ie-url) { min-height: 24px; }
+
+/* Doigt : cibles de 44 px */
+@media (pointer: coarse) {
+    html[data-shell="windows"] :is(.btn, .ui-select-button) { min-height: 44px; }
+    html[data-shell="windows"] { --win-taskbar-h: 48px; }
+    .w95-start, .w95-task { height: 40px; }
+    .w95-mb-item > button { min-height: 44px; padding: 2px 12px; }
+    .w95-mb-menu button, .w95-menu a, .w95-menu button { min-height: 44px; }
+    .w95-tab, .w95-msgbox-buttons button, .w95-propsheet-buttons button { min-height: 44px; }
+    .w95-msgbox-title { height: 36px; }
+    .w95-msgbox-close { width: 44px; height: 36px; }
+}
+
+/* Petit écran ou zoom 200 % : Clippy se range dans la barre de titre */
+@media (max-width: 700px), (max-height: 500px) {
+    body.w95-has-taskbar .clippy { top: 3px; right: 66px; bottom: auto; flex-direction: column-reverse; animation: none; }
+    .clippy-body { width: 20px; height: 28px; }
+    .clippy-bubble { margin: 6px 0 0; }
+    .clippy-bubble::after { display: none; }
+    .w95-tray { padding: 0 4px; }
+    .w95-tasks { min-width: 0; }
+}
+
+/* Mode confort (securite.js) : le zoom agrandit aussi les hauteurs plein écran */
+html[data-confort][data-shell="windows"] body.w95-app { height: calc(100dvh / 1.2); }
+html[data-confort][data-shell="windows"] { --win-shade: #404040; }
+
+/* Couleurs imposées par le système (contraste élevé) : reliefs dessinés par les bordures */
+@media (forced-colors: active) {
+    html[data-shell="windows"] :focus-visible { outline: 3px solid Highlight; }
+    .stop-global { border: 3px solid ButtonText !important; }
+}

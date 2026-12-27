@@ -152,10 +152,10 @@ html[data-shell="windows"] .wu-item {
 html[data-shell="windows"] .wu-item-title { color: var(--win-select); }
 html[data-shell="windows"] .wu-item-desc { color: #000; }
 html[data-shell="windows"] .wu-level { border-radius: 0; }
-html[data-shell="windows"] .wu-level-critique { background: #c00000; }
+html[data-shell="windows"] .wu-level-critique { background: #b00000; }
 html[data-shell="windows"] .wu-level-recommandee { background: var(--win-select); }
 html[data-shell="windows"] .wu-note { border-radius: 0; border: 1px solid #000; background: #ffffcc; }
-html[data-shell="windows"] .wu-uptodate { color: #008000; }
+html[data-shell="windows"] .wu-uptodate { color: var(--win-go); }
 
 html[data-shell="windows"] .wu-bar {
     border-radius: 0;

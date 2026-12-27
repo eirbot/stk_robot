@@ -8,10 +8,13 @@
     <script src="/static/js/theme.js"></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <link rel="stylesheet" href="/static/css/media.css">
 
     <script src="/static/js/common.js" defer></script>
+    <script src="/static/js/securite.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
@@ -34,7 +37,7 @@
         <div class="media-container" id="tab-audio">
             <div class="panel-left card">
                 <div class="panel-header">
-                    <h3 class="card-title">Fichiers Audio</h3>
+                    <h2 class="card-title">Fichiers Audio</h2>
                     <small class="muted">Glisser-déposer pour uploader</small>
                 </div>
                 <div id="file-list" class="file-list">
@@ -44,7 +47,7 @@
 
             <div class="panel-right">
                 <div class="player-box card">
-                    <h3 class="card-title">Lecteur</h3>
+                    <h2 class="card-title">Lecteur</h2>
                     <div class="now-playing" id="now-playing-text">Aucune lecture</div>
                     <!-- Lecteur multimédia : remplace le lecteur natif en thème Windows 95 -->
                     <div class="wmp">
@@ -79,12 +82,12 @@
                         <label class="field-label">
                             Volume Robot : <span id="volValue">50</span>%
                         </label>
-                        <input type="range" min="0" max="100" value="50" step="1" oninput="changeVolume(this.value)">
+                        <input type="range" aria-label="Volume du robot" min="0" max="100" value="50" step="1" oninput="changeVolume(this.value)">
                     </div>
                 </div>
 
                 <div class="config-box card">
-                    <h3 class="card-title">Assignations Robot</h3>
+                    <h2 class="card-title">Assignations Robot</h2>
                     <div class="assign-row"><span>INTRO :</span> <span id="assign-intro" class="assign-val">...</span>
                     </div>
                     <div class="assign-row"><span>MATCH :</span> <span id="assign-match_loop"
@@ -99,7 +102,7 @@
         <div class="media-container" id="tab-leds" style="display:none;">
             <div class="panel-left panel-leds">
                 <div class="led-strip-container card">
-                    <h3 class="card-title">VUE BANDEAU (60 LEDs) — <a href="/led_studio" class="studio-link">Ouvrir le studio avancé</a></h3>
+                    <h2 class="card-title">VUE BANDEAU (60 LEDs) — <a href="/led_studio" class="studio-link">Ouvrir le studio avancé</a></h2>
                     <div class="led-toolbar">
                         <button class="btn btn-sm" onclick="clearPixels()"><svg class="icon"><use href="/static/icons/sprite.svg#i-power"></use></svg> Tout Éteindre</button>
                         <button class="btn btn-sm" onclick="fillPixels()"><svg class="icon"><use href="/static/icons/sprite.svg#i-paintbrush"></use></svg> Remplir Tout</button>
@@ -112,13 +115,13 @@
 
             <div class="panel-right">
                 <div class="led-box card">
-                    <h3 class="card-title">Palette & Contrôles</h3>
+                    <h2 class="card-title">Palette & Contrôles</h2>
 
                     <div class="led-controls-grid">
                         <div class="led-section">
                             <label class="field-label">Couleur Active (Cliquer pour peindre)</label>
                             <div class="color-picker-wrapper">
-                                <input type="color" id="led-color-picker" value="#ff0000"
+                                <input type="color" id="led-color-picker" aria-label="Couleur" value="#ff0000"
                                     oninput="setLedColor(this.value, false)">
                             </div>
                         </div>

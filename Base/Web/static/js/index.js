@@ -66,7 +66,7 @@ window.socket.on('state_update', (state) => {
     // --- 6. TIRETTE ---
     const tirDiv = document.getElementById('tirette-status');
     if (tirDiv) {
-        const tir = state.tirette ?? false;
+        const tir = state.telemetry?.tirette ?? state.tirette ?? false;
         if (tir === 'ARMED' || tir === true) {
             setText(tirDiv, 'ARMÉE (PRÊT)');
             setClass(tirDiv, 'tirette-box status-armed');
@@ -79,30 +79,17 @@ window.socket.on('state_update', (state) => {
         }
     }
 
-    // --- 7. BOUTONS MATCH ---
+    // --- 7. BOUTONS MATCH --- STOP ne bouge jamais ; GO <-> RESET selon l'état, GO grisé pendant le match
     const btnStart = document.getElementById('btn-start');
-    const btnStop = document.getElementById('btn-stop');
     const btnReset = document.getElementById('btn-reset');
-
-    if (btnStart && btnStop && btnReset) {
-        const running = state.match_running ?? (state.fsm_state === 'MATCH');
-        const finished = state.match_finished ?? (state.fsm_state === 'FINISHED');
-
+    if (btnStart && btnReset) {
+        const running = !!state.match_running;
+        const reset = !running && (!!state.match_finished || state.fsm_state === 'STOPPED' || state.fsm_state === 'FINISHED');
+        btnStart.classList.toggle('hidden', reset);
+        btnReset.classList.toggle('hidden', !reset);
+        btnStart.disabled = running;
         const btnDepart = document.getElementById('btn-depart');
-        if (btnDepart) btnDepart.classList.toggle('hidden', running || finished);
-        if (finished) {
-            btnStart.classList.add('hidden');
-            btnStop.classList.add('hidden');
-            btnReset.classList.remove('hidden');
-        } else if (running) {
-            btnStart.classList.add('hidden');
-            btnStop.classList.remove('hidden');
-            btnReset.classList.add('hidden');
-        } else {
-            btnStart.classList.remove('hidden');
-            btnStop.classList.add('hidden');
-            btnReset.classList.add('hidden');
-        }
+        if (btnDepart) btnDepart.disabled = running || reset;
     }
 
     // --- 8. Infos Système & Stratégie (Haut de l'écran en mode Robot) ---

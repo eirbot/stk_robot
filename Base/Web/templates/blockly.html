@@ -8,6 +8,7 @@
     <script src="/static/js/theme.js"></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <link rel="stylesheet" href="/static/css/blockly.css">
     <link rel="stylesheet" href="/static/css/win95-icons.css">
 
@@ -19,14 +20,14 @@
 
 <body>
 
-    <div class="header">
+    <header class="header">
         <a href="/" class="btn-back"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left"></use></svg> Accueil</a>
-        <div class="page-title"><span class="w95-hide">STRAT STUDIO</span><span class="w95-only"><span class="doc-name">nouvelle_strat</span> - Strat Studio</span></div>
+        <h1 class="page-title"><span class="w95-hide">STRAT STUDIO</span><span class="w95-only"><span class="doc-name">nouvelle_strat</span> - Strat Studio</span></h1>
         <div class="sys-info" id="sys-info">...</div>
-    </div>
+    </header>
 
     <!-- Barre de menus façon Windows 95 (thème win95 seulement, actions dans blockly.js) -->
-    <nav class="w95-menubar w95-only" id="w95Menubar">
+    <div class="w95-menubar w95-only" id="w95Menubar">
         <div class="w95-mb-item">
             <button type="button"><u>F</u>ichier</button>
             <div class="w95-mb-menu">
@@ -65,11 +66,11 @@
                 <button type="button" data-action="about">À propos de Strat Studio</button>
             </div>
         </div>
-    </nav>
+    </div>
 
-    <div id="controls" class="studio-toolbar">
+    <div id="controls" class="studio-toolbar" role="region" aria-label="Outils">
         <div class="toolbar-group">
-            <select id="stratSelect" class="strat-select">
+            <select id="stratSelect" aria-label="Stratégie à ouvrir" class="strat-select">
                 <option value="" disabled selected>Choisir...</option>
             </select>
             <button id="loadBtn" class="btn btn-sm btn-primary"><svg class="icon"><use href="/static/icons/sprite.svg#i-folder-open"></use></svg> Charger</button>
@@ -88,14 +89,14 @@
         <div class="toolbar-sep"></div>
 
         <div class="toolbar-group">
-            <input type="text" id="filename" placeholder="Nom de la strat" value="nouvelle_strat">
+            <input type="text" id="filename" aria-label="Nom de la stratégie" placeholder="Nom de la strat" value="nouvelle_strat">
             <button id="saveBtn" class="btn btn-sm btn-success"><svg class="icon"><use href="/static/icons/sprite.svg#i-save"></use></svg> Sauvegarder</button>
         </div>
 
         <div id="status"></div>
     </div>
 
-    <div id="main-container">
+    <main id="main-container">
         <div id="blocklyArea">
             <div class="card-title w95-only w95-winbar">Éditeur - <span class="doc-name">nouvelle_strat</span></div>
             <div id="blocklyDiv"></div>
@@ -103,15 +104,15 @@
         <div id="simuArea">
             <div class="card-title w95-only w95-winbar">Simulation (3000 x 2000 mm)</div>
             <h4 class="simu-title w95-hide">Simulation (3000x2000 mm)</h4>
-            <canvas id="simCanvas" width="600" height="400"></canvas>
+            <canvas id="simCanvas" role="img" aria-label="Aperçu du trajet" width="600" height="400"></canvas>
             <div class="card-title w95-only w95-winbar w95-dos-bar">Invite MS-DOS - Console</div>
-            <div id="simConsole" class="log-box">
+            <div id="simConsole" class="log-box" tabindex="0" role="log" aria-label="Console de simulation">
                 > Console de simulation prête...
             </div>
         </div>
-    </div>
+    </main>
 
-    <div class="w95-statusbar w95-only">
+    <div class="w95-statusbar w95-only" role="region" aria-label="Barre d'état">
         <span id="sbMsg">Prêt</span>
         <span id="sbBlocks">0 bloc</span>
         <span id="sbTeam">Équipe bleue</span>
@@ -152,10 +153,12 @@
         </category>
     </xml>
 
-    <img id="imgTable" src="/static/img/table_2027.jpg" style="display: none;">
+    <img id="imgTable" alt="" src="/static/img/table_2027.jpg" style="display: none;">
 
     <script src="/static/js/common.js"></script>
+    <script src="/static/js/securite.js"></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>

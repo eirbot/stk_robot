@@ -1,4 +1,4 @@
-// Confirmation : askConfirm() de common.js (pas chargé ici) -> boîte Win95 ou confirm() du navigateur
+// Confirmation : askConfirm() de common.js -> boîte Win95 ou confirm() du navigateur
 const ask = window.askConfirm
     || ((text) => (window.w95Confirm && window.w95Confirm(text)) || Promise.resolve(window.confirm(text)));
 
@@ -23,6 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const stepTransition = document.getElementById("stepTransition");
     const animSelect = document.getElementById("animSelect");
     const modal = document.getElementById("saveModal");
+    let rendreFocus = null;
+    const fermerModal = () => { modal.classList.remove("show"); if (rendreFocus) { rendreFocus(); rendreFocus = null; } };
     const animNameInput = document.getElementById("animNameInput");
 
     const chkLoop = document.getElementById("chkLoop");
@@ -267,6 +269,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         animNameInput.value = currentAnimName || "";
         modal.classList.add("show");
+        rendreFocus = piegerFocus(modal, fermerModal);
+        animNameInput.focus();
     });
 
     document.getElementById("btnConfirmSave").addEventListener("click", async () => {
@@ -282,13 +286,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(animations)
             });
-            modal.classList.remove("show");
+            fermerModal();
             updateAnimSelect();
             alert("Sauvegardé !");
         } catch (e) { alert("Erreur sauvegarde"); }
     });
 
-    document.getElementById("btnCancelSave").addEventListener("click", () => modal.classList.remove("show"));
+    document.getElementById("btnCancelSave").addEventListener("click", fermerModal);
 
     document.getElementById("btnDelete").addEventListener("click", async () => {
         if (!currentAnimName) return;

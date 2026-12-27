@@ -7,6 +7,18 @@
 let gamepadIndex = null;
 let lastGamepadButtons = {};
 let isGamepadModalOpen = false;
+let manettePrete = false;     // sticks vus au neutre une fois : un axe au repos à -1 (gâchette) ne conduit jamais
+
+function manetteAuNeutre() {
+    const gp = gamepadIndex !== null && navigator.getGamepads ? navigator.getGamepads()[gamepadIndex] : null;
+    return !gp || !manettePrete || [0, 1, 2].every(i => Math.abs(gp.axes[i] || 0) <= 0.15);
+}
+
+// Manette perdue (pile, Bluetooth, câble) : sans cela la page renverrait sa dernière vitesse sans fin
+function manettePerdue() {
+    manettePrete = false;
+    if (sourceConsigne === 'manette') verrouiller();
+}
 
 function initGamepad() {
     window.addEventListener("gamepadconnected", (e) => {
@@ -20,6 +32,7 @@ function initGamepad() {
         console.log(`Manette déconnectée : ${e.gamepad.id}`);
         if (gamepadIndex === e.gamepad.index) {
             gamepadIndex = null;
+            manettePerdue();
             updateGamepadBadge(false);
             showActuatorFeedback("Manette déconnectée");
         }
@@ -68,8 +81,10 @@ function updateGamepadInput() {
     }
 
     if (!gp) {
+        if (manettePrete) manettePerdue();
         return;
     }
+    if (!manettePrete) manettePrete = [0, 1, 2].every(i => Math.abs(gp.axes[i] || 0) <= 0.15);
 
     // --- 1. LECTURE DES STICKS (DÉPLACEMENT) ---
     // Axe 0 : Stick G Horizontal (-1 gauche, +1 droite)
@@ -96,7 +111,8 @@ function updateGamepadInput() {
     const isUsingGamepadStick = (normY !== 0 || normX !== 0);
     const isKeyboardActive = (keysDown.up || keysDown.down || keysDown.left || keysDown.right);
 
-    if (isUsingGamepadStick || (!isKeyboardActive && !isDragging && (currentVx !== 0 || currentVtheta !== 0))) {
+    if (manettePrete && !verrouNeutre && (isUsingGamepadStick || (!isKeyboardActive && !isDragging && (currentVx !== 0 || currentVtheta !== 0)))) {
+        sourceConsigne = isUsingGamepadStick ? 'manette' : null;
         currentVx = Math.round(normY * linearMax);
         currentVtheta = Math.round(-normX * angularMax);
 
@@ -214,14 +230,18 @@ function updateGamepadModalVisualizer(normY, normX, buttons) {
     }
 }
 
+let rendreFocusManette = null;
 function toggleGamepadModal() {
     const modal = document.getElementById('gamepad-modal');
     if (!modal) return;
     isGamepadModalOpen = !isGamepadModalOpen;
     if (isGamepadModalOpen) {
         modal.classList.remove('hidden');
+        rendreFocusManette = piegerFocus(modal, toggleGamepadModal);
+        modal.querySelector('.btn-modal-close').focus();
     } else {
         modal.classList.add('hidden');
+        if (rendreFocusManette) rendreFocusManette();
     }
 }
 

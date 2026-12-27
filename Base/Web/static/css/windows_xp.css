@@ -1,0 +1,116 @@
+/* =======================================================
+   THÈME « Windows XP » : ébauche (?theme=winxp, absent des menus : theme.js, ESSAIS)
+   Comportement, mise en page et accessibilité viennent de win95.js / menus.js / windows.css
+   (data-shell="windows"). Ici : couleurs, reliefs, arrondis. Voir docu/THEMES.md.
+   ======================================================= */
+html[data-theme="winxp"] {
+    --win-face: #ece9d8;
+    --win-shade: #aca899;
+    --win-go: #1b5e00;
+    --win-danger: #a00000;
+    --win-select: #1c4fb4;
+    --win-title: linear-gradient(180deg, #2a7bf0 0, #0b55dd 12%, #0a50d6 80%, #0a3fae 100%);
+    --win-banner: linear-gradient(0deg, #0a3fae, #2a7bf0);
+    --win-raised: #7f9db9 #003c74 #003c74 #7f9db9;
+    --win-raised-shadow: inset 0 1px #fff, inset 0 -2px 3px rgba(0, 0, 0, .12);
+    --win-pressed: #003c74;
+    --win-frame: #0831d9;
+    --win-frame-shadow: none;
+    --win-sunken: #7f9db9;
+    --win-sunken-shadow: none;
+    --win-sunken-thin: #d0ccb9;
+    --win-taskbar-h: 34px;
+
+    --card-title-color: #fff;
+    --header-text: #fff;
+    --chip-text: #000;
+    --chip-muted: #404040;
+    --font: Tahoma, 'DejaVu Sans', Verdana, sans-serif;
+    --font-mono: 'Lucida Console', 'DejaVu Sans Mono', monospace;
+    --font-display: 'Trebuchet MS', Tahoma, 'DejaVu Sans', sans-serif;
+    --font-weight-title: 700;
+    --display-spacing: 0;
+    --page-bg: #3a6ea5;
+    --page-bg-flat: #3a6ea5;
+    --header-bg: var(--win-title);
+    --surface: #ece9d8;
+    --surface-2: #ece9d8;
+    --surface-3: #f5f4ea;
+    --chip-bg: #fff;
+    --border: #7f9db9;
+    --border-strong: #7f9db9;
+    --line: #7f9db9;
+    --line-w: 1px;
+    --ink: transparent;
+    --depth: 0px;
+    --press: 0px;
+    --panel-highlight: inset 0 0 0 0 transparent;
+    --soft-shadow: 0 0 0 transparent;
+    --gloss: none;
+    --gloss-soft: none;
+    --text-stroke: 0px;
+    --btn-text-shadow: none;
+    --checker-opacity: 0;
+    --text: #000;
+    --text-muted: #404040;
+    --text-faint: #505050;
+    --brand: #fff;
+    --btn-fg: #000;
+    --accent: #1c4fb4;
+    --accent-text: #fff;
+    --orange: #ece9d8;
+    --blue: #1c4fb4;
+    --yellow: #ffff00;
+    --success: #1b5e00;
+    --success-strong: #1b7a00;
+    --warning: #ffcc33;
+    --danger: #a00000;
+    --danger-strong: #c00000;
+    --cyan: #1c4fb4;
+    --timer: #7dff5a;
+    --radius: 6px;
+    --radius-sm: 3px;
+}
+
+/* Fond d'écran derrière le match : vraie image si elle est là (locale), sinon la colline dessinée */
+html[data-theme="winxp"] body.w95-app .home {
+    max-width: none;
+    background: url('/static/img/xp/bliss.jpg') center / cover, url('/static/img/xp/colline.svg') center bottom / cover;
+}
+html[data-theme="winxp"] body.w95-app .home > section { max-width: 100%; }
+html[data-theme="winxp"] body.w95-app .home .card:not(.pin-card):not(.w95-about) { background: var(--win-face) !important; }
+
+html[data-theme="winxp"] :is(.btn, .btn-nav, .btn-video-action):not(.btn-team):not([data-stop]) { background: linear-gradient(#fff, #ecebe5 85%, #d8d0c4) !important; }
+html[data-theme="winxp"] :is(.btn, .team-box, .dashboard, .explorer, .ui-select-button, .w95-msgbox-buttons button, .w95-propsheet-buttons button) { border-radius: 3px !important; border-width: 1px !important; }
+html[data-theme="winxp"] body.w95-app .card:not(.pin-card):not(.w95-about) { border: 1px solid #d0d0bf !important; box-shadow: none !important; border-radius: 4px !important; }
+html[data-theme="winxp"] body.w95-app .card:not(.pin-card):not(.w95-about) .card-title { color: #0046d5 !important; border-radius: 3px; }
+
+/* Barre des tâches */
+html[data-theme="winxp"] .w95-taskbar {
+    padding-left: 0;
+    background: linear-gradient(#3f8cf3 0, #245edb 10%, #245edb 85%, #1941a5 100%);
+    border-top-color: #1f52c4;
+    box-shadow: none;
+    color: #fff;
+}
+html[data-theme="winxp"] .w95-start {
+    height: 100%;
+    padding: 0 18px 0 10px;
+    border: 0;
+    border-radius: 0 12px 12px 0;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, .45), inset -2px -2px 5px rgba(0, 0, 0, .35);
+    background: #2f7f2f;
+    color: #fff;
+    font: italic 700 17px 'Trebuchet MS', var(--font);
+}
+html[data-theme="winxp"] .w95-start.is-pressed { background: #205c20; }
+html[data-theme="winxp"] .w95-tasks { border: 0; box-shadow: none; }
+html[data-theme="winxp"] .w95-task { border: 0; border-radius: 3px; background: #1a48b8; color: #fff; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, .4); }
+html[data-theme="winxp"] .w95-tray { height: 100%; border: 0; border-left: 1px solid #0f3f97; background: #0a63b8; }
+html[data-theme="winxp"] .w95-tray :is(.sys-info, .sys-info-item, .sys-info-volt) { color: #fff; }
+html[data-theme="winxp"] .w95-tray .sys-info-offline { color: #ffe000 !important; }
+html[data-theme="winxp"] .stop-global { border-radius: 4px; border-color: #fff; }
+html[data-theme="winxp"] :is(.w95-start, .w95-task):focus-visible { outline-color: #fff; }
+html[data-theme="winxp"] :is(.w95-menu, .w95-mb-menu, .w95-submenu) { background: #fff; border-width: 1px; }
+html[data-theme="winxp"] .w95-msgbox { border-width: 3px; border-radius: 8px 8px 0 0; }
+html[data-theme="winxp"] .w95-msgbox-title { height: 28px; }

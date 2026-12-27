@@ -134,11 +134,7 @@ window.socket.on('state_update', (state) => {
         if (livePosX && state.telemetry.x != null) setText(livePosX, Math.round(state.telemetry.x));
         if (livePosY && state.telemetry.y != null) setText(livePosY, Math.round(state.telemetry.y));
         if (livePosTheta && state.telemetry.theta != null) {
-            let deg = state.telemetry.theta;
-            if (Math.abs(deg) <= Math.PI * 2.1) {
-                deg = deg * 180 / Math.PI;
-            }
-            setText(livePosTheta, Number(deg).toFixed(1));
+            setText(livePosTheta, Number(state.telemetry.theta).toFixed(1));   // déjà en degrés
         }
     }
 });

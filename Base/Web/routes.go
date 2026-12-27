@@ -63,12 +63,12 @@ func setupRoutes(app *fiber.App) {
 	app.Use("/api", authMiddleware)
 	setupAuthRoutes(app)
 
-	// Services de fichiers statiques pour l'IHM avec mise en cache et compression
+	// Fichiers statiques : cache long quand l'adresse porte l'empreinte du contenu (assets.go)
+	app.Use("/static", cacheStatique(webDir))
 	app.Static("/static", filepath.Join(webDir, "static"), fiber.Static{
 		Compress:      true,
 		ByteRange:     true,
 		Browse:        false,
-		MaxAge:        0, // Rechargement instantané des fichiers CSS/JS à chaque modification
 		CacheDuration: 1 * time.Second,
 	})
 
@@ -78,10 +78,15 @@ func setupRoutes(app *fiber.App) {
 		app.Static("/models", dir, fiber.Static{MaxAge: 3600})
 	}
 
-	// Pages HTML avec en-têtes anti-blocage et revalidation
+	// Pages HTML : jamais gardées sans vérifier, liens /static/ complétés de leur empreinte
 	sendPage := func(c *fiber.Ctx, relPath string) error {
+		html, err := os.ReadFile(filepath.Join(webDir, relPath))
+		if err != nil {
+			return c.SendStatus(fiber.StatusNotFound)
+		}
 		c.Set("Cache-Control", "no-cache, must-revalidate")
-		return c.SendFile(filepath.Join(webDir, relPath))
+		c.Type("html", "utf-8")
+		return c.Send(ajouterEmpreintes(html, webDir))
 	}
 
 	// Pas d'icône d'onglet : 204 plutôt qu'un 404 dans la console du navigateur
@@ -154,7 +159,8 @@ func setupRoutes(app *fiber.App) {
 		default:
 			return c.Status(400).JSON(fiber.Map{"status": "error", "msg": "Action inconnue : " + act})
 		}
-		if !robotIsOnline() {
+		// STOP part toujours : la base peut croire le robot absent alors que la voie descendante marche
+		if act != "stop" && !robotIsOnline() {
 			return c.Status(503).JSON(fiber.Map{"status": "error", "msg": "Robot hors ligne : action impossible"})
 		}
 		envoyerAuRobot("action", act)

@@ -13,8 +13,8 @@ function initWebSocketEvents() {
     setInterval(() => {
         if (window.socket.ws && window.socket.ws.readyState === WebSocket.OPEN) {
             if (connBadge) {
-                setText(connBadge, "CONNECTÉ (20Hz)");
-                setClass(connBadge, "badge-conn connected");
+                setText(connBadge, window.robotFige ? `ROBOT MUET (${window.robotFige} s)` : "CONNECTÉ (20Hz)");
+                setClass(connBadge, window.robotFige ? "badge-conn disconnected" : "badge-conn connected");
             }
         } else {
             if (connBadge) {
@@ -46,7 +46,11 @@ function initWebSocketEvents() {
             const obsType = state.obstacle_type !== undefined ? state.obstacle_type : (state.telemetry?.obstacle_type || 0);
             const obsDet = state.obstacle_detected || (obsType > 0);
 
-            if (obsType === 1) {
+            const mode = (state.config || window.localConfig || {}).lidar_mode;
+            if (mode === 'OFF') {
+                setIconText(badgeLidar, "triangle-alert", "DÉSACTIVÉ");
+                setClass(badgeLidar, "badge-status status-alert");
+            } else if (obsType === 1) {
                 setIconText(badgeLidar, "circle-stop", "ARRÊT CRITIQUE");
                 setClass(badgeLidar, "badge-status status-stop");
             } else if (obsType === 2) {
@@ -62,11 +66,6 @@ function initWebSocketEvents() {
                 setIconText(badgeLidar, null, "LIBRE");
                 setClass(badgeLidar, "badge-status status-free");
             }
-        }
-
-        // Équipe
-        if (state.team) {
-            setClass(document.body, `mode-${state.team}`);
         }
     });
 }

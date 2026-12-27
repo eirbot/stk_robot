@@ -16,7 +16,7 @@ let isDragging = false;
 let joystickCenter = { x: 0, y: 0 };
 let maxRadius = 90;
 
-const ecartRoues = 339.3; // mm, comme le firmware (ESP/src/motors/config.h : WHEEL_BASE_MM)
+const ecartRoues = 350.3; // mm, comme le firmware (ESP/src/motors/config.h : WHEEL_BASE_MM)
 
 // État du clavier
 const keysDown = {
@@ -25,6 +25,22 @@ const keysDown = {
     left: false,
     right: false
 };
+
+// Verrou : après un STOP, une perte de focus ou un changement de cible, toute commande est ignorée tant
+// que clavier, stick et manette ne sont pas TOUS revenus au neutre. Sans lui, une touche encore tenue
+// relançait le robot juste après le STOP.
+let verrouNeutre = false;
+const touchesTenues = new Set();   // touches de déplacement physiquement enfoncées (e.code)
+let sourceConsigne = null;         // 'manette' : à remettre à zéro si elle se débranche
+
+function verrouiller() {
+    verrouNeutre = true;
+    sendZeroSpeed();
+}
+
+function essayerDeverrouiller() {
+    if (verrouNeutre && !touchesTenues.size && !isDragging && manetteAuNeutre()) verrouNeutre = false;
+}
 
 // État de ciblage : 'robot', 'arm_1', 'arm_2', 'arm_3', 'arm_4'
 let currentTarget = 'robot';
@@ -36,7 +52,7 @@ let armControlDebounceX = false;
 let sendInterval = null;
 let lastSentVx = null;
 let lastSentVtheta = null;
-let zeroSendCount = 0;
+let zeroSendCount = 3;   // rien à annuler à l'ouverture de la page (un GoTo peut être en cours)
 
 document.addEventListener('DOMContentLoaded', () => {
     initJoystick();

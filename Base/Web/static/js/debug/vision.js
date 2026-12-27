@@ -224,9 +224,6 @@ function updateZenithaleTelemetryUI(data) {
     const zenPosTheta = document.getElementById('zen-pos-theta');
     const zenTableStatus = document.getElementById('zen-table-status');
     const zenTagsList = document.getElementById('zen-tags-list');
-    const livePosX = document.getElementById('live-pos-x');
-    const livePosY = document.getElementById('live-pos-y');
-    const livePosTheta = document.getElementById('live-pos-theta');
 
     if (!data) {
         if (zenRobotStatus) {
@@ -270,15 +267,10 @@ function updateZenithaleTelemetryUI(data) {
     }
 
     if (zenTableStatus) {
-        if (data.homography_ready) {
-            zenTableStatus.innerText = 'CALIBRÉE (4/4)';
-            zenTableStatus.className = 'telemetry-subval ready';
-        } else {
-            const tableTags = [10, 11, 12, 13];
-            const nbTags = (data.detected_ids || []).filter(id => tableTags.includes(id)).length;
-            zenTableStatus.innerText = `ATTENTE (${nbTags}/4)`;
-            zenTableStatus.className = 'telemetry-subval';
-        }
+        // Tags du vinyle 2027 : 20 à 23 (Base/Vision/pose_table.py)
+        const nbTags = (data.detected_ids || []).filter(id => id >= 20 && id <= 23).length;
+        zenTableStatus.innerText = `${nbTags >= 4 ? 'CALIBRÉE' : nbTags ? 'PARTIELLE' : 'ATTENTE'} (${nbTags}/4)`;
+        zenTableStatus.className = 'telemetry-subval' + (nbTags >= 4 ? ' ready' : '');
     }
 
     if (zenTagsList) {
@@ -287,13 +279,6 @@ function updateZenithaleTelemetryUI(data) {
         } else {
             zenTagsList.innerText = 'Aucun';
         }
-    }
-
-    // Mise à jour de la carte odométrie avec la vision en temps réel si détecté
-    if (data.robot_detected) {
-        if (livePosX) livePosX.innerText = Math.round(data.robot_x);
-        if (livePosY) livePosY.innerText = Math.round(data.robot_y);
-        if (livePosTheta) livePosTheta.innerText = Number(data.robot_theta_deg).toFixed(1);
     }
 }
 

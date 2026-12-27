@@ -121,8 +121,8 @@ function setControlTarget(target) {
         highlightActuatorCard(armId);
     }
 
-    // Sécurité : couper la vitesse robot immédiatement
-    sendCmdVel(0, 0);
+    // Sécurité : vitesse coupée, et la commande tenue ne passe pas à la nouvelle cible
+    verrouiller();
 }
 
 function cycleControlTarget(direction) {

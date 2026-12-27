@@ -682,3 +682,18 @@ html[data-shell="windows"] .explorer-status span {
 /* Check-list avant match (static/js/checklist.js) */
 .checklist-home { width: 100%; max-width: 520px; align-self: center; }
 body.robot-screen .checklist-home { width: 92vw; max-width: none; font-size: 2.8vh; }
+
+/* STOP toujours présent, GO/RESET en dessous (index.js) */
+.actions-card .btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Windows : le panneau du match garde sa hauteur (chrono, équipe et position étaient coupés sur téléphone) */
+html[data-shell="windows"] .home { align-content: start; grid-auto-rows: max-content; }
+html[data-shell="windows"] .dashboard { min-height: max-content; }
+@media (min-width: 901px) {
+    html[data-shell="windows"] .home { grid-auto-rows: minmax(min-content, 1fr); align-content: stretch; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+    html[data-shell="windows"] body:not(.robot-screen) .home { padding-top: 12px; }
+    html[data-shell="windows"] body:not(.robot-screen) .dashboard { padding-block: 12px; gap: 10px; }
+    html[data-shell="windows"] body:not(.robot-screen) .timer-box { font-size: clamp(4rem, 22vw, 7rem); }
+}

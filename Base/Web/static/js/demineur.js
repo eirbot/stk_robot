@@ -61,7 +61,11 @@ function mineNew(level) {
 
     const grid = document.getElementById('mine-grid');
     grid.style.setProperty('--cols', L.cols);
-    grid.innerHTML = mine.cells.map((_, i) => `<div class="mine-cell" role="gridcell" data-i="${i}"></div>`).join('');
+    grid.innerHTML = Array.from({ length: L.rows }, (_, r) => '<div class="mine-row" role="row">' +
+        Array.from({ length: L.cols }, (_, c) => {
+            const i = r * L.cols + c;
+            return `<div class="mine-cell" role="gridcell" data-i="${i}" tabindex="${i ? -1 : 0}" aria-label="${r + 1}, ${c + 1} : cachée"></div>`;
+        }).join('') + '</div>').join('');
     document.querySelectorAll('#mine-levels [data-level]').forEach(b => b.classList.toggle('btn-primary', b.dataset.level === mine.level));
     setFace('smile');
     updateCounters();
@@ -118,6 +122,8 @@ function drawCell(i) {
     } else if (c.flag) {
         el.innerHTML = W95('flag');
     }
+    const quoi = c.open ? (c.mine ? 'mine' : c.n ? String(c.n) : 'vide') : c.flag ? 'drapeau' : 'cachée';
+    el.setAttribute('aria-label', `${Math.floor(i / mine.cols) + 1}, ${i % mine.cols + 1} : ${quoi}`);
 }
 
 // Découverte en vague à partir d'une case sans mine voisine
@@ -212,6 +218,25 @@ function setFlagMode(on) {
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('mine-grid');
     let press = null;  // { i, timer, long }
+
+    // Clavier : flèches, Entrée ou Espace = découvrir, D = drapeau
+    grid.addEventListener('keydown', (e) => {
+        const el = e.target.closest('.mine-cell');
+        if (!el) return;
+        const i = +el.dataset.i, c = i % mine.cols;
+        const vers = { ArrowUp: i - mine.cols, ArrowDown: i + mine.cols, ArrowLeft: c ? i - 1 : -1,
+                       ArrowRight: c < mine.cols - 1 ? i + 1 : -1 }[e.key];
+        if (vers !== undefined) {
+            e.preventDefault();
+            const suivant = vers >= 0 && cellEl(vers);
+            if (suivant) { el.tabIndex = -1; suivant.tabIndex = 0; suivant.focus(); }
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            reveal(i);
+        } else if (e.key === 'd' || e.key === 'D') {
+            toggleFlag(i);
+        }
+    });
 
     grid.addEventListener('contextmenu', (e) => e.preventDefault());
 

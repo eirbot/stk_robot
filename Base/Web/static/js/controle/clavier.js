@@ -6,6 +6,13 @@
 // =======================================================
 function initKeyboard() {
     window.addEventListener('keydown', (e) => {
+        // Espace = STOP, quel que soit l'élément qui a le focus (curseur de vitesse, bouton...)
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (!e.repeat) triggerEmergencyStop();
+            return;
+        }
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
         // Ignorer si l'utilisateur est dans un champ texte
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
@@ -32,6 +39,9 @@ function initKeyboard() {
             return;
         }
 
+        // Répétition d'une touche tenue avant une perte de focus : ce n'est pas un nouvel appui
+        if (e.repeat && !touchesTenues.has(e.code)) return;
+
         let handled = false;
         switch (e.key) {
             case 'z': case 'Z': case 'w': case 'W': case 'ArrowUp':
@@ -54,19 +64,17 @@ function initKeyboard() {
                 setKeyVisual('key-right', true);
                 handled = true;
                 break;
-            case ' ':
-                triggerEmergencyStop();
-                handled = true;
-                break;
         }
 
         if (handled) {
             e.preventDefault();
+            touchesTenues.add(e.code);
             evaluateKeyboardMovement();
         }
     });
 
     window.addEventListener('keyup', (e) => {
+        touchesTenues.delete(e.code);
         let handled = false;
         switch (e.key) {
             case 'z': case 'Z': case 'w': case 'W': case 'ArrowUp':
@@ -96,18 +104,15 @@ function initKeyboard() {
             evaluateKeyboardMovement();
         }
     });
-    // Sécurité supplémentaire : si la fenêtre perd le focus, relâcher les touches
-    window.addEventListener('blur', () => {
-        keysDown.up = false;
-        keysDown.down = false;
-        keysDown.left = false;
-        keysDown.right = false;
-        setKeyVisual('key-up', false);
-        setKeyVisual('key-down', false);
-        setKeyVisual('key-left', false);
-        setKeyVisual('key-right', false);
-        evaluateKeyboardMovement();
-    });
+    // Fenêtre quittée, onglet caché, téléphone verrouillé : vitesse à zéro, même stick tenu
+    const lacher = () => {
+        ['up', 'down', 'left', 'right'].forEach(k => { keysDown[k] = false; setKeyVisual('key-' + k, false); });
+        touchesTenues.clear();
+        verrouiller();
+    };
+    window.addEventListener('blur', lacher);
+    window.addEventListener('pagehide', lacher);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) lacher(); });
 }
 
 function setKeyVisual(id, active) {
@@ -118,7 +123,7 @@ function setKeyVisual(id, active) {
 }
 
 function evaluateKeyboardMovement() {
-    if (isDragging) return; // Priorité au toucher si en cours
+    if (isDragging || verrouNeutre) return; // Priorité au toucher si en cours ; verrou : etat.js
 
     let normY = 0;
     let normX = 0;
@@ -130,6 +135,7 @@ function evaluateKeyboardMovement() {
 
     if (invertY) normY = -normY;
 
+    sourceConsigne = null;
     currentVx = Math.round(normY * linearMax);
     currentVtheta = Math.round(-normX * angularMax);
 

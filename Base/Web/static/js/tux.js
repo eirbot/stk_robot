@@ -12,12 +12,13 @@
     const KEY_SESSION = 'stk-tux-seen';
     const KEY_NEVER = 'stk-tux-never';
 
-    let timer = null, win = null;
+    let timer = null, win = null, enMatch = false;
 
     function active() {
         return document.documentElement.getAttribute('data-shell') === 'windows'
             && new URLSearchParams(location.search).get('mode') !== 'robot'
-            && !document.body.classList.contains('robot-screen');
+            && !document.body.classList.contains('robot-screen')
+            && !document.documentElement.hasAttribute('data-confort') && !enMatch;
     }
 
     function store(kind, key, value) {
@@ -120,6 +121,8 @@
     function init() {
         sync();
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        document.addEventListener('stk:match', (e) => { enMatch = e.detail.enCours; sync(); });
+        document.addEventListener('stk:confort', sync);
         document.addEventListener('stk:error', () => {
             if (allowed() && Math.random() < ERROR_CHANCE) setTimeout(() => show('error'), 2500);
         });

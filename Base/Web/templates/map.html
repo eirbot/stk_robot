@@ -8,13 +8,16 @@
     <script src="/static/js/theme.js"></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <link rel="stylesheet" href="/static/css/map.css">
     <!-- Three.js et composants locaux pour chargement instantané hors-ligne -->
     <script src="/static/js/vendor/three.min.js"></script>
     <script src="/static/js/vendor/OrbitControls.js"></script>
     <script src="/static/js/mujoco_model.js"></script>
     <script src="/static/js/common.js" defer></script>
+    <script src="/static/js/securite.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
@@ -36,11 +39,11 @@
         <div class="sys-info" id="sys-info">...</div>
     </header>
 
-    <div id="simu3d-container">
+    <main id="simu3d-container">
         <button class="btn btn-sm btn-primary btn-view-toggle" id="btn-view-toggle"><svg class="icon"><use href="/static/icons/sprite.svg#i-map"></use></svg> Vue 2D (Dessus)</button>
         <div id="coord-tooltip" class="coord-tooltip" style="display: none;">X: 0, Y: 0</div>
         <div class="info-pos" id="pos-text">Connexion au robot en cours...</div>
-    </div>
+    </main>
 </body>
 
 </html>

@@ -1,9 +1,13 @@
 # Suivi du projet — à lire en début de session, à mettre à jour en fin de tâche
 
-Dernière mise à jour : 2026-12-07. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
+Dernière mise à jour : 2026-12-27. Compétition dans plus de 200 jours (pas avant ~mai 2027) :
 les refontes sont acceptées.
 
 ## État du dépôt
+
+- **2026-12-27** : branche `interface-accessible` (depuis `base_deporte` 289feb2, indépendante de `fiabilite-match`) :
+  interface web. **Ni fusionnée, ni déployée, ni essayée avec le vrai robot.** À déployer sur la base avec
+  `./Base/build.sh` (Go modifié). Robot en travaux mécaniques.
 
 - **2026-12-14 (soir)** : `base_deporte` 8c712ca poussé ; base à jour (bundle) ; robot : Rasp déployé (26f26de),
   ESP moteurs flashé avec `end_tolerance_mm` 5. Tout éteint.
@@ -165,7 +169,7 @@ les refontes sont acceptées.
   Debug > Mettre à jour la Rasp garde l'ancien comportement (redémarre si des fichiers ont changé).
 
 ### PIN et menus de stratégie (2026-10-19)
-- PIN `2023` actif sur la base (`Base/pin.txt`, droits 600) ; vérifié : POST sans session -> 401, GET libre.
+- PIN actif sur la base (`Base/pin.txt`, droits 600) ; vérifié : POST sans session -> 401, GET libre.
 - Menus de stratégie (Debug, accueil) qui « clignotaient » : la page remettait la valeur du robot toutes les
   ~1,6 s même pendant la demande de PIN / avant la confirmation du robot. common.js : `sendConfigEdit` +
   `syncSelect` (le choix est gardé 10 s ou jusqu'à confirmation, abandonné si la commande est refusée).
@@ -816,6 +820,19 @@ les refontes sont acceptées.
   après un redémarrage du robot : 3 min d'écart) ; vérifié : robot à l'heure 15 s après le lancement.
 - Après un redémarrage de la Rasp, le programme attend le bouton 3 (launcher) : la base voit le robot hors ligne.
 
+### Interface accessible et sûre (2026-12-27, branche `interface-accessible`)
+- **STOP** sur toutes les pages (barre des tâches en Windows, en-tête sinon), répété jusqu'à la confirmation du robot
+  (3 s), jamais refusé par la base ; GO et STOP à des places différentes, GO refusé tant que RESET n'est pas fait.
+- **Pilotage** : après STOP, perte de focus ou manette débranchée, vitesse à zéro et retour au neutre obligatoire ;
+  Espace = STOP même si un curseur a le focus.
+- **Données figées** (> 2 s) : valeurs grisées, « (Ne répond pas) » ; WebSocket mort détecté et rouvert.
+- **Windows 95** : menus, onglets et boîtes de dialogue au clavier ; erreurs en bulle pendant un match ; contrastes, focus,
+  cibles de 24 px (44 au doigt) ; téléphone et zoom 200 % ; Clippy et Tux absents pendant un match ; mode Confort
+  (menu Démarrer). Corrigé : cap faux dans Debug, tirette, compteur de tags, page Contrôle qui perdait son style.
+- **Cache** : `Base/Web/assets.go` ajoute l'empreinte du contenu, plus de `?v=` à la main.
+- **Thèmes** : comportement et aspect séparés (`docu/THEMES.md`) ; ébauche Windows XP : `?theme=winxp`.
+- Tests : `test/interface.test.mjs` (52, Chromium), `assets_test.go`, `stop_test.go`.
+
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.
 2. LiDAR : quelqu'un le long de la bordure pendant un GoTo -> pas d'arrêt ; objet devant -> arrêt puis reprise.
@@ -881,6 +898,10 @@ Durées : fin détectée à 1,2 s d'immobilité, retranchée. Avant le suivi de 
   du recul-retour), la boucle stagne autour de 1,5 mm.
 
 ## À faire
+
+- [ ] **Changer le PIN de la base** (`Base/pin.txt`) : l'ancien était écrit ici, et le dépôt est public.
+- [ ] Interface : essayer avec le vrai robot (STOP confirmé, manette débranchée, téléphone verrouillé), puis un lecteur d'écran.
+- [ ] Windows XP à finir (`docu/THEMES.md`) ; carte 3D à alléger (29 Mo, rendu continu).
 
 - [ ] Internet de la base via le PC : la base (et son dnsmasq, `dhcp-option=3`) attend la passerelle 192.168.10.18,
       le PC est en .17 -> réserver .18 au PC (`dhcp-host=9c:bf:0d:00:41:0e,192.168.10.18,pc` dans

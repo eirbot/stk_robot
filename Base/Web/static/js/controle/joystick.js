@@ -49,6 +49,7 @@ function initJoystick() {
         currentVtheta = 0.0;
         updateGauges(0, 0);
         sendCmdVel(0, 0);
+        essayerDeverrouiller();
     }
 
     zone.addEventListener('pointerup', onPointerUp);
@@ -59,7 +60,8 @@ function initJoystick() {
 
 function handlePointerMove(e) {
     const knob = document.getElementById('joystick-knob');
-    if (!knob) return;
+    if (!knob || verrouNeutre) return;
+    sourceConsigne = null;
 
     let dx = e.clientX - joystickCenter.x;
     let dy = e.clientY - joystickCenter.y;

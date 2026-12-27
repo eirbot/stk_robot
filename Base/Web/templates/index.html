@@ -9,11 +9,14 @@
     <script src="/static/js/theme.js"></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <link rel="stylesheet" href="/static/css/index.css">
 
     <script src="/static/js/common.js" defer></script>
+    <script src="/static/js/securite.js" defer></script>
     <script src="/static/js/checklist.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
@@ -22,10 +25,10 @@
 
 <body class="mode-BLEUE">
     <header class="header">
-        <div class="brand"><span class="brand-dot"></span>EIRBOT</div>
+        <h1 class="brand"><span class="brand-dot"></span>EIRBOT</h1>
         <div class="header-right">
             <div class="sys-info" id="sys-info">...</div>
-            <select class="theme-select pc-only" data-theme-select title="Thème de l'interface"></select>
+            <select class="theme-select pc-only" data-theme-select title="Thème de l'interface" aria-label="Thème de l'interface"></select>
         </div>
     </header>
 
@@ -34,10 +37,10 @@
         <section class="dashboard">
             <button id="team-display" class="team-box" onclick="sendAction('team')">...</button>
 
-            <div id="timer" class="timer-box">100.0</div>
+            <div id="timer" class="timer-box" role="timer" aria-label="Temps restant">100.0</div>
             <div id="test-mode-badge" class="test-mode-badge hidden"><svg class="icon"><use href="/static/icons/sprite.svg#i-flask-conical"></use></svg> MODE TEST : pas d'arrêt à 100 s</div>
 
-            <div id="robot-pos-display" class="robot-pos-box">
+            <div id="robot-pos-display" class="robot-pos-box" role="group" aria-label="Position du robot">
                 <span class="pos-item"><span class="pos-label">X</span><span id="pos-x" class="pos-val">0</span><span class="pos-unit">mm</span></span>
                 <span class="pos-item"><span class="pos-label">Y</span><span id="pos-y" class="pos-val">0</span><span class="pos-unit">mm</span></span>
                 <span class="pos-item"><span class="pos-label">θ</span><span id="pos-theta" class="pos-val">0.0</span><span class="pos-unit">°</span></span>
@@ -57,7 +60,7 @@
                 <div class="status-line">
                     <span class="status-label">Stratégie</span>
                     <span id="strat-display" class="strat-display" style="display:none;">#?</span>
-                    <select id="strat-select" class="strat-select" onchange="updateStrat(this.value)" style="display:none;"></select>
+                    <select id="strat-select" class="strat-select" aria-label="Stratégie" onchange="updateStrat(this.value)" style="display:none;"></select>
                 </div>
                 <div class="status-line">
                     <span class="status-label">État</span>
@@ -66,8 +69,9 @@
             </div>
 
             <div class="card actions-card">
+                <!-- STOP toujours là, à la même place : un double appui ne tombe jamais sur GO -->
+                <button id="btn-stop" class="btn btn-danger btn-lg" data-stop onclick="sendAction('stop')"><svg class="icon"><use href="/static/icons/sprite.svg#i-circle-stop"></use></svg> STOP URGENCE</button>
                 <button id="btn-start" class="btn btn-success btn-lg" onclick="sendAction('start')"><svg class="icon"><use href="/static/icons/sprite.svg#i-play"></use></svg> GO MATCH</button>
-                <button id="btn-stop" class="btn btn-danger btn-lg hidden" onclick="sendAction('stop')"><svg class="icon"><use href="/static/icons/sprite.svg#i-circle-stop"></use></svg> STOP URGENCE</button>
                 <button id="btn-reset" class="btn btn-warning btn-lg hidden" onclick="sendAction('reset')"><svg class="icon"><use href="/static/icons/sprite.svg#i-rotate-ccw"></use></svg> RESET MATCH</button>
                 <button id="btn-depart" class="btn btn-team" onclick="allerDepart()" title="Le robot va seul à la position de départ de la stratégie, pour son équipe, et s'y recale à la caméra"><svg class="icon"><use href="/static/icons/sprite.svg#i-map-pin"></use></svg> Aller au départ</button>
                 <button class="btn btn-team" onclick="sendAction('team')"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left-right"></use></svg> Changer d'équipe</button>
@@ -80,7 +84,7 @@
                     <div class="explorer-menu"><span><u>F</u>ichier</span><span><u>E</u>dition</span><span><u>A</u>ffichage</span><span><u>?</u></span></div>
                     <div class="explorer-address"><span>Adresse</span><span class="explorer-path">C:\EIRBOT\</span></div>
                 </div>
-            <nav class="nav-grid">
+            <nav class="nav-grid" aria-label="Pages">
                 <a href="/controle" class="tile" style="--tile:#ff9800;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-joystick"></use></svg><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-joystick"></use></svg></span><span class="tile-label">Contrôle</span><span class="tile-sub">Joystick &amp; actionneurs</span></a>
                 <a href="/map" class="tile" style="--tile:#00bfa5;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-map"></use></svg><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-map"></use></svg></span><span class="tile-label">Carte</span><span class="tile-sub">Position en direct</span></a>
                 <a href="/debug" class="tile" style="--tile:#2196f3;"><span class="tile-icon"><svg class="icon"><use href="/static/icons/sprite.svg#i-wrench"></use></svg><svg class="w95-ico" aria-hidden="true"><use href="/static/icons/win95.svg#w95-bug"></use></svg></span><span class="tile-label">Debug</span><span class="tile-sub">Config, vision, flash</span></a>

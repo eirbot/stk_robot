@@ -528,7 +528,7 @@ html[data-shell="windows"] .dev-status {
     margin-bottom: 0;
 }
 
-html[data-shell="windows"] .btn-toggle-active.state-on { background: var(--win-face); color: #006400; }
+html[data-shell="windows"] .btn-toggle-active.state-on { background: var(--win-face); color: var(--win-go); }
 html[data-shell="windows"] .btn-toggle-active:active {
     border-color: var(--win-pressed) !important;
     box-shadow: inset 1px 1px var(--win-shade) !important;

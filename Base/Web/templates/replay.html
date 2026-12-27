@@ -6,12 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EIRBOT Replay</title>
     <script src="/static/js/theme.js"></script>
+    <script src="/static/js/common.js" defer></script>
+    <script src="/static/js/securite.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <style>
         /* Replay : page plein écran (barre d'outils + carte + graphes) */
         body {
@@ -154,7 +158,7 @@
         .stat-batt { color: var(--success); font-weight: 700; }
         .stat-curr { color: var(--orange); font-weight: 700; }
 
-        html[data-shell="windows"] .stat-batt { color: #006400; }
+        html[data-shell="windows"] .stat-batt { color: #004d00; }
         html[data-shell="windows"] .stat-curr { color: #a04000; }
         html[data-shell="windows"] .time-display {
             background: #000;
@@ -203,19 +207,19 @@
     <header class="header">
         <a href="/" class="btn-back"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left"></use></svg> Accueil</a>
         <h1 class="page-title">REPLAY</h1>
-        <span></span>
+        <div class="sys-info" id="sys-info">...</div>
     </header>
 
-    <div class="toolbar replay-toolbar card">
-        <select id="log-select">
+    <div class="toolbar replay-toolbar card" role="region" aria-label="Lecture">
+        <select id="log-select" aria-label="Enregistrement">
             <option>Chargement...</option>
         </select>
         <button class="btn btn-sm btn-primary" onclick="loadLog()"><svg class="icon"><use href="/static/icons/sprite.svg#i-folder-open"></use></svg> CHARGER</button>
         <div class="toolbar-sep"></div>
         <button class="btn btn-sm btn-success" onclick="togglePlay()" id="btn-play"><svg class="icon"><use href="/static/icons/sprite.svg#i-play"></use></svg> PLAY</button>
-        <input type="range" id="time-slider" min="0" max="100" value="0" step="1">
+        <input type="range" id="time-slider" aria-label="Temps du match" min="0" max="100" value="0" step="1">
         <span class="time-display mono" id="time-display">00.00s</span>
-        <select id="speed-select">
+        <select id="speed-select" aria-label="Vitesse de lecture">
             <option value="1">x1</option>
             <option value="2">x2</option>
             <option value="5" selected>x5</option>
@@ -223,13 +227,13 @@
         </select>
     </div>
 
-    <div class="main-content">
+    <main class="main-content">
         <div class="map-container card">
-            <canvas id="map-canvas" width="3000" height="2000" title="Clic : agrandir / réduire"
+            <canvas id="map-canvas" role="img" aria-label="Trajet du robot sur la table" width="3000" height="2000" title="Clic : agrandir / réduire"
                     onclick="this.classList.toggle('grande')"></canvas>
             <div class="video-pane">
                 <div class="video-bar">
-                    <select id="video-vue" onchange="changerVue()">
+                    <select id="video-vue" aria-label="Vue de la vidéo" onchange="changerVue()">
                         <option value="ui">Vidéo avec interface</option>
                         <option value="brut">Vidéo brute</option>
                     </select>
@@ -243,7 +247,7 @@
                 <div id="video-info" class="hint">Charger un match</div>
             </div>
         </div>
-        <div class="charts-container card">
+        <div class="charts-container card" tabindex="0" role="region" aria-label="Mesures et événements">
             <div class="stats-box">
                 <div class="chip"><span class="chip-label">Batterie</span><span id="val-batt" class="stat-batt">--</span></div>
                 <div class="chip"><span class="chip-label">Courant</span><span id="val-curr" class="stat-curr">--</span></div>
@@ -258,7 +262,7 @@
             <div class="chart-box"><canvas id="chart-voltage"></canvas></div>
             <div class="chart-box"><canvas id="chart-current"></canvas></div>
         </div>
-    </div>
+    </main>
 
     <script src="/static/js/replay.js"></script>
 </body>

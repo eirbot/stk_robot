@@ -333,6 +333,7 @@ button, a, select, input {
 }
 
 .brand {
+    margin: 0;
     font-family: var(--font-display);
     font-weight: var(--font-weight-title);
     font-size: 1.7rem;
@@ -1032,3 +1033,69 @@ input[type="radio"] {
 .check-err .check-dot { background: var(--danger); }
 .check-label { font-weight: 600; }
 .check-detail { color: var(--text-muted); margin-left: auto; text-align: right; }
+
+/* =======================================================
+   SÉCURITÉ ET ACCESSIBILITÉ (securite.js)
+   ======================================================= */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Focus au clavier : toujours visible, sur tous les fonds (trait foncé + liseré clair) */
+:focus-visible {
+    outline: 3px solid #0050d0;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff;
+}
+html[data-theme="nuit"] :focus-visible,
+html[data-theme="sombre"] :focus-visible { outline-color: #7ab8ff; box-shadow: none; }
+
+/* STOP, sur toutes les pages : en-tête, ou barre des tâches (windows.css) */
+.stop-global {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    background: #b00000;
+    color: #fff;
+    font: 700 1.05rem/1 var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.stop-global i { width: 12px; height: 12px; background: currentColor; }
+.stop-global:hover { background: #8c0000; }
+html[data-stop="envoi"] .stop-global { background: #7a4a00; }
+html[data-stop="ok"] .stop-global { background: #00600a; }
+html[data-stop="echec"] .stop-global { background: #000; color: #ffe000; border-color: #ffe000; }
+@media (max-width: 600px) {
+    .header .sys-info { display: none; }   /* place pour STOP ; l'état du robot est dans la page */
+}
+
+.toast-alerte { background: #000; color: #ffe000; border-color: #ffe000; }
+
+/* Robot muet : les valeurs affichées ne sont plus actuelles */
+html.robot-fige :is(#timer, .robot-pos-box, .telemetry-grid, #live-pos-x, #live-pos-y, #live-pos-theta, .info-pos) {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+/* Mode confort : tout plus grand, contrastes renforcés, rien ne bouge */
+html[data-confort] body { zoom: 1.2; }
+html[data-confort] {
+    --text-muted: var(--text);
+    --text-faint: var(--text);
+    --chip-muted: var(--chip-text);
+}
+html[data-confort] *,
+html[data-confort] *::before,
+html[data-confort] *::after { animation: none !important; transition: none !important; }

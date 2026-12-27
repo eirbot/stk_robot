@@ -42,3 +42,5 @@ Rasp/logs/
 # Stratégie écrite puis effacée par test/test_robot_integration.py
 Rasp/strat/strategies/test_integration.py
 Rasp/strat/strategies/test_e2e.py
+# Fond d'écran de Windows XP (image de Microsoft) : copie locale seulement, le dépôt est public (docu/THEMES.md)
+Base/Web/static/img/xp/bliss.jpg

@@ -6,27 +6,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LED Studio - Robot 2026</title>
     <script src="/static/js/theme.js"></script>
+    <script src="/static/js/common.js" defer></script>
+    <script src="/static/js/securite.js" defer></script>
     <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/menus.js" defer></script>
     <script src="/static/js/win95_apps.js" defer></script>
     <script src="/static/js/win95.js" defer></script>
     <script src="/static/js/tux.js" defer></script>
     <link rel="stylesheet" href="/static/css/common.css">
     <link rel="stylesheet" href="/static/css/windows.css">
+    <link rel="stylesheet" href="/static/css/windows_xp.css">
     <link rel="stylesheet" href="/static/css/led_studio.css">
 </head>
 
 <body>
     <div class="studio-container">
         <!-- HEADER STANDARD -->
-        <div class="header">
+        <header class="header">
             <a href="/" class="btn-back"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left"></use></svg> Accueil</a>
-            <div class="page-title">LED STUDIO</div>
+            <h1 class="page-title">LED STUDIO</h1>
             <div class="sys-info" id="sys-info">...</div>
-        </div>
+        </header>
 
         <!-- BARRE D'OUTILS LED STUDIO -->
         <div class="studio-toolbar">
-            <select id="animSelect" class="strat-select">
+            <select id="animSelect" aria-label="Animation" class="strat-select">
                 <option value="">-- Nouvelle Animation --</option>
             </select>
             <button id="btnNew" class="btn btn-sm btn-primary"><svg class="icon"><use href="/static/icons/sprite.svg#i-plus"></use></svg> Nouveau</button>
@@ -60,7 +64,7 @@
             <div class="panel card matrix-area">
                 <div class="toolbar">
                     <div class="color-picker-group">
-                        <label>Couleur:</label>
+                        <label for="colorPicker">Couleur:</label>
                         <input type="color" id="colorPicker" value="#ff0000">
                     </div>
                     <div class="tool-group">
@@ -93,9 +97,9 @@
 
     <!-- SAVE MODAL -->
     <div id="saveModal" class="modal">
-        <div class="modal-content card">
-            <h3 class="card-title">Sauvegarder l'animation</h3>
-            <input type="text" id="animNameInput" placeholder="Nom de l'animation (ex: victory_dance)">
+        <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="save-titre">
+            <h3 class="card-title" id="save-titre">Sauvegarder l'animation</h3>
+            <input type="text" id="animNameInput" aria-label="Nom de l'animation" placeholder="Nom de l'animation (ex: victory_dance)">
             <div class="modal-actions">
                 <button id="btnConfirmSave" class="btn btn-success">Valider</button>
                 <button id="btnCancelSave" class="btn btn-ghost">Annuler</button>

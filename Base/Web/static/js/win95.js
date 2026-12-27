@@ -23,7 +23,7 @@
     ];
 
     let bar = null, menu = null, tray = null, clock = null, sysInfoHome = null;
-    let clockTimer = null;
+    let clockTimer = null, clavierMenu = null;
 
     function active() {
         return document.documentElement.getAttribute('data-shell') === 'windows'
@@ -98,7 +98,7 @@
     // Win95 n'écrit pas en capitales : « CONSIGNE DE VITESSE » -> « Consigne de vitesse »
     // (titres, cadres, boutons, onglets ; le texte d'origine est rendu en quittant le thème)
     const ACRONYMS = { led: 'LED', leds: 'LED', esp: 'ESP', lidar: 'LiDAR', ip: 'IP', usb: 'USB', rasp: 'Rasp',
-                       zmq: 'ZMQ', fsm: 'FSM', init: 'Init', pc: 'PC', eirbot: 'EIRBOT' };
+                       zmq: 'ZMQ', fsm: 'FSM', init: 'Init', pc: 'PC', stop: 'STOP', eirbot: 'EIRBOT' };
     const capsOriginal = new Map();  // nœud texte -> texte d'origine
     const CAPS_TARGETS = '.page-title, .card-title, .btn, button, .tab-btn, .w95-task, .field-label, .test-stat-title';
 
@@ -135,7 +135,7 @@
     // icône : error | warning | info | question ; boutons : libellés, Entrée = défaut, Échap = annuler.
     // Renvoie une Promise résolue avec l'indice du bouton (ou cancelIndex si fermée).
     const BOX_SOUND = { error: 'chord', warning: 'ding', info: 'ding', question: 'ding' };
-    let boxCount = 0;
+    let boxCount = 0, boxId = 0;
 
     function appTitle() {
         const page = PAGES.find(p => p.href === path());
@@ -148,12 +148,15 @@
         const cancelIndex = o.cancelIndex !== undefined ? o.cancelIndex : o.buttons.length - 1;
         return new Promise(resolve => {
             const win = document.createElement('div');
+            const id = 'w95-msgbox-' + (++boxId);
             win.className = 'w95-msgbox';
-            win.setAttribute('role', 'alertdialog');
-            win.setAttribute('aria-modal', 'true');
+            // Pas d'aria-modal : STOP, hors de la boîte, doit rester annoncé et utilisable
+            win.setAttribute('role', o.icon === 'error' || o.icon === 'warning' ? 'alertdialog' : 'dialog');
+            win.setAttribute('aria-labelledby', id + '-t');
+            win.setAttribute('aria-describedby', id + '-p');
             win.innerHTML = `
-<div class="w95-msgbox-title"><span>${escape(o.title)}</span><button type="button" class="w95-msgbox-close" aria-label="Fermer"></button></div>
-<div class="w95-msgbox-body">${ico(o.icon).replace('class="w95-ico"', 'class="w95-ico w95-msgbox-ico"')}<p></p></div>
+<div class="w95-msgbox-title"><span id="${id}-t">${escape(o.title)}</span><button type="button" class="w95-msgbox-close" aria-label="Fermer"></button></div>
+<div class="w95-msgbox-body">${ico(o.icon).replace('class="w95-ico"', 'class="w95-ico w95-msgbox-ico"')}<p id="${id}-p"></p></div>
 <div class="w95-msgbox-buttons">${o.buttons.map((b, i) => `<button type="button" data-i="${i}"${i === o.defaultIndex ? ' class="is-default"' : ''}>${escape(b)}</button>`).join('')}</div>`;
             win.querySelector('p').textContent = String(o.text);
 
@@ -168,26 +171,23 @@
             win.style.left = `calc(50% - ${win.offsetWidth / 2}px + ${off}px)`;
             win.style.top = `calc(40% - ${win.offsetHeight / 2}px + ${off}px)`;
 
+            // Tab reste dans la boîte (et STOP), Échap ne ferme que celle du dessus, puis le focus revient
+            const rendreFocus = piegerFocus(win, () => close(cancelIndex));
             const close = (i) => {
                 boxCount = Math.max(0, boxCount - 1);
                 shield.remove();
-                document.removeEventListener('keydown', onKey, true);
+                rendreFocus();
                 resolve(i);
             };
-            const onKey = (e) => {
-                if (e.key === 'Escape') { e.preventDefault(); close(cancelIndex); }
-                else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const f = document.activeElement;
-                    close(f && f.dataset && f.dataset.i !== undefined && win.contains(f) ? +f.dataset.i : o.defaultIndex);
-                }
-            };
-            document.addEventListener('keydown', onKey, true);
             win.querySelectorAll('.w95-msgbox-buttons button').forEach(b => b.addEventListener('click', () => close(+b.dataset.i)));
             win.querySelector('.w95-msgbox-close').addEventListener('click', () => close(cancelIndex));
-            // Clic hors de la boîte : bip, comme sous Windows
-            shield.addEventListener('mousedown', (e) => {
-                if (e.target === shield && window.w95Sound) window.w95Sound('ding');
+            // Clic hors de la boîte : bip, comme sous Windows... sauf sur un bouton STOP, qui marche toujours
+            shield.addEventListener('click', (e) => {
+                if (e.target !== shield) return;
+                const stop = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('[data-stop]'))
+                    .find(x => x && x.tagName === 'BUTTON');
+                if (stop) stop.click();
+                else if (window.w95Sound) window.w95Sound('ding');
             });
             dragByTitle(win);
 
@@ -221,12 +221,16 @@
         return 'warning';
     }
 
+    const enMatch = () => typeof localState !== 'undefined' && !!localState.match_running;
+
     const nativeAlert = window.alert.bind(window);
     window.w95MessageBox = (opts) => (active() ? messageBox(opts) : null);
     // toast(…, 'err') de common.js : true = affiché ici
     window.w95Alert = (text, icon) => {
         if (!active()) return false;
-        messageBox({ text, icon: icon || guessIcon(text) });
+        // Pendant un match, rien ne doit se mettre devant l'écran : bulle au lieu d'une boîte
+        if (enMatch()) balloon('Erreur', text, null, true);
+        else messageBox({ text, icon: icon || guessIcon(text) });
         return true;
     };
     // askConfirm() de common.js
@@ -238,32 +242,36 @@
     function build() {
         bar = document.createElement('div');
         bar.className = 'w95-taskbar';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Barre des tâches');
         bar.innerHTML = `
 <button type="button" class="w95-start" aria-haspopup="menu" aria-expanded="false">
   <span class="w95-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Démarrer</b>
 </button>
-<div class="w95-tasks" role="tablist"></div>
+<div class="w95-tasks"></div>
 <div class="w95-tray"><span class="w95-clock"></span></div>`;
 
         menu = document.createElement('div');
         menu.className = 'w95-menu';
         menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', 'Démarrer');
         menu.hidden = true;
         const current = path();
         menu.innerHTML = `
-<div class="w95-menu-banner"><b>EIRBOT</b>95</div>
-<div class="w95-menu-items">
-  ${PAGES.filter(p => p.top).map(p => `<a role="menuitem" href="${p.href}"${p.href === current ? ' class="is-current"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
-  <hr>
-  ${PAGES.filter(p => !p.top).map(p => `<a role="menuitem" href="${p.href}"${p.href === current ? ' class="is-current"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
-  <hr>
-  <div class="w95-sub">
-    <button type="button" role="menuitem" aria-haspopup="menu">${ico('palette')}<span>Thèmes</span><i class="w95-arrow">▸</i></button>
-    <div class="w95-submenu" role="menu">
-      ${Object.entries(window.EIRBOT_THEMES || {}).map(([k, v]) => `<button type="button" role="menuitemradio" data-theme="${k}"${k === 'win95' ? ' class="is-current"' : ''}>${escape(v)}</button>`).join('')}
+<div class="w95-menu-banner" aria-hidden="true"><b>EIRBOT</b>95</div>
+<div class="w95-menu-items" role="none">
+  ${PAGES.filter(p => p.top).map(p => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
+  <hr role="separator">
+  ${PAGES.filter(p => !p.top).map(p => `<a role="menuitem" tabindex="-1" href="${p.href}"${p.href === current ? ' class="is-current" aria-current="page"' : ''}>${ico(p.icon)}<span>${p.label}</span></a>`).join('')}
+  <hr role="separator">
+  <div class="w95-sub" role="none">
+    <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">${ico('palette')}<span>Thèmes</span><i class="w95-arrow">▸</i></button>
+    <div class="w95-submenu" role="menu" aria-label="Thèmes">
+      ${Object.entries(window.EIRBOT_THEMES || {}).map(([k, v]) => `<button type="button" role="menuitemradio" tabindex="-1" data-theme="${k}" aria-checked="${k === getTheme()}"${k === getTheme() ? ' class="is-current"' : ''}>${escape(v)}</button>`).join('')}
     </div>
   </div>
-  <button type="button" role="menuitem" data-action="shutdown">${ico('power')}<span>Arrêter Windows…</span></button>
+  <button type="button" role="menuitemcheckbox" tabindex="-1" data-action="confort" aria-checked="false">${ico('gear')}<span>Mode confort</span><i class="w95-check" aria-hidden="true">✓</i></button>
+  <button type="button" role="menuitem" tabindex="-1" data-action="shutdown">${ico('power')}<span>Arrêter Windows…</span></button>
 </div>`;
 
         document.body.appendChild(menu);
@@ -279,14 +287,24 @@
         document.addEventListener('click', (e) => {
             if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false);
         });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') toggleMenu(false);
-        });
-        const sub = menu.querySelector('.w95-sub');
-        sub.querySelector('[aria-haspopup]').addEventListener('click', (e) => {
+        const sub = menu.querySelector('.w95-sub'), subBtn = sub.querySelector('[aria-haspopup]');
+        const sousMenu = {
+            ouvrir: () => { sub.classList.add('is-open'); subBtn.setAttribute('aria-expanded', 'true'); },
+            fermer: () => { sub.classList.remove('is-open'); subBtn.setAttribute('aria-expanded', 'false'); subBtn.focus(); },
+        };
+        subBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            sub.classList.toggle('is-open');  // tactile : pas de survol
+            if (sub.classList.contains('is-open')) sousMenu.fermer(); else sousMenu.ouvrir();   // tactile : pas de survol
         });
+        clavierMenu = WinMenus.vertical(menu, { fermer: () => { toggleMenu(false); start.focus(); }, sousMenu });
+        start.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); toggleMenu(true); }
+        });
+        const confortBtn = menu.querySelector('[data-action="confort"]');
+        const majConfort = () => confortBtn.setAttribute('aria-checked', String(confort()));
+        majConfort();
+        document.addEventListener('stk:confort', majConfort);
+        confortBtn.addEventListener('click', () => { toggleMenu(false); setConfort(!confort()); });
         menu.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
             toggleMenu(false);
             if (window.setTheme) window.setTheme(b.dataset.theme);
@@ -306,6 +324,7 @@
         if (!open) menu.querySelectorAll('.w95-sub').forEach(s => s.classList.remove('is-open'));
         bar.querySelector('.w95-start').setAttribute('aria-expanded', open ? 'true' : 'false');
         bar.querySelector('.w95-start').classList.toggle('is-pressed', open);
+        if (open && clavierMenu) clavierMenu.premier();
     }
 
     // « Il est maintenant possible d'éteindre votre ordinateur » -> retour au thème par défaut
@@ -324,9 +343,9 @@
     function buildTasks() {
         const box = bar.querySelector('.w95-tasks');
         const page = PAGES.find(p => p.href === path());
-        const pt = document.querySelector('.page-title');
-        const title = (APPS[path()] && APPS[path()].title) || (pt && (pt.innerText || pt.textContent)) || (page && page.label) || document.title;
-        box.innerHTML = `<button type="button" class="w95-task is-active" role="tab" aria-selected="true">${ico(page ? page.icon : 'home')}<span>${escape(title.trim())}</span></button>`;
+        const pt = document.querySelector('.page-title .w95-only') || document.querySelector('.page-title');
+        const title = (APPS[path()] && APPS[path()].title) || (pt && pt.textContent) || (page && page.label) || document.title;
+        box.innerHTML = `<button type="button" class="w95-task is-active" aria-current="page">${ico(page ? page.icon : 'home')}<span>${escape(title.trim())}</span></button>`;
     }
 
     // --- Applications : barre de menus, barre d'état, cadres de groupe, onglets ---
@@ -350,7 +369,8 @@
     const accel = (label) => escape(label).replace(/&amp;(.)/, '<u>$1</u>');
 
     function buildMenubar(header, menus) {
-        const nav = document.createElement('nav');
+        const nav = document.createElement('div');
+        let barre = null;
         nav.className = 'w95-menubar w95-only';
         menus.forEach(([title, items]) => {
             const item = document.createElement('div');
@@ -362,34 +382,20 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.textContent = it.label;
-                b.addEventListener('click', () => { closeMenus(nav); it.run(); });
+                b.addEventListener('click', () => { barre.fermer(); it.run(); });
                 list.appendChild(b);
-            });
-            const head = item.querySelector('button');
-            head.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const open = item.classList.contains('is-open');
-                closeMenus(nav);
-                if (!open) item.classList.add('is-open');
-            });
-            // Un menu ouvert : survoler un autre titre l'ouvre, comme sous Windows
-            head.addEventListener('mouseenter', () => {
-                if (nav.querySelector('.w95-mb-item.is-open')) { closeMenus(nav); item.classList.add('is-open'); }
             });
             nav.appendChild(item);
         });
-        document.addEventListener('click', () => closeMenus(nav));
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(nav); });
         header.insertAdjacentElement('afterend', nav);
-    }
-
-    function closeMenus(nav) {
-        nav.querySelectorAll('.w95-mb-item.is-open').forEach(i => i.classList.remove('is-open'));
+        barre = WinMenus.barre(nav);
     }
 
     function buildStatusbar(frame, fields) {
         const sb = document.createElement('div');
         sb.className = 'w95-statusbar w95-only';
+        sb.setAttribute('role', 'region');
+        sb.setAttribute('aria-label', "Barre d'état");
         const main = document.createElement('span');
         main.className = 'w95-sb-main';
         main.textContent = 'Prêt';
@@ -419,11 +425,16 @@
         if (!secs.length) return;
         const strip = document.createElement('div');
         strip.className = 'w95-tabs w95-only';
-        strip.setAttribute('role', 'tablist');
-        strip.innerHTML = secs.map((s, i) => `<button type="button" class="w95-tab" role="tab" data-i="${i}">${escape(s.dataset.task)}</button>`).join('');
+        strip.setAttribute('aria-label', 'Sections');
+        WinMenus.onglets(strip, (i) => showTab(i));
+        strip.innerHTML = secs.map((s, i) => `<button type="button" class="w95-tab" role="tab" id="w95-tab-${i}" aria-controls="w95-panel-${i}" data-i="${i}">${escape(s.dataset.task)}</button>`).join('');
         strip.querySelectorAll('.w95-tab').forEach(b => b.addEventListener('click', () => showTab(+b.dataset.i)));
         secs[0].parentElement.insertBefore(strip, secs[0]);
-        secs.forEach(s => s.classList.add('w95-tabpanel'));
+        secs.forEach((s, i) => {
+            s.classList.add('w95-tabpanel');
+            s.id = s.id || 'w95-panel-' + i;
+            strip.children[i].setAttribute('aria-controls', s.id);
+        });
 
         const buttons = document.createElement('div');
         buttons.className = 'w95-propsheet-buttons w95-only';
@@ -438,10 +449,15 @@
 
     function showTab(i) {
         if (i < 0) return;
-        tabSections().forEach((s, k) => s.classList.toggle('w95-tab-hidden', k !== i));
+        tabSections().forEach((s, k) => {
+            s.classList.toggle('w95-tab-hidden', k !== i);
+            s.setAttribute('role', 'tabpanel');
+            s.setAttribute('aria-labelledby', 'w95-tab-' + k);
+        });
         document.querySelectorAll('.w95-tab').forEach((b, k) => {
             b.classList.toggle('is-active', k === i);
             b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+            b.tabIndex = k === i ? 0 : -1;
         });
         try { sessionStorage.setItem(TAB_KEY, String(i)); } catch (e) { /* stockage bloqué */ }
         window.dispatchEvent(new Event('resize'));  // graphiques mesurés à l'affichage
@@ -475,14 +491,17 @@
 
     // --- Bulle de la zone de notification (mises à jour, Tux…) ---
     let balloonEl = null;
-    function balloon(title, text, onClick) {
+    function balloon(title, text, onClick, urgent) {
         if (balloonEl) balloonEl.remove();
         const b = document.createElement('div');
         b.className = 'w95-balloon';
-        b.setAttribute('role', 'status');
+        b.setAttribute('role', urgent ? 'alert' : 'status');
+        b.classList.toggle('is-urgent', !!urgent);
         b.innerHTML = `<button type="button" class="w95-balloon-x" aria-label="Fermer">×</button><b>${escape(title)}</b><p>${escape(text)}</p>`;
         b.querySelector('.w95-balloon-x').addEventListener('click', (e) => { e.stopPropagation(); b.remove(); });
         if (onClick) b.addEventListener('click', onClick);
+        b.tabIndex = onClick ? 0 : -1;
+        b.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === b && onClick) onClick(); });
         document.body.appendChild(b);
         balloonEl = b;
         setTimeout(() => { if (b.isConnected) b.remove(); }, 15000);
@@ -506,6 +525,7 @@
             btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w95-tray-update';
+            btn.setAttribute('aria-label', 'Mises à jour disponibles');
             btn.innerHTML = ico('update');
             btn.addEventListener('click', () => { location.href = '/update'; });
             tray.insertBefore(btn, tray.firstChild);
@@ -551,12 +571,14 @@
             window.alert = (text) => {
                 const icon = guessIcon(String(text));
                 if (icon === 'error') document.dispatchEvent(new CustomEvent('stk:error', { detail: text }));
-                messageBox({ text, icon });
+                if (enMatch()) balloon('EIRBOT', String(text), null, icon === 'error');
+                else messageBox({ text, icon });
             };
             if (sysInfo && sysInfo.parentNode !== tray) {
                 sysInfoHome = { parent: sysInfo.parentNode, next: sysInfo.nextSibling };
                 tray.insertBefore(sysInfo, clock);
             }
+            placerStop();
             tick();
             if (!clockTimer) clockTimer = setInterval(tick, 10000);
             if (!updateTimer) {
@@ -565,7 +587,9 @@
             }
         } else {
             if (bar) bar.hidden = true;
+            placerStop();
             restoreCaps();
+            sectionsSansOnglets();
             if (menu) menu.hidden = true;
             document.body.classList.remove('w95-has-taskbar', 'w95-app');
             window.alert = nativeAlert;
@@ -580,8 +604,25 @@
         }
     }
 
+    // STOP (securite.js) : dans la barre des tâches, sinon dans l'en-tête de la page
+    function placerStop() {
+        const b = window.stopBouton;
+        if (!b) return;
+        const lieu = active() && bar ? bar : document.querySelector('.header') || document.body;
+        if (b.parentNode === lieu) return;
+        if (lieu === bar) bar.insertBefore(b, tray); else lieu.appendChild(b);
+    }
+
+    // Autres thèmes : les sections de Debug sont toutes visibles, ce ne sont plus des onglets
+    function sectionsSansOnglets() {
+        tabSections().forEach(s => { s.removeAttribute('role'); s.removeAttribute('aria-labelledby'); });
+    }
+
     function init() {
+        document.addEventListener('stk:stop-pret', placerStop);
         sync();
+        // Page construite : on l'affiche (windows.css la cache jusque-là, pour qu'elle ne « saute » pas)
+        document.documentElement.classList.add('win-pret');
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
 

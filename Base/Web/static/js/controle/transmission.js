@@ -6,6 +6,7 @@
 // =======================================================
 function tickTransmission() {
     updateGamepadInput();
+    essayerDeverrouiller();
 
     if (currentTarget === 'robot') {
         // Mode Robot : envoi de la consigne différentielle
@@ -45,8 +46,8 @@ function sendCmdVel(vx, vtheta) {
     // Envoi prioritaire via WebSocket
     if (window.socket && window.socket.ws && window.socket.ws.readyState === WebSocket.OPEN) {
         window.socket.emit('cmd_vel', payload);
-    } else {
-        // Fallback API REST
+    } else if (vx === 0 && vtheta === 0) {
+        // Sans WebSocket, seul l'arrêt passe en HTTP : des vitesses arriveraient en retard ou dans le désordre
         fetch('/api/cmd_vel', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -66,20 +67,14 @@ function setIconText(el, name, text) {
 
 function triggerEmergencyStop() {
     console.warn("ARRÊT D'URGENCE MANUEL DÉCLENCHÉ");
-    currentVx = 0;
-    currentVtheta = 0;
-    updateGauges(0, 0);
-
-    const knob = document.getElementById('joystick-knob');
-    if (knob) knob.style.transform = 'translate(0px, 0px)';
-
-    // Envoi immédiat arrêt vitesse
-    sendCmdVel(0, 0);
+    // Vitesse à zéro tout de suite, et plus aucune commande avant un retour au neutre
+    verrouiller();
     // Envoi action arrêt d'urgence globale
     sendAction('stop');
 }
 
 function sendZeroSpeed() {
+    sourceConsigne = null;
     currentVx = 0;
     currentVtheta = 0;
     updateGauges(0, 0);
