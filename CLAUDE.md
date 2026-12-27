@@ -1,47 +1,41 @@
-# stk_robot — Eurobot 2026 (Eirbot)
+# stk_robot — Eurobot 2027 robot (Eirbot)
 
-Répondre en français. Réponses courtes : le résultat, pas le récit des étapes.
+Answer in French, short: the result, not the steps. Code comments, UI text, commits and SUIVI.md in French.
 
-## Suivi (obligatoire)
-- En début de session : lire `SUIVI.md` (ce qui est fait, ce qui reste, état du déploiement).
-- En fin de tâche : mettre `SUIVI.md` à jour — ajouter ce qui a été fait dans « Fait », cocher ou
-  retirer les éléments terminés de « À faire », ajouter ce qui reste ou ce qu'on a découvert,
-  mettre à jour « État du dépôt » (commits poussés ou non, ce qui est déployé) et la date.
-- Ne pas y recopier l'historique git en détail : l'essentiel, pour reprendre le travail ailleurs.
+## SUIVI.md (project log, huge: never read it whole)
+- Session start: `sed -n '1,30p' SUIVI.md` (repo state, newest first), then `grep -n '^- \[ \]' SUIVI.md | cut -c1-160` (open tasks). Past work, trials, decisions: `grep -n -i <topic> SUIVI.md`.
+- Task end (mandatory): update the date, "État du dépôt" (pushed? deployed? tried on the robot?), "Fait", "À faire". Essentials only, no git history.
 
-## Carte du repo (ne pas réexplorer)
-- `Rasp/` : Python sur la Raspberry du robot. `main_robot.py`, `launcher.py`, `hardware.py` (ESP, caméra : créés une fois par `hardware.start()`, lus via `hardware.esp`...), `ihm/` (shared.py = état global, zmq_client.py = lien base), `strat/` (actions.py = primitives goto/set_pos/symétrie, `strategies/` = stratégies Blockly .xml/.py), `interface_deplacement/esp_motors.py`, `interface_actionneur/`, `LiDAR/` (lidar_udp.cpp + lidar_thread.py, évitement uniquement), `config.json`.
-- `ESP/` : projet PlatformIO des deux ESP32 (`ESP/platformio.ini`, commandes `pio` lancées depuis `ESP/` ou avec `-d ESP`).
-  `ESP/src/motors/` : firmware moteurs (env `Motor`), protocole série dans `protocol.h` (`G id x y theta` -> `D id` / `A id`, trame `T x y theta`) ;
-  code pur testé sur PC (`ESP/test/`, env `native`) ; seuls `steppers`, `motion_task`, `link`, `main` touchent au matériel.
-  `ESP/src/actuators/` : firmware actionneurs (env `Actionneurs`).
-- `Base/Web/` : serveur Go (fiber + zmq4/cgo) -> binaire `Base/base_stk`, compilé par `Base/build.sh`, lancé depuis `Base/`. Pages `templates/*.html` + `static/js/*.js` ; les grosses pages ont un dossier par page
-  (`static/js/debug/`, `blockly/`, `controle/`, `map/`) : fichiers classiques chargés dans l'ordre par le template, portée
-  globale partagée (les `onclick=` des templates appellent ces fonctions). Menus Win95 par page : `win95_apps.js`.
-- `Base/Vision/` : `vision_deporte_worker.py` (caméra zénithale -> pose, adversaires, pierres ; port 8082 : `/api/status`, `/calib`), `pose_table.py` (pose du robot par les tags de table, celle envoyée au robot), `calibrer_objectif.py` (calibration de l'objectif, mire ChArUco) + sous-module `vision_deporte/` (uv).
-- `docu/` : règles Eurobot (PDF), protocole LiDAR.
-- `Rasp/core/` : modules purs, testés sans robot : `match_state.py` (seul écrivain de l'état du match), `config_store.py` (config du robot), `frames.py` (repères), `localisation.py` (fusion odométrie + caméra), `obstacles.py` (tours LiDAR -> état d'évitement L 0..3, points hors table), `vision_geom.py` (caméra embarquée : pose des tags ArUco dans le repère robot), `temps_match.py` (durées, retour de fin), `preflight.py` (check-list avant match), `reglage_fusion.py` (analyse de `tools/regler_fusion.py` et de la calibration auto `strat/calibration.py`).
-- `Rasp/Vision/` : `aruco.py` (détection ArUco + service `hardware.vision`), `mjpeg_streamer.py` (flux 8081). Env uv racine (`pyproject.toml`) pour les tests numpy/OpenCV.
-- `tools/` : `deploy.sh`, `run_tests.sh`, `robot_sim.py` (robot simulé), `check_strategy.py`, `regler_fusion.py` (réglage de la fusion depuis un enregistrement), `win95_icons.py` (génère `static/icons/win95.svg`, ne pas éditer le SVG à la main), `calibrer_camera.py` (échelle/repère caméra), `essai_metre.py` / `essai_rotation.py` (odométrie contre caméra sur le vrai robot). Tests Python/JS dans `test/`.
+## Map
+- `Rasp/`: Python on the robot's Pi 4. `main_robot.py` starts everything; `hardware.py` owns the devices (`hardware.esp`, `.vision`...); `ihm/shared.py` global state; `ihm/zmq_client.py` link to the base; `strat/actions.py` goto/set_pos/symmetry; `strat/strategies/` Blockly output; `interface_deplacement/esp_motors.py` motor serial link; `LiDAR/` avoidance only.
+- `Rasp/core/`: pure tested modules. `match_state.py` is the ONLY writer of the match state; `config_store.py` of the config; `frames.py` coordinates; `localisation.py` odometry + camera Kalman; `obstacles.py` LiDAR; `temps_match.py`, `preflight.py`.
+- `ESP/`: PlatformIO (`pio ... -d ESP`). `src/motors/` (env `Motor`; protocol in `protocol.h`; only `steppers`, `motion_task`, `link`, `main` touch hardware, the rest is tested in env `native`), `src/actuators/` (env `Actionneurs`).
+- `Base/Web/`: Go server (fiber, zmq4), binary `Base/base_stk`. `templates/*.html` + `static/js/`: classic scripts, shared global scope, order set by the template; big pages have a folder (`debug/`, `blockly/`, `controle/`, `map/`). `common.js` and `securite.js` (STOP, stale data) on every page. Themes, Windows desktop: read `docu/THEMES.md` first.
+- `Base/Vision/`: `vision_deporte_worker.py` (overhead camera, port 8082), `pose_table.py` (the pose sent to the robot); `vision_deporte/` is a third-party submodule.
+- `tools/`: `deploy.sh`, `run_tests.sh`, `robot_sim.py` (real robot code, fake hardware), `*_icons.py` (generate the icons: never edit the SVGs).
 
-## Repère et conventions
-- Repère robot : X = largeur 0..2000 mm, Y = longueur -1500..1500 mm, theta en degrés (0 = X+, 90 = Y+). Symétrie équipe JAUNE : y -> -y, theta -> -theta (`actions.py::_apply_sym`).
-- map.js : conversions uniquement via `robotToThree` / `threeToRobot`.
-- Localisation = fusion odométrie ESP + caméra zénithale (`Rasp/core/localisation.py`, Kalman simple avec compensation de latence). L'ESP garde son repère odo ; la Rasp tient la transformation odo -> table (`shared.loc`), `robot_pos` = pose fusionnée, les GoTo sont convertis (`esp_motors.goto`). Pas de localisation LiDAR.
-- JS/CSS : pas de `?v=` à la main, la base ajoute l'empreinte du contenu aux liens `/static/` des pages (`Base/Web/assets.go`).
-- Interface : `securite.js` (STOP, données figées, annonces, confort) et `common.js` sur toutes les pages ; thèmes et
-  interface Windows : `docu/THEMES.md` (ne jamais tester le nom du thème dans le JS, mais `data-shell`).
-- Tests de l'interface dans Chromium : `node --test test/interface.test.mjs` (base factice, ~25 s).
+## Conventions
+- Table frame: x 0..2000 (width), y -1500..1500 mm, theta degrees (0 = x+, 90 = y+). Strategies are written for BLEUE; JAUNE = (y, theta) negated (`actions.py::_apply_sym`). JS: only `robotToThree` / `threeToRobot`.
+- The ESP keeps its own odometry frame; the Pi holds odo -> table (`shared.loc`) and converts every GoTo. `robot_pos` is the fused pose.
+- STOP must always work: never behind a dialog, a PIN or an online check.
+- No manual `?v=`: `assets.go` adds content hashes to `/static/` links.
+- The GitHub repo is PUBLIC: no PIN, password or Microsoft asset (`xp_originaux/`).
+- Robot `config.json`: change it through the web UI, never `sed` (it was wiped once). Its tuned values exist only on the robot.
 
-## Machines
-- `ssh base` (192.168.10.2, repo `~/Documents/stk_robot`) : fait tourner `base_stk` et est le serveur DHCP (dnsmasq) du LAN robot.
-- `ssh robot` (192.168.10.89) : la Raspberry du robot.
-- Un changement de Go impose `./Base/build.sh` SUR la base (glibc), jamais commiter un binaire compilé sur un autre PC.
+## Machines (LAN, often off)
+`ssh base` 192.168.10.2 (`~/Documents/stk_robot`, runs `base_stk`, DHCP) ; `ssh robot` 192.168.10.89. Go changed -> `./Base/build.sh` ON the base (glibc); never commit a binary.
 
-## Économie de tokens
-- Chercher avant de lire : `grep -n` / `rg` puis lire seulement la plage utile (`sed -n a,bp`, `Read` avec offset/limit). Ne jamais lire en entier un fichier > 300 lignes sans raison.
-- Ne pas ouvrir : `Base/Web/static/js/vendor/`, `socket.io.js`, `*.min.js`, `*_compressed.js`, `.pio/`, `compile_commands.json`, `embedded/`, binaires (`base_stk`, `.elf`, `.bin`), PDF/audio/`.ods`, `.venv/`, `__pycache__/`, `Rasp/strat/strategies/*.xml` (une ligne géante).
-- Pas de sous-agent pour une recherche ciblée (fichier ou symbole connu) : grep direct. Sous-agent `Explore` seulement pour un balayage large, avec une question précise et une réponse courte attendue.
-- Regrouper les commandes indépendantes dans un seul appel ; filtrer les sorties (`| head`, `| tail`, `grep`, `--stat`, `-q`).
-- Ne pas relire un fichier qu'on vient d'éditer ; ne pas afficher de longs diffs si `--stat` suffit.
-- Valider à moindre coût : `node --check`, `python3 -m py_compile`, `go vet ./...` (dans `Base/Web`), plutôt que lancer l'appli.
+## Checks, cheapest first
+- `node --check f.js`, `python3 -m py_compile f.py`, `go vet ./... && go test ./...` (in `Base/Web`).
+- One Python test: `uv run python -m unittest test/test_x.py`. UI in Chromium: `node --test test/interface.test.mjs` (~30 s). Firmware: `pio test -d ESP -e native`. All: `tools/run_tests.sh [--rapide]`.
+- Try the UI: in `Base/`, `STK_NO_VISION=1 STK_HTTP_PORT=18080 ./base_stk`, plus `uv run python tools/robot_sim.py`. Look at it in Chrome.
+
+## Library APIs: check the installed version, don't guess
+`grep` the source, then read only the matching lines:
+- Firmware: `ESP/.pio/libdeps/<env>/<lib>/` (FastAccelStepper, ESP32Servo, PCF8575); missing in a worktree: use the main checkout.
+- Go: `go doc github.com/gofiber/fiber/v2.<Symbol>` (in `Base/Web`).
+- Python: `uv run python -c "import cv2; help(cv2.<function>)"` (also numpy, zmq).
+Not installed or unclear: official docs on the web.
+
+## Reading cheaply
+Grep first, read ranges. Never open: `static/js/vendor/`, `*_compressed.js`, `embedded/`, `compile_commands.json`, `strategies/*.xml`, PDFs, binaries, and `.pio/` or `.venv/` except as above.
