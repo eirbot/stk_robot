@@ -62,21 +62,21 @@
 }
 
 /* --- Windows 95 --- */
-html[data-theme="win95"] .info-pos {
-    background: #c0c0c0;
+html[data-shell="windows"] .info-pos {
+    background: var(--win-face);
     color: #000;
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
 }
 
-html[data-theme="win95"] .coord-tooltip {
+html[data-shell="windows"] .coord-tooltip {
     background: #ffffe1; /* bulle d'aide Windows */
     color: #000;
     border: 1px solid #000;
 }
 
-html[data-theme="win95"] #simu3d-container {
+html[data-shell="windows"] #simu3d-container {
     background: #000;
 }
 

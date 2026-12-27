@@ -340,45 +340,45 @@ main {
 }
 
 /* ---------- Windows 95 : reliefs par côté ---------- */
-html[data-theme="win95"] .step-list,
-html[data-theme="win95"] .matrix-wrapper,
-html[data-theme="win95"] #colorPicker {
+html[data-shell="windows"] .step-list,
+html[data-shell="windows"] .matrix-wrapper,
+html[data-shell="windows"] #colorPicker {
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
     border-radius: 0;
 }
 
-html[data-theme="win95"] .tool-btn,
-html[data-theme="win95"] .step-actions button,
-html[data-theme="win95"] .step-item {
-    background: #c0c0c0;
+html[data-shell="windows"] .tool-btn,
+html[data-shell="windows"] .step-actions button,
+html[data-shell="windows"] .step-item {
+    background: var(--win-face);
     color: #000;
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
     border-radius: 0;
 }
 
-html[data-theme="win95"] .tool-btn.active,
-html[data-theme="win95"] .tool-btn:active,
-html[data-theme="win95"] .step-actions button:active {
-    border-color: #000000 #ffffff #ffffff #000000;
-    box-shadow: inset 1px 1px #808080;
+html[data-shell="windows"] .tool-btn.active,
+html[data-shell="windows"] .tool-btn:active,
+html[data-shell="windows"] .step-actions button:active {
+    border-color: var(--win-pressed);
+    box-shadow: inset 1px 1px var(--win-shade);
     background: #dfdfdf;
 }
 
-html[data-theme="win95"] .step-item.active {
-    background: #000080;
+html[data-shell="windows"] .step-item.active {
+    background: var(--win-select);
     color: #fff;
 }
 
-html[data-theme="win95"] .step-item.active small {
+html[data-shell="windows"] .step-item.active small {
     color: #dfdfdf;
 }
 
-html[data-theme="win95"] .toolbar {
-    border-color: #808080;
+html[data-shell="windows"] .toolbar {
+    border-color: var(--win-shade);
     border-radius: 0;
 }
 

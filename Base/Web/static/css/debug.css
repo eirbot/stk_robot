@@ -517,39 +517,39 @@
 }
 
 /* ---------- Windows 95 : reliefs propres à cette page ---------- */
-html[data-theme="win95"] .btn-toggle-active,
-html[data-theme="win95"] .test-stat-box,
-html[data-theme="win95"] .dev-status {
+html[data-shell="windows"] .btn-toggle-active,
+html[data-shell="windows"] .test-stat-box,
+html[data-shell="windows"] .dev-status {
     border-style: solid !important;
     border-width: 2px !important;
-    border-color: var(--w95-raised-color) !important;
-    box-shadow: var(--w95-raised-shadow) !important;
+    border-color: var(--win-raised) !important;
+    box-shadow: var(--win-raised-shadow) !important;
     border-radius: 0 !important;
     margin-bottom: 0;
 }
 
-html[data-theme="win95"] .btn-toggle-active.state-on { background: #c0c0c0; color: #006400; }
-html[data-theme="win95"] .btn-toggle-active:active {
-    border-color: #000 #fff #fff #000 !important;
-    box-shadow: inset 1px 1px #808080 !important;
+html[data-shell="windows"] .btn-toggle-active.state-on { background: var(--win-face); color: #006400; }
+html[data-shell="windows"] .btn-toggle-active:active {
+    border-color: var(--win-pressed) !important;
+    box-shadow: inset 1px 1px var(--win-shade) !important;
     transform: translate(1px, 1px);
 }
 
-html[data-theme="win95"] .chart-container,
-html[data-theme="win95"] .progress-bar-container {
+html[data-shell="windows"] .chart-container,
+html[data-shell="windows"] .progress-bar-container {
     border-style: solid;
     border-width: 2px;
-    border-color: var(--w95-sunken-color);
+    border-color: var(--win-sunken);
     border-radius: 0;
     background: #fff;
 }
 
-html[data-theme="win95"] .log-box { background: #000; color: #c0c0c0; }
-html[data-theme="win95"] .log-info { color: #00ffff; }
-html[data-theme="win95"] .log-warn { color: #ffff00; }
-html[data-theme="win95"] .log-err  { color: #ff5555; }
-html[data-theme="win95"] .log-time { color: #808080; }
-html[data-theme="win95"] .status-text-good { color: #000080; }
+html[data-shell="windows"] .log-box { background: #000; color: var(--win-face); }
+html[data-shell="windows"] .log-info { color: #00ffff; }
+html[data-shell="windows"] .log-warn { color: #ffff00; }
+html[data-shell="windows"] .log-err  { color: #ff5555; }
+html[data-shell="windows"] .log-time { color: var(--win-shade); }
+html[data-shell="windows"] .status-text-good { color: var(--win-select); }
 
 /* #static-strat-box est réaffiché par debug.js en display:block : libellé et liste restent empilés */
 .field > .field-label { display: block; }

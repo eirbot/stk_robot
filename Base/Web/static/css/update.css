@@ -106,22 +106,22 @@
 /* =======================================================
    THÈME WINDOWS 95 : le site Windows Update de 1998
    ======================================================= */
-html[data-theme="win95"] .w95-appframe > main.update-page { max-width: none; width: 100%; padding: 0; background: #fff; }
+html[data-shell="windows"] .w95-appframe > main.update-page { max-width: none; width: 100%; padding: 0; background: #fff; }
 
-html[data-theme="win95"] .wu-banner {
+html[data-shell="windows"] .wu-banner {
     border-radius: 0;
     margin: 0;
-    background: linear-gradient(90deg, #000080 0%, #1084d0 70%, #ffffff 100%);
+    background: linear-gradient(90deg, var(--win-select) 0%, #1084d0 70%, #ffffff 100%);
     color: #fff;
 }
 
-html[data-theme="win95"] .wu-banner-title, html[data-theme="win95"] .wu-banner-title * { font-family: 'Times New Roman', Times, serif !important; font-style: italic; font-weight: bold; font-size: 2rem; }
+html[data-shell="windows"] .wu-banner-title, html[data-shell="windows"] .wu-banner-title * { font-family: 'Times New Roman', Times, serif !important; font-style: italic; font-weight: bold; font-size: 2rem; }
 
-html[data-theme="win95"] .wu-layout { grid-template-columns: 230px 1fr; gap: 0; min-height: 100%; }
+html[data-shell="windows"] .wu-layout { grid-template-columns: 230px 1fr; gap: 0; min-height: 100%; }
 
 /* Colonne de gauche bleu nuit, comme le site */
-html[data-theme="win95"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) {
-    background: #000080 !important;
+html[data-shell="windows"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) {
+    background: var(--win-select) !important;
     color: #fff;
     border: 0 !important;
     box-shadow: none !important;
@@ -130,11 +130,11 @@ html[data-theme="win95"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-abou
     min-height: 100%;
 }
 
-html[data-theme="win95"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) .card-title { color: #ffff00 !important; background: transparent !important; }
-html[data-theme="win95"] .wu-facts dt { color: #c0c0ff; }
-html[data-theme="win95"] .wu-facts dd { color: #fff; }
+html[data-shell="windows"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) .card-title { color: #ffff00 !important; background: transparent !important; }
+html[data-shell="windows"] .wu-facts dt { color: #c0c0ff; }
+html[data-shell="windows"] .wu-facts dd { color: #fff; }
 
-html[data-theme="win95"] body.w95-app .wu-main.card:not(.pin-card):not(.w95-about) {
+html[data-shell="windows"] body.w95-app .wu-main.card:not(.pin-card):not(.w95-about) {
     background: #fff !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -142,34 +142,34 @@ html[data-theme="win95"] body.w95-app .wu-main.card:not(.pin-card):not(.w95-abou
     padding: 12px 18px !important;
 }
 
-html[data-theme="win95"] .wu-item {
+html[data-shell="windows"] .wu-item {
     border: 0;
-    border-bottom: 1px dotted #808080;
+    border-bottom: 1px dotted var(--win-shade);
     border-radius: 0;
     background: transparent;
 }
 
-html[data-theme="win95"] .wu-item-title { color: #000080; }
-html[data-theme="win95"] .wu-item-desc { color: #000; }
-html[data-theme="win95"] .wu-level { border-radius: 0; }
-html[data-theme="win95"] .wu-level-critique { background: #c00000; }
-html[data-theme="win95"] .wu-level-recommandee { background: #000080; }
-html[data-theme="win95"] .wu-note { border-radius: 0; border: 1px solid #000; background: #ffffcc; }
-html[data-theme="win95"] .wu-uptodate { color: #008000; }
+html[data-shell="windows"] .wu-item-title { color: var(--win-select); }
+html[data-shell="windows"] .wu-item-desc { color: #000; }
+html[data-shell="windows"] .wu-level { border-radius: 0; }
+html[data-shell="windows"] .wu-level-critique { background: #c00000; }
+html[data-shell="windows"] .wu-level-recommandee { background: var(--win-select); }
+html[data-shell="windows"] .wu-note { border-radius: 0; border: 1px solid #000; background: #ffffcc; }
+html[data-shell="windows"] .wu-uptodate { color: #008000; }
 
-html[data-theme="win95"] .wu-bar {
+html[data-shell="windows"] .wu-bar {
     border-radius: 0;
     background: #fff;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
 }
 
-html[data-theme="win95"] .wu-bar span { background: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px); }
-html[data-theme="win95"] .wu-table th { background: #c0c0c0; }
-html[data-theme="win95"] .wu-commits summary { color: #0000ee; text-decoration: underline; font-weight: normal; }
+html[data-shell="windows"] .wu-bar span { background: repeating-linear-gradient(90deg, var(--win-select) 0 10px, transparent 10px 12px); }
+html[data-shell="windows"] .wu-table th { background: var(--win-face); }
+html[data-shell="windows"] .wu-commits summary { color: #0000ee; text-decoration: underline; font-weight: normal; }
 
 @media (max-width: 760px) {
-    html[data-theme="win95"] .wu-layout { grid-template-columns: 1fr; }
-    html[data-theme="win95"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) { min-height: 0; }
+    html[data-shell="windows"] .wu-layout { grid-template-columns: 1fr; }
+    html[data-shell="windows"] body.w95-app .wu-side.card:not(.pin-card):not(.w95-about) { min-height: 0; }
 }

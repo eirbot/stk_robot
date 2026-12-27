@@ -536,68 +536,68 @@ body.robot-screen .robot-btn-hint::after {
     display: none;
 }
 
-html[data-theme="win95"] .explorer {
+html[data-shell="windows"] .explorer {
     display: flex;
     flex-direction: column;
-    background: #c0c0c0;
+    background: var(--win-face);
     padding: 3px;
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
     text-align: left;
 }
 
-html[data-theme="win95"] .explorer-chrome {
+html[data-shell="windows"] .explorer-chrome {
     display: block;
 }
 
-html[data-theme="win95"] .explorer .card-title {
+html[data-shell="windows"] .explorer .card-title {
     margin: 0;
     padding-top: 3px;
     padding-bottom: 3px;
 }
 
-html[data-theme="win95"] .explorer-menu {
+html[data-shell="windows"] .explorer-menu {
     display: flex;
     gap: 14px;
     padding: 3px 6px;
     font-size: 0.85rem;
 }
 
-html[data-theme="win95"] .explorer-address {
+html[data-shell="windows"] .explorer-address {
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 3px 4px 5px;
-    border-top: 1px solid #808080;
+    border-top: 1px solid var(--win-shade);
     box-shadow: inset 0 1px #fff;
     font-size: 0.85rem;
 }
 
-html[data-theme="win95"] .explorer-path {
+html[data-shell="windows"] .explorer-path {
     flex: 1;
     background: #fff;
     padding: 2px 6px;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
 }
 
-html[data-theme="win95"] .explorer .nav-grid {
+html[data-shell="windows"] .explorer .nav-grid {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 10px 4px;
     padding: 12px 6px;
     background: #fff;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
     min-height: 140px;
     align-content: start;
 }
 
 /* Icône + nom de fichier, sans relief */
-html[data-theme="win95"] .explorer .tile,
-html[data-theme="win95"] .explorer .tile:active {
+html[data-shell="windows"] .explorer .tile,
+html[data-shell="windows"] .explorer .tile:active {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -617,7 +617,7 @@ html[data-theme="win95"] .explorer .tile:active {
     display: none;
 }
 
-html[data-theme="win95"] .explorer .tile-icon {
+html[data-shell="windows"] .explorer .tile-icon {
     width: 32px;
     height: 32px;
     margin: 4px 0 2px;
@@ -625,23 +625,23 @@ html[data-theme="win95"] .explorer .tile-icon {
     background: none;
 }
 
-html[data-theme="win95"] .explorer .tile-icon .icon {
+html[data-shell="windows"] .explorer .tile-icon .icon {
     display: none;
 }
 
-html[data-theme="win95"] .explorer .tile-icon .w95-ico {
+html[data-shell="windows"] .explorer .tile-icon .w95-ico {
     display: block;
     width: 32px;
     height: 32px;
 }
 
 /* Icône sélectionnée : teintée de bleu comme sous Windows */
-html[data-theme="win95"] .explorer .tile:hover .w95-ico,
-html[data-theme="win95"] .explorer .tile:focus-visible .w95-ico {
+html[data-shell="windows"] .explorer .tile:hover .w95-ico,
+html[data-shell="windows"] .explorer .tile:focus-visible .w95-ico {
     filter: brightness(0.6) sepia(1) hue-rotate(190deg) saturate(4);
 }
 
-html[data-theme="win95"] .explorer .tile-label {
+html[data-shell="windows"] .explorer .tile-label {
     font-family: var(--font);
     font-weight: 400;
     font-size: 0.85rem;
@@ -649,34 +649,34 @@ html[data-theme="win95"] .explorer .tile-label {
     border: 1px dotted transparent;
 }
 
-html[data-theme="win95"] .explorer .tile-sub {
+html[data-shell="windows"] .explorer .tile-sub {
     display: none;
 }
 
 /* Sélection façon Windows : nom sur fond bleu */
-html[data-theme="win95"] .explorer .tile:hover .tile-label,
-html[data-theme="win95"] .explorer .tile:focus-visible .tile-label {
-    background: #000080;
+html[data-shell="windows"] .explorer .tile:hover .tile-label,
+html[data-shell="windows"] .explorer .tile:focus-visible .tile-label {
+    background: var(--win-select);
     color: #fff;
     border-color: #ffff80;
 }
 
-html[data-theme="win95"] .explorer .tile:focus-visible {
+html[data-shell="windows"] .explorer .tile:focus-visible {
     outline: none;
 }
 
-html[data-theme="win95"] .explorer-status {
+html[data-shell="windows"] .explorer-status {
     display: flex;
     gap: 3px;
     margin-top: 3px;
     font-size: 0.8rem;
 }
 
-html[data-theme="win95"] .explorer-status span {
+html[data-shell="windows"] .explorer-status span {
     flex: 1;
     padding: 1px 6px;
     border: 1px solid;
-    border-color: #808080 #fff #fff #808080;
+    border-color: var(--win-sunken-thin);
 }
 
 /* Check-list avant match (static/js/checklist.js) */

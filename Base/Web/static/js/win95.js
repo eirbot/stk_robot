@@ -26,7 +26,7 @@
     let clockTimer = null;
 
     function active() {
-        return document.documentElement.getAttribute('data-theme') === 'win95'
+        return document.documentElement.getAttribute('data-shell') === 'windows'
             && new URLSearchParams(location.search).get('mode') !== 'robot'
             && !document.body.classList.contains('robot-screen');
     }

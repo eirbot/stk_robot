@@ -118,7 +118,7 @@
     let lastJoke = -1, greeted = false;
 
     function active() {
-        return document.documentElement.getAttribute('data-theme') === 'win95'
+        return document.documentElement.getAttribute('data-shell') === 'windows'
             && !document.body.classList.contains('robot-screen')
             && new URLSearchParams(location.search).get('mode') !== 'robot'
             && !muted();

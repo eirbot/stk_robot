@@ -11,6 +11,7 @@
         sombre: 'Sombre',
         win95: 'Windows 95'
     };
+    var SHELLS = { win95: 'windows' };
     var DEFAULT = 'stk';
     var KEY = 'eirbot-theme';
 
@@ -24,7 +25,12 @@
 
     function apply(name) {
         if (!THEMES[name]) name = DEFAULT;
-        document.documentElement.setAttribute('data-theme', name);
+        var html = document.documentElement;
+        html.setAttribute('data-theme', name);
+        // Famille d'interface : « windows » = barre des tâches, menus, fenêtres (windows.css, win95.js),
+        // quel que soit l'habillage (Windows 95 aujourd'hui, XP plus tard : docu/THEMES.md)
+        if (SHELLS[name]) html.setAttribute('data-shell', SHELLS[name]);
+        else html.removeAttribute('data-shell');
         return name;
     }
 

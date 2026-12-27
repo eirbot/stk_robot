@@ -1010,140 +1010,140 @@ html[data-theme="stk"] .actuator-card.targeted .act-title {
 }
 
 /* =======================================================
-   THÈME « Windows 95 » : reliefs par côté (variables --w95-* de common.css)
+   THÈME « Windows 95 » : reliefs par côté (variables --win-* de windows.css)
    ======================================================= */
 /* Pastilles d'état : rectangles à bord noir */
-html[data-theme="win95"] .badge-conn,
-html[data-theme="win95"] .badge-gamepad,
-html[data-theme="win95"] .badge-status,
-html[data-theme="win95"] .target-hints,
-html[data-theme="win95"] .badge-setting,
-html[data-theme="win95"] .act-badge,
-html[data-theme="win95"] .actuator-feedback,
-html[data-theme="win95"] .tb-num,
-html[data-theme="win95"] .gp-active-key {
+html[data-shell="windows"] .badge-conn,
+html[data-shell="windows"] .badge-gamepad,
+html[data-shell="windows"] .badge-status,
+html[data-shell="windows"] .target-hints,
+html[data-shell="windows"] .badge-setting,
+html[data-shell="windows"] .act-badge,
+html[data-shell="windows"] .actuator-feedback,
+html[data-shell="windows"] .tb-num,
+html[data-shell="windows"] .gp-active-key {
     border-radius: 0;
     border: 1px solid var(--text);
 }
 
 /* Cadres de groupe gravés */
-html[data-theme="win95"] .control-target-selector,
-html[data-theme="win95"] .keyboard-preview,
-html[data-theme="win95"] .wheel-speeds,
-html[data-theme="win95"] .actuator-presets-bar,
-html[data-theme="win95"] .gamepad-device-info,
-html[data-theme="win95"] .mapping-card,
-html[data-theme="win95"] .gamepad-visualizer {
+html[data-shell="windows"] .control-target-selector,
+html[data-shell="windows"] .keyboard-preview,
+html[data-shell="windows"] .wheel-speeds,
+html[data-shell="windows"] .actuator-presets-bar,
+html[data-shell="windows"] .gamepad-device-info,
+html[data-shell="windows"] .mapping-card,
+html[data-shell="windows"] .gamepad-visualizer {
     border: 2px groove var(--surface);
     border-radius: 0;
 }
 
 /* Champs creusés (valeurs sur fond blanc) */
-html[data-theme="win95"] .gauge-item,
-html[data-theme="win95"] .telemetry-cell {
+html[data-shell="windows"] .gauge-item,
+html[data-shell="windows"] .telemetry-cell {
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
     border-radius: 0;
 }
 
 /* Fenêtres internes en relief */
-html[data-theme="win95"] .actuator-card,
-html[data-theme="win95"] .virtual-key {
+html[data-shell="windows"] .actuator-card,
+html[data-shell="windows"] .virtual-key {
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
     border-radius: 0;
 }
 
-html[data-theme="win95"] .actuator-card.targeted {
+html[data-shell="windows"] .actuator-card.targeted {
     outline: 2px dotted var(--text);
     outline-offset: 2px;
 }
 
-html[data-theme="win95"] .actuator-card.targeted .act-title {
+html[data-shell="windows"] .actuator-card.targeted .act-title {
     color: var(--accent);
 }
 
 /* Touche / bouton sélectionné : enfoncé, surligné « sélection » */
-html[data-theme="win95"] .virtual-key.active,
-html[data-theme="win95"] .target-btn.active,
-html[data-theme="win95"] .btn-preset.active {
+html[data-shell="windows"] .virtual-key.active,
+html[data-shell="windows"] .target-btn.active,
+html[data-shell="windows"] .btn-preset.active {
     background: var(--accent) !important;
     color: var(--accent-text) !important;
-    border-color: var(--w95-sunken-color) !important;
-    box-shadow: var(--w95-sunken-shadow) !important;
+    border-color: var(--win-sunken) !important;
+    box-shadow: var(--win-sunken-shadow) !important;
     transform: none;
 }
 
-html[data-theme="win95"] .btn-actuator-preset.primary { color: var(--accent) !important; }
-html[data-theme="win95"] .btn-emergency {
+html[data-shell="windows"] .btn-actuator-preset.primary { color: var(--accent) !important; }
+html[data-shell="windows"] .btn-emergency {
     color: var(--danger) !important;
     animation: none;
 }
 
 /* Joystick : cuvette creusée, stick en relief */
-html[data-theme="win95"] .joystick-base {
+html[data-shell="windows"] .joystick-base {
     background: var(--chip-bg);
     border: 3px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
 }
 
-html[data-theme="win95"] .joystick-base:active {
-    box-shadow: var(--w95-sunken-shadow), inset 0 0 0 4px var(--accent);
+html[data-shell="windows"] .joystick-base:active {
+    box-shadow: var(--win-sunken-shadow), inset 0 0 0 4px var(--accent);
 }
 
-html[data-theme="win95"] .joystick-knob {
+html[data-shell="windows"] .joystick-knob {
     background: var(--surface);
     border: 4px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow), 0 0 0 2px var(--accent);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow), 0 0 0 2px var(--accent);
 }
 
-html[data-theme="win95"] .knob-center {
+html[data-shell="windows"] .knob-center {
     border-color: var(--text);
 }
 
-html[data-theme="win95"] .fill-linear  { background: var(--accent); }
-html[data-theme="win95"] .fill-angular { background: var(--success); }
+html[data-shell="windows"] .fill-linear  { background: var(--accent); }
+html[data-shell="windows"] .fill-angular { background: var(--success); }
 
-html[data-theme="win95"] .toggle-slider {
+html[data-shell="windows"] .toggle-slider {
     border-radius: 0;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
+    border-color: var(--win-sunken);
 }
 
-html[data-theme="win95"] .toggle-slider::before {
+html[data-shell="windows"] .toggle-slider::before {
     border-radius: 0;
 }
 
 /* Fenêtre d'aide : barre de titre bleue */
-html[data-theme="win95"] .modal-header {
+html[data-shell="windows"] .modal-header {
     background: var(--accent);
     border-bottom: none;
     padding: 4px 6px 4px 10px;
 }
 
-html[data-theme="win95"] .modal-header h3 {
+html[data-shell="windows"] .modal-header h3 {
     color: var(--accent-text);
     font-size: 0.95rem;
 }
 
-html[data-theme="win95"] .actuators-header {
+html[data-shell="windows"] .actuators-header {
     background: var(--accent);
     margin: -14px -14px 0;
     padding: 3px 4px 3px 8px;
     border-bottom: none;
 }
 
-html[data-theme="win95"] .actuators-header .card-title {
+html[data-shell="windows"] .actuators-header .card-title {
     background: none;
     margin: 0;
     padding: 0;
 }
 
-html[data-theme="win95"] .actuators-header .actuator-feedback {
+html[data-shell="windows"] .actuators-header .actuator-feedback {
     padding: 1px 8px;
 }
 

@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EIRBOT Replay</title>
-    <script src="/static/js/theme.js?v=8"></script>
-    <script src="/static/js/clippy.js?v=5" defer></script>
-    <script src="/static/js/win95_apps.js?v=1" defer></script>
-    <script src="/static/js/win95.js?v=15" defer></script>
-    <script src="/static/js/tux.js?v=1" defer></script>
-    <link rel="stylesheet" href="/static/css/common.css?v=8.2">
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/clippy.js" defer></script>
+    <script src="/static/js/win95_apps.js" defer></script>
+    <script src="/static/js/win95.js" defer></script>
+    <script src="/static/js/tux.js" defer></script>
+    <link rel="stylesheet" href="/static/css/common.css">
+    <link rel="stylesheet" href="/static/css/windows.css">
     <style>
         /* Replay : page plein écran (barre d'outils + carte + graphes) */
         body {
@@ -153,16 +154,16 @@
         .stat-batt { color: var(--success); font-weight: 700; }
         .stat-curr { color: var(--orange); font-weight: 700; }
 
-        html[data-theme="win95"] .stat-batt { color: #006400; }
-        html[data-theme="win95"] .stat-curr { color: #a04000; }
-        html[data-theme="win95"] .time-display {
+        html[data-shell="windows"] .stat-batt { color: #006400; }
+        html[data-shell="windows"] .stat-curr { color: #a04000; }
+        html[data-shell="windows"] .time-display {
             background: #000;
             padding: 2px 8px;
             border: 2px solid;
-            border-color: var(--w95-sunken-color);
+            border-color: var(--win-sunken);
             border-radius: 0;
         }
-        html[data-theme="win95"] .map-container { background: #808080 !important; }
+        html[data-shell="windows"] .map-container { background: #808080 !important; }
 
         /* Téléphone : tout empilé, la page défile */
         @media (max-width: 800px) {
@@ -259,7 +260,7 @@
         </div>
     </div>
 
-    <script src="/static/js/replay.js?v=7"></script>
+    <script src="/static/js/replay.js"></script>
 </body>
 
 </html>

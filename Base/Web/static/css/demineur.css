@@ -46,7 +46,7 @@
     border-color: #808080 #fff #fff #808080;
 }
 
-html[data-theme="win95"] .mine-led { font-family: 'Courier New', Courier, monospace !important; letter-spacing: 1px !important; }
+html[data-shell="windows"] .mine-led { font-family: 'Courier New', Courier, monospace !important; letter-spacing: 1px !important; }
 
 button.mine-face {
     width: 30px;
@@ -118,13 +118,13 @@ button.mine-face svg { width: 22px; height: 22px; }
 }
 
 /* Windows 95 : taille d'origine (cases de 16 px), police Arial pour les chiffres */
-html[data-theme="win95"] .mine-frame { --cell: 16px; }
-html[data-theme="win95"] .mine-cell { border-width: 2px; font-family: Arial, sans-serif !important; font-size: 11px; }
-html[data-theme="win95"] .mine-cell.is-open { border-width: 0 1px 1px 0; }
-html[data-theme="win95"] .w95-appframe > main.mine-page { justify-content: flex-start; padding-top: 20px; }
+html[data-shell="windows"] .mine-frame { --cell: 16px; }
+html[data-shell="windows"] .mine-cell { border-width: 2px; font-family: Arial, sans-serif !important; font-size: 11px; }
+html[data-shell="windows"] .mine-cell.is-open { border-width: 0 1px 1px 0; }
+html[data-shell="windows"] .w95-appframe > main.mine-page { justify-content: flex-start; padding-top: 20px; }
 
 @media (max-width: 640px) {
     .mine-frame { --cell: 30px; }
-    html[data-theme="win95"] .mine-frame { --cell: 26px; }
-    html[data-theme="win95"] .mine-cell { font-size: 16px; }
+    html[data-shell="windows"] .mine-frame { --cell: 26px; }
+    html[data-shell="windows"] .mine-cell { font-size: 16px; }
 }

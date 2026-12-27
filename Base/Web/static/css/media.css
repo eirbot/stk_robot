@@ -202,7 +202,7 @@
     color-scheme: dark; /* lecteur natif sombre */
 }
 
-html[data-theme="win95"] .audio-preview {
+html[data-shell="windows"] .audio-preview {
     color-scheme: light;
 }
 
@@ -466,20 +466,20 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /* --- WINDOWS 95 : onglets, menu, zone de dépôt --- */
-html[data-theme="win95"] .tab-btn {
-    background: #c0c0c0;
+html[data-shell="windows"] .tab-btn {
+    background: var(--win-face);
     color: #000;
     border: 2px solid;
     border-color: #ffffff #000000 transparent #ffffff;
 }
 
-html[data-theme="win95"] .tab-btn.active {
-    background: #c0c0c0;
+html[data-shell="windows"] .tab-btn.active {
+    background: var(--win-face);
     color: #000;
 }
 
 /* Vrais onglets Win95 : petits, l'onglet actif dépasse et se fond dans la page */
-html[data-theme="win95"] .tabs-container {
+html[data-shell="windows"] .tabs-container {
     gap: 0;
     padding: 0 6px;
     margin-bottom: 0;
@@ -488,7 +488,7 @@ html[data-theme="win95"] .tabs-container {
     z-index: 1;
 }
 
-html[data-theme="win95"] .tab-btn {
+html[data-shell="windows"] .tab-btn {
     position: relative;
     top: 2px;
     margin-top: 2px;
@@ -496,23 +496,23 @@ html[data-theme="win95"] .tab-btn {
     font-size: 15px;
     font-weight: 400;
     border-radius: 3px 3px 0 0;
-    box-shadow: inset -1px 0 #808080;
+    box-shadow: inset -1px 0 var(--win-shade);
 }
 
-html[data-theme="win95"] .tab-btn.active {
+html[data-shell="windows"] .tab-btn.active {
     margin: 0 -2px;
     padding: 4px 14px 5px;
     z-index: 2;
 }
 
-html[data-theme="win95"] .tab-btn .w95-swap {
+html[data-shell="windows"] .tab-btn .w95-swap {
     display: none;
 }
 
-html[data-theme="win95"] .media-container {
+html[data-shell="windows"] .media-container {
     border: 2px solid;
-    border-color: #fff #000 #000 #fff;
-    box-shadow: inset -1px -1px #808080;
+    border-color: var(--win-raised);
+    box-shadow: inset -1px -1px var(--win-shade);
     padding: 10px 12px 12px;
     margin: 0 4px;
     height: auto;
@@ -520,71 +520,71 @@ html[data-theme="win95"] .media-container {
 }
 
 /* Cadre « Fichiers audio » : le titre posé sur la bordure ne doit pas être coupé */
-html[data-theme="win95"] #tab-audio .panel-left {
+html[data-shell="windows"] #tab-audio .panel-left {
     overflow: visible;
 }
 
-html[data-theme="win95"] .panel-header {
+html[data-shell="windows"] .panel-header {
     background: transparent;
     border-bottom: 0;
     padding: 0 0 8px;
 }
 
-html[data-theme="win95"] .context-menu {
+html[data-shell="windows"] .context-menu {
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
-    background: #c0c0c0;
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
+    background: var(--win-face);
     color: #000;
 }
 
-html[data-theme="win95"] .ctx-item:hover {
-    background: #000080;
+html[data-shell="windows"] .ctx-item:hover {
+    background: var(--win-select);
     color: #fff;
 }
 
-html[data-theme="win95"] .now-playing {
+html[data-shell="windows"] .now-playing {
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
     border-radius: 0;
 }
 
-html[data-theme="win95"] .ctx-title {
+html[data-shell="windows"] .ctx-title {
     color: #000;
-    background: #c0c0c0;
+    background: var(--win-face);
 }
 
-html[data-theme="win95"] .file-list,
-html[data-theme="win95"] .led-visualizer {
+html[data-shell="windows"] .file-list,
+html[data-shell="windows"] .led-visualizer {
     background: #fff;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
+    border-color: var(--win-sunken);
 }
 
-html[data-theme="win95"] .file-item {
+html[data-shell="windows"] .file-item {
     background: #fff;
     border: 1px dotted transparent;
 }
 
-html[data-theme="win95"] .file-item:hover {
+html[data-shell="windows"] .file-item:hover {
     border-color: #000;
 }
 
-html[data-theme="win95"] .file-item.selected {
-    background: #000080;
+html[data-shell="windows"] .file-item.selected {
+    background: var(--win-select);
     color: #fff;
 }
 
-html[data-theme="win95"] .led-visualizer {
-    background: #808080;
+html[data-shell="windows"] .led-visualizer {
+    background: var(--win-shade);
 }
 
-html[data-theme="win95"] .panel-header {
-    background: #c0c0c0;
+html[data-shell="windows"] .panel-header {
+    background: var(--win-face);
 }
 
-html[data-theme="win95"] #tab-audio .panel-left {
+html[data-shell="windows"] #tab-audio .panel-left {
     padding: 0;
 }
 
@@ -593,15 +593,15 @@ html[data-theme="win95"] #tab-audio .panel-left {
     display: none;
 }
 
-html[data-theme="win95"] .wmp {
+html[data-shell="windows"] .wmp {
     display: block;
     text-align: left;
     margin-bottom: 10px;
 }
 
-html[data-theme="win95"] .player-box .now-playing,
-html[data-theme="win95"] .player-box .audio-preview,
-html[data-theme="win95"] .player-box .player-controls {
+html[data-shell="windows"] .player-box .now-playing,
+html[data-shell="windows"] .player-box .audio-preview,
+html[data-shell="windows"] .player-box .player-controls {
     display: none;
 }
 
@@ -617,8 +617,8 @@ html[data-theme="win95"] .player-box .player-controls {
     height: 150px;
     background: #000;
     border: 2px solid;
-    border-color: var(--w95-sunken-color);
-    box-shadow: var(--w95-sunken-shadow);
+    border-color: var(--win-sunken);
+    box-shadow: var(--win-sunken-shadow);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -661,11 +661,11 @@ html[data-theme="win95"] .player-box .player-controls {
 .wmp-screen.is-playing .wmp-viz { display: flex; }
 .wmp-screen.is-playing .wmp-logo { display: none; }
 
-html[data-theme="win95"] .wmp-seek {
+html[data-shell="windows"] .wmp-seek {
     display: block;
     width: 100%;
     margin: 8px 0 4px;
-    accent-color: #000080;
+    accent-color: var(--win-select);
 }
 
 .wmp-transport {
@@ -684,8 +684,8 @@ html[data-theme="win95"] .wmp-seek {
     background: #c0c0c0;
     color: #000;
     border: 2px solid;
-    border-color: var(--w95-raised-color);
-    box-shadow: var(--w95-raised-shadow);
+    border-color: var(--win-raised);
+    box-shadow: var(--win-raised-shadow);
     cursor: pointer;
 }
 

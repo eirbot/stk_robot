@@ -463,7 +463,7 @@ def css_rule(name, rows):
     """Icône en image de fond (data URI) : .w95i-NOM, seulement en thème win95."""
     svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>"
            f"{_rects(_grid(name, rows))}</svg>").replace('"', "'").replace("#", "%23")
-    return f'html[data-theme="win95"] .w95i-{name} {{ background-image: url("data:image/svg+xml,{svg}"); }}'
+    return f'html[data-shell="windows"] .w95i-{name} {{ background-image: url("data:image/svg+xml,{svg}"); }}'
 
 
 def main():
@@ -476,7 +476,7 @@ def main():
     css = os.path.join(os.path.dirname(__file__), "..", "Base", "Web", "static", "css", "win95-icons.css")
     with open(css, "w") as f:
         f.write("/* Généré par tools/win95_icons.py : icônes Win95 en image de fond (.w95i .w95i-NOM) */\n"
-                'html[data-theme="win95"] .w95i { background: no-repeat center / 16px 16px; }\n'
+                'html[data-shell="windows"] .w95i { background: no-repeat center / 16px 16px; }\n'
                 + "\n".join(css_rule(n, r) for n, r in ICONS.items()) + "\n")
     print(f"{len(ICONS)} icônes -> {os.path.normpath(out)} + {os.path.normpath(css)}")
 
