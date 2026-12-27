@@ -29,9 +29,14 @@ window.socket.on('state_update', (state) => {
     // --- 1. ÉQUIPE ---
     setText(document.getElementById('team-display'), 'ÉQUIPE ' + state.team);
 
+    // Windows XP : l'équipe en boutons ronds ; seul l'état du robot les coche
+    document.querySelectorAll('input[name="equipe"]').forEach(r => { r.checked = r.value === state.team; r.disabled = !!state.match_running; });
+
     // --- 2. TIMER ---
     const timer = state.timer_str ?? (typeof state.timer !== 'undefined' ? Number(state.timer).toFixed(1) : '0.0');
     setText(document.getElementById('timer'), timer);
+    const barre = document.getElementById('xp-temps');
+    if (barre) barre.style.width = Math.max(0, Math.min(100, parseFloat(timer) || 0)) + '%';
 
     // --- 3. POSITION DU ROBOT ---
     if (state.telemetry) {
@@ -112,6 +117,8 @@ window.socket.on('state_update', (state) => {
         }
     }
 });
+
+document.querySelectorAll('input[name="equipe"]').forEach(r => r.addEventListener('change', () => { if (r.value !== localState.team) sendAction('team'); }));
 
 // Initialisation : Chargement des stratégies (Global)
 loadBlocklyStrats('strat-select');

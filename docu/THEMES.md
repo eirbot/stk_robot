@@ -15,6 +15,8 @@
   `tools/win95_icons.py` ; XP : `tools/winxp_icons.py` -> `static/icons/xp/`. Une nouvelle icône va dans les deux.
 - **Bureau** (`bureau.js`, 95 et XP) : une fenêtre = `[data-fenetre="Titre"][data-icone="nom"]` avec un `id`, son icône =
   `[data-ouvre="id"]`. `.raccourci` : petite flèche. Souris : un clic choisit, un double-clic ouvre. La disposition de départ (`ranger()`) suppose l'ordre match, robot, commandes.
+- **Groupes** : dans l'accueil, `.groupe` est transparent (`display: contents`) sauf en XP, où il devient un cadre (Match) ou
+  un volet de tâches (Commandes). `--win-match-l` / `--win-match-h` : taille de départ de la fenêtre Match.
 - **Windows XP** : assistant « Boulon » le chien au lieu de Clippy.
 
 - **Sons** (`clippy.js`, `w95Sound(nom)`) : un jeu par Windows (`JEUX`), mêmes noms.

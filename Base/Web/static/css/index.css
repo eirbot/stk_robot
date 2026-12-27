@@ -532,3 +532,7 @@ body.robot-screen .checklist-home { width: 92vw; max-width: none; font-size: 2.8
 
 /* STOP toujours présent, GO/RESET en dessous (index.js) */
 .actions-card .btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Groupes de l'accueil (cadres de Windows XP) : transparents ailleurs */
+.groupe { display: contents; }
+.si-xp { display: none; }

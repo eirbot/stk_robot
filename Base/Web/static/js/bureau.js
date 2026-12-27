@@ -45,8 +45,10 @@ window.Bureau = (function () {
         const [match, robot, commandes] = fens;
         poser(robot, W - droite - marge, marge, droite, 0);
         poser(commandes, W - droite - marge, marge * 2 + robot.offsetHeight, droite, 0);
-        const l = Math.min(W - droite - marge * 2 - x0, 780);
-        poser(match, x0, marge, l, Math.min(H - marge * 2, 560));
+        // Boîte de propriétés compacte (XP) ou grande fenêtre (95) : --win-match-l / -h dans les feuilles de style
+        const cs = getComputedStyle(document.documentElement), taille = (n) => parseInt(cs.getPropertyValue(n), 10) || 0;
+        const h = taille('--win-match-h');
+        poser(match, x0, marge, Math.min(W - droite - marge * 2 - x0, taille('--win-match-l')), h && Math.min(H - marge * 2, h));
     }
 
     function placer() {
@@ -234,6 +236,10 @@ window.Bureau = (function () {
             glisser(f, t);
         });
         home.querySelectorAll('[data-ouvre]').forEach(b => b.addEventListener('click', () => ouvrir(document.getElementById(b.dataset.ouvre), true)));
+        // Volet « Autres tâches » repliable, comme dans l'Explorateur de XP
+        home.querySelectorAll('button.xp-volet').forEach(b => b.addEventListener('click', () => {
+            b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));
+        }));
         const grille = home.querySelector('.nav-grid');
         grille.addEventListener('click', clicIcone, true);
         grille.addEventListener('dragstart', (e) => e.preventDefault());

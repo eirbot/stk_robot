@@ -69,6 +69,8 @@ html[data-theme="win95"] {
     --win-taskbar-h: 32px;
     --win-raccourci: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 21h11v11H0z'/%3E%3Cpath fill='%23fff' d='M1 22h9v9H1z'/%3E%3Cpath fill='%23000' d='M4 23h5v5H8v-1H7v-1H6v1H5v1H4v2H3v-3h1v-1h1v-1h1v-1H4z'/%3E%3C/svg%3E");
     --win-titre-h: 26px;
+    --win-match-l: 780;
+    --win-match-h: 560;
     --win-inactif: linear-gradient(90deg, #707070, #a8a8a8);
     --win-b-min: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M4 9h6v2H4z'/%3E%3C/svg%3E");
     --win-b-max: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h16v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h15v13H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v12H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h13v11H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v10H2z'/%3E%3Cpath fill='%23000' d='M3 2h9v9H3zM4 4v6h7V4z'/%3E%3C/svg%3E");
@@ -1431,18 +1433,22 @@ html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre:not(#x) {
     overflow: hidden auto;
 }
 html[data-shell="windows"] body.w95-app .home .fenetre.fenetre.fenetre:is([data-etat="reduite"], [data-etat="fermee"]):not(#x) { display: none !important; }
-html[data-shell="windows"] .fenetre > :not(.win-titre) { margin-inline: 12px !important; width: auto; flex: none; }
+html[data-shell="windows"] .fenetre > :not(.win-titre):not(.groupe),
+html[data-shell="windows"] .fenetre > .groupe > * { margin-inline: 12px !important; width: auto; flex: none; }
 html[data-shell="windows"] .win-titre { display: flex; align-items: center; gap: 6px; flex: none; position: sticky; top: 0; z-index: 3; height: var(--win-titre-h); padding: 0 2px 0 5px; background: var(--win-inactif); color: #fff; font-weight: 700; font-size: 15px; text-align: left; user-select: none; touch-action: none; }
 html[data-shell="windows"] .win-titre > span:not(.win-boutons) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 html[data-shell="windows"] .est-active > .win-titre { background: var(--win-title); }
 html[data-shell="windows"] .win-titre:focus-visible { outline: 2px dotted #fff; outline-offset: -4px; }
 html[data-shell="windows"] .win-titre-ico { width: 18px; height: 18px; flex: none; }
 html[data-shell="windows"].robot-fige .fenetre:is(#fen-match, #fen-robot) > .win-titre > span:first-of-type::after { content: ' (Ne répond pas)'; }
-html[data-shell="windows"] .home .dashboard > .team-box { align-self: center; white-space: nowrap; font-size: clamp(1.2rem, 8cqw, 2.1rem); margin-top: auto !important; }
-html[data-shell="windows"] .home .dashboard > .timer-box { align-self: center; font-size: clamp(3.5rem, 24cqw, 10rem); }
-html[data-shell="windows"] .home .dashboard > .checklist-home { align-self: center; width: calc(100% - 24px); margin-bottom: auto !important; }
-html[data-shell="windows"] .home .dashboard > .test-mode-badge { align-self: center; }
+html[data-shell="windows"] .home .dashboard .team-box { align-self: center; white-space: nowrap; font-size: clamp(1.2rem, 8cqw, 2.1rem); margin-top: auto !important; }
+html[data-shell="windows"] .home .dashboard .timer-box { align-self: center; font-size: clamp(3.5rem, 24cqw, 10rem); }
+html[data-shell="windows"] .home .dashboard .checklist-home { align-self: center; width: calc(100% - 24px); margin-bottom: auto !important; }
+html[data-shell="windows"] .home .dashboard .test-mode-badge { align-self: center; }
 html[data-shell="windows"] .home .test-mode-badge.hidden { display: none; }
+
+/* 95 et autres : groupes sans effet */
+.groupe { display: contents; }
 
 /* Icônes du bureau */
 html[data-shell="windows"] .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 6px; }

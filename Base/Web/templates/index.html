@@ -36,15 +36,25 @@
     <main class="home">
         <!-- Match : équipe, chrono, position (aussi affiché sur l'écran 7" du robot) -->
         <section class="dashboard" id="fen-match" data-fenetre="Match" data-icone="flag" data-icone-xp="horloge">
-            <button id="team-display" class="team-box" onclick="sendAction('team')">...</button>
-
-            <div id="timer" class="timer-box" role="timer" aria-label="Temps restant">100.0</div>
-            <div id="test-mode-badge" class="test-mode-badge hidden"><svg class="icon"><use href="/static/icons/sprite.svg#i-flask-conical"></use></svg> MODE TEST : pas d'arrêt à 100 s</div>
-
+            <!-- .groupe : cadres et volets de Windows XP ; transparents dans les autres thèmes -->
+            <div class="groupe" data-titre="Équipe">
+                <button id="team-display" class="team-box" onclick="sendAction('team')">...</button>
+                <div class="xp-equipes si-xp" role="radiogroup" aria-label="Équipe">
+                    <label><input type="radio" name="equipe" value="BLEUE"> <i style="--c:#1c5fe0"></i> Bleue</label>
+                    <label><input type="radio" name="equipe" value="JAUNE"> <i style="--c:#ffcc00"></i> Jaune</label>
+                </div>
+            </div>
+            <div class="groupe" data-titre="Temps restant (secondes)">
+                <div id="timer" class="timer-box" role="timer" aria-label="Temps restant">100.0</div>
+                <div class="xp-temps si-xp" aria-hidden="true"><span id="xp-temps"></span></div>
+                <div id="test-mode-badge" class="test-mode-badge hidden"><svg class="icon"><use href="/static/icons/sprite.svg#i-flask-conical"></use></svg> MODE TEST : pas d'arrêt à 100 s</div>
+            </div>
+            <div class="groupe" data-titre="Position du robot">
             <div id="robot-pos-display" class="robot-pos-box" role="group" aria-label="Position du robot">
                 <span class="pos-item"><span class="pos-label">X</span><span id="pos-x" class="pos-val">0</span><span class="pos-unit">mm</span></span>
                 <span class="pos-item"><span class="pos-label">Y</span><span id="pos-y" class="pos-val">0</span><span class="pos-unit">mm</span></span>
                 <span class="pos-item"><span class="pos-label">θ</span><span id="pos-theta" class="pos-val">0.0</span><span class="pos-unit">°</span></span>
+            </div>
             </div>
 
             <!-- Check-list avant match (calculée par le robot), visible aussi sur l'écran 7" -->
@@ -70,12 +80,18 @@
             </div>
 
             <div class="card actions-card" id="fen-commandes" data-fenetre="Commandes" data-icone="play" data-icone-xp="telecommande">
+                <div class="groupe">
+                <div class="xp-volet si-xp" aria-hidden="true">Gestion du match</div>
                 <!-- STOP toujours là, à la même place : un double appui ne tombe jamais sur GO -->
                 <button id="btn-stop" class="btn btn-danger btn-lg" data-stop onclick="sendAction('stop')"><svg class="icon"><use href="/static/icons/sprite.svg#i-circle-stop"></use></svg> STOP URGENCE</button>
                 <button id="btn-start" class="btn btn-success btn-lg" onclick="sendAction('start')"><svg class="icon"><use href="/static/icons/sprite.svg#i-play"></use></svg> GO MATCH</button>
                 <button id="btn-reset" class="btn btn-warning btn-lg hidden" onclick="sendAction('reset')"><svg class="icon"><use href="/static/icons/sprite.svg#i-rotate-ccw"></use></svg> RESET MATCH</button>
-                <button id="btn-depart" class="btn btn-team" onclick="allerDepart()" title="Le robot va seul à la position de départ de la stratégie, pour son équipe, et s'y recale à la caméra"><svg class="icon"><use href="/static/icons/sprite.svg#i-map-pin"></use></svg> Aller au départ</button>
-                <button class="btn btn-team" onclick="sendAction('team')"><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left-right"></use></svg> Changer d'équipe</button>
+                </div>
+                <div class="groupe">
+                <button type="button" class="xp-volet si-xp" aria-expanded="true">Autres tâches</button>
+                <button id="btn-depart" class="btn btn-team" onclick="allerDepart()" title="Le robot va seul à la position de départ de la stratégie, pour son équipe, et s'y recale à la caméra"><svg class="w95-ico si-xp" data-ico="house" aria-hidden="true"></svg><svg class="icon"><use href="/static/icons/sprite.svg#i-map-pin"></use></svg> Aller au départ</button>
+                <button class="btn btn-team" onclick="sendAction('team')"><svg class="w95-ico si-xp" data-ico="comptes" aria-hidden="true"></svg><svg class="icon"><use href="/static/icons/sprite.svg#i-arrow-left-right"></use></svg> Changer d'équipe</button>
+                </div>
             </div>
 
             <!-- Icônes des pages (tuiles) ; sur le bureau Windows, aussi celles des fenêtres (bureau.js) -->

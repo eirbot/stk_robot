@@ -241,6 +241,23 @@ for (const theme of ['win95', 'winxp']) {
         assert.ok((await o.js(boite('fen-match')))[2] < 900);
     }));
 }
+test('XP : équipe en boutons ronds, chrono et barre suivent le match ; écran du robot inchangé', opt, async () => {
+    await avec('', { theme: 'winxp' }, async (o) => {
+        const coche = 'document.querySelector("input[name=equipe]:checked")?.value';
+        assert.equal(await o.js(coche), 'BLEUE');
+        await o.js('document.querySelector("input[value=JAUNE]").click()');
+        await attendre(100);
+        assert.ok(actions().includes('team'));
+        Object.assign(base.etat, { team: 'JAUNE', match_running: true, fsm_state: 'RUNNING', timer_str: '40.0' });
+        assert.ok(await o.jusqua(`${coche} === 'JAUNE' && document.getElementById('xp-temps').style.width === '40%'`));
+        assert.equal(await o.js('document.querySelector("input[name=equipe]").disabled'), true, 'équipe verrouillée en match');
+    });
+    base.remettre();
+    await avec('?mode=robot', { theme: 'winxp', largeur: 1024, hauteur: 600 }, async (o) => {
+        assert.equal(await o.js('[...document.querySelectorAll(".si-xp")].filter(e=>e.offsetParent).length'), 0);
+        assert.ok(await o.js('document.getElementById("team-display").offsetHeight > 20 && document.getElementById("timer").offsetHeight > 60'));
+    });
+});
 test('bureau : un clic choisit l\'icône, un double-clic ouvre, au doigt un appui suffit', opt, async () => {
     const icone = '.tile[href="/demineur"]';
     await avec('', { theme: 'winxp' }, async (o) => {

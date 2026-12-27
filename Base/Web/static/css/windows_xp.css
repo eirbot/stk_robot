@@ -23,6 +23,8 @@ html[data-theme="winxp"][data-shell] {
     --win-taskbar-h: 34px;
     --win-raccourci: url('/xp/icone/raccourci');
     --win-titre-h: 30px;
+    --win-match-l: 430;
+    --win-match-h: 0;
     --win-ico-bureau: 48px;
     --win-fond: url('/xp/fond') center 40% / cover;
     --win-inactif: linear-gradient(#9fbdf5 0, #7a9be6 10%, #7f9fe8 85%, #6f8fdc);
@@ -285,10 +287,6 @@ html[data-theme="winxp"][data-shell] .w95-submenu button { min-height: 28px; pad
 html[data-theme="winxp"][data-shell] .w95-shutdown { background: linear-gradient(#0e3aa0 0 12%, #fff 12% 12.3%, #5a7edc 12.3% 87.7%, #f28a1e 87.7% 88%, #0e3aa0 88%); color: #fff; font: italic 700 clamp(1.3rem, 4vw, 2.3rem) 'Trebuchet MS', var(--font); text-shadow: 2px 2px 3px rgba(0, 0, 40, .5); }
 
 /* ---------- Bureau (accueil) ---------- */
-html[data-theme="winxp"][data-shell] .team-box { border-radius: 4px !important; border: 1px solid #0a2f7a !important; background: linear-gradient(rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .14)), var(--team) !important; text-shadow: 1px 1px 2px rgba(0, 0, 0, .4); }
-html[data-theme="winxp"][data-shell] body.mode-JAUNE .team-box { text-shadow: none; }
-html[data-theme="winxp"][data-shell] .timer-box { border: 1px solid #0a2f7a; border-radius: 6px; background: linear-gradient(#0c2a6b, #061640); color: #fff; font-family: 'Trebuchet MS', var(--font) !important; text-shadow: 0 0 14px rgba(120, 180, 255, .8); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); }
-html[data-theme="winxp"][data-shell] .check-resume { border: 1px solid rgba(0, 0, 0, .3); border-radius: 3px; }
 
 /* ---------- Applications ---------- */
 /* Internet Explorer 6 */
@@ -433,3 +431,70 @@ html[data-theme="winxp"][data-shell] .win-bureau:hover { border-color: rgba(255,
 html[data-theme="winxp"][data-shell] .nav-grid .tile-label { padding: 1px 3px; border: 1px dotted transparent; background: none; color: #fff; font-size: 13px; line-height: 1.2; text-shadow: 1px 1px 2px #000, 0 0 2px rgba(0, 0, 0, .55); }
 html[data-theme="winxp"][data-shell] .nav-grid .tile:is(.est-choisie, :focus-visible) .tile-label { border-color: transparent; background: #316ac5; text-shadow: none; }
 html[data-theme="winxp"][data-shell] .nav-grid .tile:focus-visible .tile-label { border-color: #ffd98a; }
+
+/* ---------- Fenêtre « Match » : boîte de propriétés ---------- */
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .groupe { display: block; position: relative; margin: 6px 12px 0; padding: 14px 12px 12px; border: 1px solid #d0d0bf; border-radius: 4px; text-align: left; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .groupe::before { content: attr(data-titre); position: absolute; top: -9px; left: 8px; padding: 0 4px; background: #ece9d8; color: #0046d5; font-size: 13px; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .groupe > * { margin: 0 !important; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .team-box { display: none; }
+html[data-theme="winxp"][data-shell] .xp-equipes { display: flex !important; gap: 26px; font-size: 14px; }
+html[data-theme="winxp"][data-shell] .xp-equipes label { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; }
+html[data-theme="winxp"][data-shell] .xp-equipes i { width: 14px; height: 14px; border: 1px solid #55698c; background: var(--c); }
+html[data-theme="winxp"][data-shell] .xp-equipes input { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin: 0; border: 1px solid #1c5180; border-radius: 50%; background: linear-gradient(135deg, #dcdcd7, #fff); }
+html[data-theme="winxp"][data-shell] .xp-equipes input:checked { background: radial-gradient(circle, #56c24a 0 1.5px, #1a8a1a 3.5px, transparent 4px), linear-gradient(135deg, #dcdcd7, #fff); }
+html[data-theme="winxp"][data-shell] .xp-equipes input:not(:disabled):hover { box-shadow: inset 0 0 0 2px #f8b636; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .timer-box { display: block; width: 100%; box-sizing: border-box; padding: 4px 0 8px; border: 1px solid #7f9db9; border-radius: 0; background: #fff; color: #000; font: 400 clamp(4rem, 25cqw, 14rem)/1 var(--font); letter-spacing: 0; text-align: center; text-shadow: none; box-shadow: none; }
+html[data-theme="winxp"][data-shell] .xp-temps { display: block !important; height: 17px; margin-top: 10px !important; padding: 2px; border: 1px solid #686868; border-radius: 4px; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); overflow: hidden; }
+html[data-theme="winxp"][data-shell] .xp-temps span { display: block; height: 100%; background: repeating-linear-gradient(90deg, transparent 0 8px, #fff 8px 10px), linear-gradient(#a9efaa, #2ec52e 45%, #1fae1f 60%, #8fe58f); }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .test-mode-badge:not(.hidden) { display: flex; margin-top: 10px !important; padding: 0; border: 0; background: none; box-shadow: none; color: #a00000; font-size: 13px; text-shadow: none; animation: none; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .robot-pos-box { justify-content: flex-start; gap: 8px 18px; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .pos-item { padding: 0; border: 0 !important; background: none; font-size: 14px; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .pos-label { color: #000; font-weight: 400; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .pos-label::after { content: ' :'; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .pos-val { min-width: 58px; padding: 2px 5px; border: 1px solid #7f9db9; background: #fff; font-weight: 400; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .pos-unit { color: #000; }
+/* Check-list : barre d'information du Service Pack 2, sous la barre de titre */
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .checklist-home { order: -1; align-self: stretch; max-width: none; width: auto; margin: -10px 0 4px !important; padding: 5px 10px; gap: 4px; border-bottom: 1px solid #aca899; background: #ffffe1; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .win-titre { order: -2; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .check-resume { padding: 0 0 0 24px; border: 0; background: url(/xp/icone/info) left center / 18px no-repeat; font-size: 13px; font-weight: 400; text-align: left; color: #000; }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .check-resume-warn { background-image: url(/xp/icone/warning); }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .check-resume-err { background-image: url(/xp/icone/error); }
+html[data-theme="winxp"][data-shell] .dashboard.fenetre .check-item { font-size: 13px; padding-left: 24px; }
+
+/* ---------- Fenêtre « Commandes » : volet des tâches de l'Explorateur ---------- */
+html[data-theme="winxp"][data-shell] body.w95-app .home .actions-card.fenetre.fenetre.fenetre.fenetre:not(#x) { gap: 12px; background: linear-gradient(#7ba2e7, #6375d6) !important; }
+html[data-theme="winxp"][data-shell] .actions-card .groupe { display: grid; gap: 7px; margin: 0 12px; padding: 0 12px 12px; background: #d6dff7; border: 1px solid #fff; border-top: 0; border-radius: 5px 5px 0 0; }
+html[data-theme="winxp"][data-shell] .actions-card .groupe > * { margin: 0 !important; }
+html[data-theme="winxp"][data-shell] .actions-card .win-titre + .groupe { margin-top: 2px; }
+html[data-theme="winxp"][data-shell] .actions-card .groupe > .xp-volet { display: flex !important; align-items: center; justify-content: space-between; min-height: 26px; margin: 0 -13px 4px !important; padding: 0 5px 0 12px; border: 0; border-radius: 5px 5px 0 0; background: linear-gradient(90deg, #fff, #c6d3f7); color: #215dc6; font: 700 13px var(--font); text-align: left; }
+html[data-theme="winxp"][data-shell] .actions-card .groupe > div.xp-volet { background: linear-gradient(90deg, #225aca, #4179df); color: #fff; }
+html[data-theme="winxp"][data-shell] button.xp-volet { cursor: pointer; }
+html[data-theme="winxp"][data-shell] button.xp-volet:hover { color: #428eff; }
+html[data-theme="winxp"][data-shell] button.xp-volet::after { content: ''; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='%23fff' stroke='%23b5c4ec'/%3E%3Cpath fill='none' stroke='%23215dc6' stroke-width='1.700' d='M6.500 9.500L10 6l3.500 3.500M6.500 14L10 10.500l3.500 3.500'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-theme="winxp"][data-shell] button.xp-volet[aria-expanded="false"]::after { transform: rotate(180deg); }
+html[data-theme="winxp"][data-shell] .groupe:has(> .xp-volet[aria-expanded="false"]) { padding-bottom: 0; gap: 0; }
+html[data-theme="winxp"][data-shell] .groupe:has(> .xp-volet[aria-expanded="false"]) > .btn { display: none; }
+html[data-theme="winxp"][data-shell] .actions-card .groupe:has(> .xp-volet[aria-expanded="false"]) > .xp-volet { margin-bottom: 0 !important; }
+/* STOP et GO : boutons standard de XP, grande icône ; STOP rouge reste dans la barre des tâches */
+html[data-theme="winxp"][data-shell] .actions-card .btn-lg.btn-lg { justify-content: flex-start; gap: 10px; min-height: 46px; padding: 4px 12px; font: 700 15px var(--font); }
+html[data-theme="winxp"][data-shell] .actions-card .btn-danger.btn-lg[data-stop] { border-color: #003c74 !important; border-radius: 3px !important; background: linear-gradient(#ffffff, #f4f2ea 45%, #ecebe5 86%, #d6d0c5) !important; box-shadow: inset 0 -1px 1px rgba(214, 208, 197, .9) !important; color: #a00000 !important; text-shadow: none; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-danger.btn-lg[data-stop]:hover { box-shadow: inset 0 0 0 2px #f8b636, inset 0 0 0 3px #fbd99a !important; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-danger.btn-lg[data-stop]:focus-visible { outline-color: #000; }
+html[data-theme="winxp"][data-shell] body.w95-has-taskbar .actions-card .btn-danger[data-stop] .w95-swap { display: inline-block; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-lg:disabled .w95-swap { filter: grayscale(1) opacity(.5); }
+/* Autres tâches : liens */
+html[data-theme="winxp"][data-shell] .actions-card .btn-team.btn-team:not(#x) { justify-content: flex-start; gap: 8px; width: auto; min-height: 24px; padding: 1px 2px; border: 0 !important; background: none !important; box-shadow: none !important; color: #215dc6 !important; font: 400 13px var(--font); text-align: left; text-shadow: none; filter: none !important; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-team.btn-team:not(:disabled):hover { color: #428eff !important; text-decoration: underline; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-team.btn-team:not(#x):disabled { color: #7a86ad !important; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-team .w95-ico { width: 18px; height: 18px; }
+html[data-theme="winxp"][data-shell] .actions-card .btn-team:focus-visible { outline: 1px dotted #000; outline-offset: 0; }
+
+/* ---------- Fenêtre « État du robot » : libellés et valeurs simples ---------- */
+html[data-theme="winxp"][data-shell] .status-card .status-label { color: #000; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+html[data-theme="winxp"][data-shell] .status-card .status-label::after { content: ' :'; }
+html[data-theme="winxp"][data-shell] .status-card :is(.tirette-box, .badge) { padding: 0; border: 0 !important; background: none; color: #000; font-size: 13px; font-weight: 400; animation: none; }
+html[data-theme="winxp"][data-shell] .status-card .status-armed { color: #1b5e00; font-weight: 700; }
+html[data-theme="winxp"][data-shell] .status-card .ui-select-button { font-size: 13px; font-weight: 400; padding-block: 4px; }
+@media (pointer: coarse) { html[data-theme="winxp"][data-shell] .actions-card .btn-team.btn-team:not(#x) { min-height: 44px; } }
+/* Écran 7" du robot : pas de fenêtres, l'affichage habituel */
+html[data-theme="winxp"][data-shell] body.robot-screen .si-xp { display: none !important; }
