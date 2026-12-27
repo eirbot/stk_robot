@@ -72,6 +72,8 @@ func setupRoutes(app *fiber.App) {
 		CacheDuration: 1 * time.Second,
 	})
 
+	setupXPRoutes(app, webDir)
+
 	// Modèles MuJoCo de vision_deporte (table, robot) : affichés tels quels par la carte 3D (map.js).
 	// Sans Compress : Fiber écrirait une copie .fiber.gz de chaque fichier dans le sous-module.
 	if dir := mujocoModelsDir(); dir != "" {

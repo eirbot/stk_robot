@@ -15,9 +15,9 @@
     var SHELLS = { win95: 'windows', winxp: 'windows' };
     // Ce qui change d'un Windows à l'autre dans les scripts (l'aspect est dans windows.css / windows_xp.css)
     var HABILLAGES = {
-        win95: { nom: 'Windows 95', icones: 'pixel', demarrer: 'liste', blocs: 'win95', assistant: 'trombone',
+        win95: { nom: 'Windows 95', icones: 'pixel', demarrer: 'liste', blocs: 'win95', sons: 'synthese95', assistant: 'trombone',
                  arret: "Il est maintenant possible d'éteindre<br>votre ordinateur en toute sécurité." },
-        winxp: { nom: 'Windows XP', icones: 'xp', demarrer: 'colonnes', blocs: 'geras', assistant: 'chien',
+        winxp: { nom: 'Windows XP', icones: 'xp', demarrer: 'colonnes', blocs: 'geras', sons: 'xp', assistant: 'chien',
                  arret: 'Arrêt de Windows en cours…' }
     };
     var DEFAULT = 'stk';
@@ -48,13 +48,13 @@
     };
 
     // Icônes Windows : <svg class="w95-ico" data-ico="nom">, dessin selon l'habillage (pixels de 95 :
-    // icons/win95.svg ; volumes de XP : icons/xp/<nom>.svg). Refait à chaque changement de thème.
+    // icons/win95.svg ; XP : /xp/icone/<nom>, original ou dessin maison, xporiginaux.go). Refait à chaque changement de thème.
     window.iconeWindows = function (nom, classe) {
         return '<svg class="' + (classe || 'w95-ico') + '" data-ico="' + nom + '" aria-hidden="true">' + dessinIcone(nom) + '</svg>';
     };
     function dessinIcone(nom) {
         return window.habillage().icones === 'xp'
-            ? '<image href="/static/icons/xp/' + nom + '.svg" width="100%" height="100%"></image>'
+            ? '<image href="/xp/icone/' + nom + '" width="100%" height="100%"></image>'
             : '<use href="/static/icons/win95.svg#w95-' + nom + '"></use>';
     }
     window.habillerIcones = function (racine) {
@@ -62,7 +62,7 @@
         racine.querySelectorAll('svg[data-ico]').forEach(function (svg) {
             if (svg.getAttribute('data-style') === style) return;
             svg.setAttribute('data-style', style);
-            svg.innerHTML = dessinIcone(svg.getAttribute('data-ico'));
+            svg.innerHTML = dessinIcone((style === 'xp' && svg.getAttribute('data-ico-xp')) || svg.getAttribute('data-ico'));
         });
     };
 
@@ -95,7 +95,9 @@
     var robotScreen = new URLSearchParams(window.location.search).get('mode') === 'robot';
 
     window.setTheme = function (name) {
+        var avant = window.getTheme();
         save(apply(name));
+        if (avant !== window.getTheme() && window.w95Sound && document.documentElement.hasAttribute('data-shell')) window.w95Sound('demarrage');
         document.querySelectorAll('select[data-theme-select]').forEach(function (sel) {
             sel.value = window.getTheme();
         });

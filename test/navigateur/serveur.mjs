@@ -58,6 +58,8 @@ export async function demarrer() {
                 const listes = ['/api/list_blockly_strats', '/api/list_audio_files', '/api/videos'];
                 return repondre(200, 'application/json', listes.includes(p) ? '["s1","s2"]'.slice(0, p.includes('strats') ? undefined : 0) || '[]' : '{"status":"ok"}');
             }
+            const xp = /^\/xp\/icone\/([a-z]+)$/.exec(p);   // comme xporiginaux.go, sans les originaux
+            if (xp || p === '/xp/fond') return repondre(200, 'image/svg+xml', fs.readFileSync(path.join(WEB, 'static', xp ? `icons/xp/${xp[1]}.svg` : 'img/xp/colline.svg')));
             const f = path.normalize(path.join(WEB, p.startsWith('/static/') ? p : `templates/${p === '/' ? 'index' : p.slice(1)}.html`));
             if (!f.startsWith(WEB) || !fs.existsSync(f)) return repondre(404, 'text/plain', '');
             repondre(200, TYPES[path.extname(f)] || 'application/octet-stream', fs.readFileSync(f));

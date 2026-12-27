@@ -831,10 +831,11 @@ les refontes sont acceptées.
   (menu Démarrer). Corrigé : cap faux dans Debug, tirette, compteur de tags, page Contrôle qui perdait son style.
 - **Cache** : `Base/Web/assets.go` ajoute l'empreinte du contenu, plus de `?v=` à la main.
 - **Thèmes** : comportement et aspect séparés (`docu/THEMES.md`).
-- **Windows XP** (branche `theme-xp`, au-dessus de `interface-accessible`) : thème complet, dans les menus. 41 icônes
-  dessinées (`tools/winxp_icons.py`), bureau avec fond d'écran, menu Démarrer à deux colonnes, IE 6, lecteur, Windows
-  Update, démineur, chien « Boulon ». Vraie photo de fond : hors git, à copier sur la base (`docu/THEMES.md`).
-- Tests : `test/interface.test.mjs` (76, Chromium), `assets_test.go`, `stop_test.go`.
+- **Windows XP** (branche `theme-xp`, au-dessus de `interface-accessible`) : thème complet, dans les menus. 45 icônes
+  dessinées (`tools/winxp_icons.py`), sons propres à XP, bureau avec fond d'écran, menu Démarrer à deux colonnes, IE 6, lecteur, Windows
+  Update, démineur, chien « Boulon ». Icônes, sons et fond d'origine : hors git
+  (`tools/xp_originaux.py`), à copier sur la base (`docu/THEMES.md`).
+- Tests : `test/interface.test.mjs` (77, Chromium), `assets_test.go`, `stop_test.go`.
 
 ## Essais robot prévus (dans l'ordre)
 1. Check-list : accueil et Debug ; débrancher un ESP / la tirette / la caméra zénithale -> l'item passe au rouge.

@@ -242,12 +242,23 @@ test('Windows XP : menu à deux colonnes au clavier, thème changé sans recharg
     assert.equal(await o.js(volumes), 0, 'icône XP restée dans Windows 95');
     assert.equal(await o.js('document.querySelectorAll(".w95-menu").length + "/" + document.querySelectorAll(".xp-colonnes").length'), '1/0');
 }));
+test('sons : ceux de XP ne sont pas ceux de Windows 95', opt, () => avec('', { avant: `window.__notes=[];const P=window.AudioContext.prototype.createOscillator;
+ window.AudioContext.prototype.createOscillator=function(){const o=P.call(this),f=o.frequency.setValueAtTime.bind(o.frequency);o.frequency.setValueAtTime=(v,t)=>{window.__notes.push(Math.round(v));return f(v,t)};return o};` }, async (o) => {
+    const jouer = async (nom) => { await o.js(`window.__notes.length=0;w95Sound('${nom}')`); await attendre(120); return o.js('window.__notes.join()'); };
+    for (const nom of ['ding', 'erreur', 'attention', 'demarrage', 'arret']) {
+        await o.js('setTheme("win95")');
+        const w95 = await jouer(nom);
+        await o.js('setTheme("winxp")');
+        const xp = await jouer(nom);
+        assert.ok(w95 && xp && w95 !== xp, `${nom} : ${w95} / ${xp}`);
+    }
+}));
 test('icônes XP : chaque nom utilisé a son dessin', opt, async () => {
     const { readdirSync, readFileSync } = await import('node:fs');
     const web = new URL('../Base/Web/', import.meta.url);
     const xp = new Set(readdirSync(new URL('static/icons/xp/', web)).map(f => f.replace('.svg', '')));
     const pixel = [...readFileSync(new URL('static/icons/win95.svg', web), 'utf8').matchAll(/id="w95-([a-z]+)"/g)].map(m => m[1]);
-    const pages = readdirSync(new URL('templates/', web)).flatMap(f => [...readFileSync(new URL('templates/' + f, web), 'utf8').matchAll(/data-ico="([a-z]+)"/g)].map(m => m[1]));
+    const pages = readdirSync(new URL('templates/', web)).flatMap(f => [...readFileSync(new URL('templates/' + f, web), 'utf8').matchAll(/data-ico(?:-xp)?="([a-z]+)"/g)].map(m => m[1]));
     assert.deepEqual([...pixel, ...pages].filter(n => !xp.has(n)), []);
 });
 for (const p of ['', 'blockly']) {

@@ -84,19 +84,66 @@
         o.stop(t + dur + 0.05);
     }
 
-    const SOUNDS = {
-        ding: () => { note('sine', 1318, 0, 0.6, 0.25); note('sine', 1976, 0, 0.4, 0.08); },
-        chord: () => [523, 659, 784, 1046].forEach(f => note('triangle', f, 0, 1.0, 0.12)),
-        tada: () => [523, 659, 784, 1046].forEach((f, i) => note('square', f, i * 0.09, i === 3 ? 0.7 : 0.12, 0.06)),
-        boing: () => { note('sine', [180, 720], 0, 0.15, 0.3); note('sine', [720, 140], 0.15, 0.35, 0.3); },
-        error: () => { note('square', 220, 0, 0.12, 0.08); note('square', 165, 0.14, 0.3, 0.08); },
-        pouet: () => { note('sawtooth', [330, 110], 0, 0.45, 0.08); },
-    };
-    const FUNNY = ['ding', 'chord', 'tada', 'boing', 'pouet'];
+    // Cloche douce (sons de XP) : fondamentale + harmoniques, attaque rapide, longue résonance
+    const cloche = (f, at, dur, vol) => { note('sine', f, at, dur, vol); note('sine', f * 2, at, dur * 0.6, vol * 0.35); note('triangle', f * 3, at, dur * 0.3, vol * 0.12); };
 
-    function play(name) {
+    // Un jeu de sons par Windows, mêmes noms. Mélodies maison ; pour XP, l'original est joué à la place
+    // s'il est installé sur la base (/xp/son/<nom>, tools/xp_originaux.py)
+    const JEUX = {
+        synthese95: {
+            ding: () => { note('sine', 1318, 0, 0.6, 0.25); note('sine', 1976, 0, 0.4, 0.08); },
+            erreur: () => [523, 659, 784, 1046].forEach(f => note('triangle', f, 0, 1.0, 0.12)),
+            attention: () => { note('sine', 1318, 0, 0.6, 0.25); note('sine', 1976, 0, 0.4, 0.08); },
+            bulle: () => note('sine', 1318, 0, 0.5, 0.2),
+            tada: () => [523, 659, 784, 1046].forEach((f, i) => note('square', f, i * 0.09, i === 3 ? 0.7 : 0.12, 0.06)),
+            demarrage: () => [262, 392, 523, 659, 784, 1046].forEach((f, i) => note('triangle', f, i * 0.18, 1.8, 0.1)),
+            arret: () => [784, 659, 523, 392].forEach((f, i) => note('triangle', f, i * 0.16, 1, 0.1)),
+            session: () => [659, 523].forEach((f, i) => note('triangle', f, i * 0.16, 0.8, 0.1)),
+            boing: () => { note('sine', [180, 720], 0, 0.15, 0.3); note('sine', [720, 140], 0.15, 0.35, 0.3); },
+            pouet: () => { note('sawtooth', [330, 110], 0, 0.45, 0.08); },
+        },
+        xp: {
+            ding: () => cloche(880, 0, 0.9, 0.2),
+            erreur: () => { cloche(330, 0, 0.7, 0.22); cloche(247, 0.13, 0.9, 0.22); },
+            attention: () => { cloche(587, 0, 0.7, 0.18); cloche(740, 0.1, 0.9, 0.18); },
+            bulle: () => note('sine', [900, 1500], 0, 0.09, 0.2),
+            notif: () => { cloche(988, 0, 0.5, 0.15); cloche(1319, 0.12, 0.9, 0.15); },
+            tada: () => [392, 494, 587, 784].forEach((f, i) => cloche(f, i * 0.07, 1.3, 0.13)),
+            demarrage: () => [[311, 0], [466, 0.22], [622, 0.5], [784, 0.85], [932, 1.25]].forEach(([f, t]) => cloche(f, t, 2.4, 0.12)),
+            arret: () => [[932, 0], [622, 0.25], [466, 0.5], [311, 0.8]].forEach(([f, t]) => cloche(f, t, 1.8, 0.12)),
+            session: () => [[784, 0], [523, 0.25]].forEach(([f, t]) => cloche(f, t, 1.4, 0.13)),
+            ouaf: () => [0, 0.22].forEach(t => { note('sawtooth', [420, 150], t, 0.11, 0.12); note('square', [210, 90], t, 0.09, 0.07); }),
+        },
+    };
+    const DROLES = { trombone: ['ding', 'erreur', 'tada', 'boing', 'pouet'], chien: ['ouaf', 'ouaf', 'notif', 'tada'] };
+
+    // Originaux de XP, chargés à la première demande ; null = pas installé, son maison
+    const originaux = {};
+    async function original(nom) {
+        if (originaux[nom] === undefined) {
+            originaux[nom] = null;
+            const r = await fetch('/xp/son/' + nom);
+            if (r.ok && audio()) originaux[nom] = await ctx.decodeAudioData(await r.arrayBuffer());
+        }
+        return originaux[nom];
+    }
+
+    let enCours = null;   // un seul original à la fois : trois erreurs de suite ne se superposent pas
+    async function play(nom) {
         if (document.documentElement.hasAttribute('data-confort')) return;
-        try { SOUNDS[name](); } catch (e) { /* audio indisponible */ }
+        const jeu = habillage().sons;
+        try {
+            const son = jeu === 'xp' && nom !== 'ouaf' ? await original(nom) : null;
+            if (!son) { (JEUX[jeu][nom] || JEUX[jeu].ding)(); return; }
+            if (enCours) enCours.stop();
+            const src = ctx.createBufferSource(), g = ctx.createGain();
+            src.buffer = son;
+            g.gain.value = 0.5;
+            src.connect(g).connect(ctx.destination);
+            enCours = src;
+            src.onended = () => { if (enCours === src) enCours = null; };
+            src.start();
+        } catch (e) { /* audio indisponible */ }
     }
 
     // --- Personnage ---
@@ -179,10 +226,10 @@
         document.body.appendChild(root);
         bubble = root.querySelector('.clippy-bubble');
         textEl = root.querySelector('.clippy-text');
-        root.querySelector('.clippy-body').onclick = () => say(randomJoke(), 'boing');
+        root.querySelector('.clippy-body').onclick = () => say(randomJoke(), habillage().assistant === 'chien' ? 'ouaf' : 'boing');
         root.querySelector('.clippy-more').onclick = () => say(randomJoke());
         root.querySelector('.clippy-shut').onclick = () => {
-            say("Très bien. Je boude.", 'error');
+            say("Très bien. Je boude.", 'session');
             try { sessionStorage.setItem(MUTE_KEY, '1'); } catch (e) { /* stockage bloqué */ }
             setTimeout(sync, 1800);
         };
@@ -203,7 +250,8 @@
         root.classList.remove('is-wiggle');
         void root.offsetWidth; // relance l'animation
         root.classList.add('is-wiggle');
-        play(sound || FUNNY[Math.floor(Math.random() * FUNNY.length)]);
+        const droles = DROLES[habillage().assistant];
+        play(sound || droles[Math.floor(Math.random() * droles.length)]);
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => bubble.classList.remove('is-open'), BUBBLE_MS);
     }
@@ -255,7 +303,7 @@
 
     function hookTux() {
         document.addEventListener('stk:tux', () => {
-            if (active() && root) setTimeout(() => say(TUX_TAUNTS[Math.floor(Math.random() * TUX_TAUNTS.length)], 'chord'), 1200);
+            if (active() && root) setTimeout(() => say(TUX_TAUNTS[Math.floor(Math.random() * TUX_TAUNTS.length)], 'attention'), 1200);
         });
     }
 

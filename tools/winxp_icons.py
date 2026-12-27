@@ -76,6 +76,10 @@ ICONES = {
     "house": '<path fill="{blanc}" stroke="#7a6a50" d="M7 15v13h18V15l-9-8z"/><path fill="{rouge}" stroke="#7c0f05" stroke-linejoin="round" d="M16 3.500L2.500 16l2 2L16 7.500 27.500 18l2-2z"/><path fill="{bois}" stroke="#7a4e18" d="M13 19h6v9h-6z"/>',
     "star": '<path fill="{jaune}" stroke="#b07a00" stroke-linejoin="round" d="M16 3l4 8.700 9.500 1.100-7 6.500 1.900 9.400L16 24l-8.400 4.700 1.900-9.400-7-6.500 9.500-1.100z"/>',
     "print": '<path fill="{blanc}" stroke="#6b7a90" d="M9 3.500h12l3 3V14H9z"/><path fill="{gris}" stroke="#4d586b" d="M3.500 13h25a1.500 1.500 0 0 1 1.500 1.500V24H2v-9.500A1.500 1.500 0 0 1 3.500 13z"/><path fill="{blanc}" stroke="#6b7a90" d="M7.500 20h17v8.500h-17z"/><path stroke="#8fb0e8" d="M10 23h12M10 25.700h12"/><circle cx="26" cy="16.500" r="1.100" fill="#2fb52a"/>',
+    "lecteur": '<circle cx="16" cy="16" r="13" fill="{orange}"/><path fill="{vert}" d="M16 16V3a13 13 0 0 1 13 13z"/><path fill="{nuit}" d="M16 16h13a13 13 0 0 1-13 13z"/><circle cx="16" cy="16" r="9" fill="{acier}" stroke="#5d6b80"/><path fill="#1557d0" d="M13 10.5l9 5.5-9 5.5z"/>',
+    "iestop": '<path fill="{blanc}" stroke="#6b7a90" d="M6 3h14l6 6v20H6z"/><path fill="{ciel}" stroke="#6b7a90" d="M20 3v6h6z"/><path stroke="#cf2a10" stroke-width="3" stroke-linecap="round" d="M12 14.5l8 8M20 14.5l-8 8"/>',
+    "session": '<rect x="4" y="4" width="24" height="24" rx="5" fill="{orange}" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.6"/><path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M15 15l8 8M19.500 19.500l-2.500 2.500"/>',
+    "confort": '<circle cx="16" cy="16" r="12.5" fill="{obleu}" stroke="#0a2a86"/><circle cx="16" cy="8.700" r="2.200" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="M9 13c4 1.200 10 1.200 14 0M16 14v5M16 19l-3.500 6.500M16 19l3.500 6.500"/>',
     "document": '<path fill="{blanc}" stroke="#6b7a90" d="M6 3h14l6 6v20H6z"/><path fill="{ciel}" stroke="#6b7a90" d="M20 3v6h6z"/><path stroke="#8fb0e8" d="M9.500 13h13M9.500 16.500h13M9.500 20h13M9.500 23.500h9"/>',
 }
 

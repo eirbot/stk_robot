@@ -16,7 +16,12 @@
 - **Windows XP** : l'accueil est un bureau (fenêtres et icônes sur le fond d'écran, en-tête et menus masqués),
   assistant « Boulon » le chien au lieu de Clippy.
 
-## Fond d'écran
-La photo d'origine appartient à Microsoft et ce dépôt est **public** : elle n'est pas suivie par git.
-La copier sur chaque machine qui sert l'interface (PC, base) dans `Base/Web/static/img/xp/bliss.jpg`.
-Sans elle, `colline.svg` (dessin maison) s'affiche à la place.
+- **Sons** (`clippy.js`, `w95Sound(nom)`) : un jeu par Windows (`JEUX`), mêmes noms.
+
+## Originaux de Windows XP (icônes, sons, fond d'écran)
+Ils appartiennent à Microsoft et ce dépôt est **public** : jamais suivis par git.
+- `uv run python tools/xp_originaux.py` les télécharge dans `Base/Web/xp_originaux/` (ignoré, ~2,6 Mo).
+- La base n'a pas internet : les copier depuis un PC,
+  `rsync -r Base/Web/xp_originaux/ base:Documents/stk_robot/Base/Web/xp_originaux/`.
+- `Base/Web/xporiginaux.go` sert l'original s'il est là (`/xp/icone/<nom>`, `/xp/son/<nom>`, `/xp/fond`), sinon le dessin
+  de `tools/winxp_icons.py`, la colline dessinée, ou les sons maison.

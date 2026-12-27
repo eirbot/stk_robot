@@ -133,7 +133,7 @@
     // --- Boîtes de dialogue (MessageBox) ---
     // icône : error | warning | info | question ; boutons : libellés, Entrée = défaut, Échap = annuler.
     // Renvoie une Promise résolue avec l'indice du bouton (ou cancelIndex si fermée).
-    const BOX_SOUND = { error: 'chord', warning: 'ding', info: 'ding', question: 'ding' };
+    const BOX_SOUND = { error: 'erreur', warning: 'attention', info: 'ding', question: 'attention' };
     let boxCount = 0, boxId = 0;
 
     function appTitle() {
@@ -245,7 +245,7 @@
         bar.setAttribute('aria-label', 'Barre des tâches');
         bar.innerHTML = `
 <button type="button" class="w95-start" aria-haspopup="menu" aria-expanded="false">
-  <span class="w95-flag si-95" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img class="xp-drapeau si-xp" src="/static/icons/xp/demarrer.svg" alt=""><b>Démarrer</b>
+  <span class="w95-flag si-95" aria-hidden="true"><i></i><i></i><i></i><i></i></span><img class="xp-drapeau si-xp" src="/xp/icone/demarrer" alt=""><b>Démarrer</b>
 </button>
 <div class="w95-tasks"></div>
 <div class="w95-tray"><span class="w95-clock"></span></div>`;
@@ -291,7 +291,7 @@
       ${Object.entries(window.EIRBOT_THEMES || {}).map(([k, v]) => `<button type="button" role="menuitemradio" tabindex="-1" data-theme="${k}" aria-checked="${k === getTheme()}"${k === getTheme() ? ' class="is-current"' : ''}>${escape(v)}</button>`).join('')}
     </div>
   </div>`;
-        const confortItem = `<button type="button" role="menuitemcheckbox" tabindex="-1" data-action="confort" aria-checked="false">${ico(habillage().icones === 'xp' ? 'search' : 'gear')}<span>Mode confort</span><i class="w95-check" aria-hidden="true">✓</i></button>`;
+        const confortItem = `<button type="button" role="menuitemcheckbox" tabindex="-1" data-action="confort" aria-checked="false">${ico(habillage().icones === 'xp' ? 'confort' : 'gear')}<span>Mode confort</span><i class="w95-check" aria-hidden="true">✓</i></button>`;
         const page = (href) => PAGES.find(p => p.href === href);
         const arreter = (texte) => `<button type="button" role="menuitem" tabindex="-1" data-action="shutdown">${ico('power')}<span>${texte}</span></button>`;
         if (habillage().demarrer === 'colonnes') {
@@ -302,7 +302,7 @@
     ${lien(page('/regles'), 'Règlement 2027')}
     ${lien(page('/blockly'), 'Créer une stratégie')}
     <hr role="separator">
-    ${lien(page('/controle'))}${lien(page('/map'))}${lien(page('/media'))}${lien(page('/led_studio'))}${lien(page('/replay'))}${lien(page('/demineur'))}
+    ${lien(page('/controle'))}${lien(page('/map'))}${lien({ ...page('/media'), icon: 'lecteur' })}${lien(page('/led_studio'))}${lien(page('/replay'))}${lien(page('/demineur'))}
   </div>
   <div class="xp-droite" role="none">
     ${lien({ href: '/', icon: 'home', label: 'Bureau' })}
@@ -314,7 +314,7 @@
   </div>
 </div>
 <div class="xp-pied" role="none">
-  <button type="button" role="menuitem" tabindex="-1" data-action="session">${ico('refresh')}<span>Fermer la session</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-action="session">${ico('session')}<span>Fermer la session</span></button>
   ${arreter("Arrêter l'ordinateur")}
 </div>`;
         } else {
@@ -349,7 +349,7 @@
             if (window.setTheme) window.setTheme(b.dataset.theme);
         }));
         const session = menu.querySelector('[data-action="session"]');
-        if (session) session.addEventListener('click', () => { toggleMenu(false); setTheme('stk'); });
+        if (session) session.addEventListener('click', () => { toggleMenu(false); w95Sound('session'); setTheme('stk'); });
         menu.querySelector('[data-action="shutdown"]').addEventListener('click', () => {
             toggleMenu(false);
             shutdown();
@@ -367,6 +367,7 @@
 
     // « Il est maintenant possible d'éteindre votre ordinateur » -> retour au thème par défaut
     function shutdown() {
+        if (window.w95Sound) window.w95Sound('arret');
         const screen = document.createElement('div');
         screen.className = 'w95-shutdown';
         screen.innerHTML = `<p>${habillage().arret}</p>`;
@@ -543,7 +544,7 @@
         document.body.appendChild(b);
         balloonEl = b;
         setTimeout(() => { if (b.isConnected) b.remove(); }, 15000);
-        if (window.w95Sound) window.w95Sound('ding');
+        if (window.w95Sound) window.w95Sound(urgent ? 'erreur' : 'bulle');
     }
 
     // --- Mises à jour disponibles (winupdate.go) : icône dans la zone de notification ---
