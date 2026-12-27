@@ -241,6 +241,23 @@ for (const theme of ['win95', 'winxp']) {
         assert.ok((await o.js(boite('fen-match')))[2] < 900);
     }));
 }
+test('bureau : un clic choisit l\'icône, un double-clic ouvre, au doigt un appui suffit', opt, async () => {
+    const icone = '.tile[href="/demineur"]';
+    await avec('', { theme: 'winxp' }, async (o) => {
+        const [x, y] = await o.centre(icone + ' .tile-icon');
+        await o.cliquer(x, y);
+        await attendre(200);
+        assert.equal(await o.js('location.pathname + document.querySelectorAll(".est-choisie").length'), '/1');
+        for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await o.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount });
+        assert.ok(await o.jusqua('location.pathname === "/demineur"'));
+    });
+    await avec('', { theme: 'winxp', largeur: 1100, hauteur: 800, tactile: true }, async (o) => {
+        const [x, y] = await o.centre(icone + ' .tile-icon');
+        await o.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await o.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        assert.ok(await o.jusqua('location.pathname === "/demineur"'));
+    });
+});
 test('bureau : un match qui démarre rouvre le chrono et les commandes', opt, () => avec('', {}, async (o) => {
     await o.js('document.querySelectorAll("[data-b=fermer]").forEach(b=>b.closest(".fenetre")&&b.click())');
     assert.equal(await o.js('document.querySelectorAll(".w95-task").length'), 0);

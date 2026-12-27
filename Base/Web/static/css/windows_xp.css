@@ -21,6 +21,7 @@ html[data-theme="winxp"][data-shell] {
     --win-sunken-shadow: none;
     --win-sunken-thin: #d0ccb9;
     --win-taskbar-h: 34px;
+    --win-raccourci: url('/xp/icone/raccourci');
     --win-titre-h: 30px;
     --win-ico-bureau: 48px;
     --win-fond: url('/xp/fond') center 40% / cover;
@@ -421,12 +422,14 @@ html[data-theme="winxp"][data-shell] .win-boutons button:hover { filter: brightn
 html[data-theme="winxp"][data-shell] body.w95-app .home .fenetre.fenetre.fenetre.fenetre:not(#x) { padding: 0 0 12px !important; border: 3px solid #7a9be6 !important; border-top: 0 !important; border-radius: 8px 8px 0 0 !important; box-shadow: 4px 5px 14px rgba(0, 0, 0, .4) !important; }
 html[data-theme="winxp"][data-shell] body.w95-app .home .fenetre.fenetre.fenetre.fenetre.est-active:not(#x) { border-color: #0831d9 !important; }
 html[data-theme="winxp"][data-shell] .win-titre { margin: 0; padding: 0 3px 0 7px; font: 700 14px 'Trebuchet MS', var(--font); text-shadow: 1px 1px 1px rgba(0, 0, 40, .75); }
-html[data-theme="winxp"][data-shell] .nav-grid .tile-label { padding: 2px 7px; border: 0; border-radius: 3px; background: rgba(8, 40, 110, .72); font-size: 13px; }
-html[data-theme="winxp"][data-shell] .nav-grid .tile:is(:hover, :focus-visible) .tile-label { background: #316ac5; box-shadow: 0 0 0 1px #fff; }
-html[data-theme="winxp"][data-shell] .nav-grid .tile:is(:hover, :focus-visible) .w95-ico { filter: brightness(.8) saturate(1.4) drop-shadow(0 0 3px #316ac5); }
 html[data-theme="winxp"][data-shell] .w95-task:not(.is-active) { background: linear-gradient(#5e9bf7, #3c81f3 20%, #3a7cef 80%, #2a62d0); box-shadow: inset 1px 1px rgba(255, 255, 255, .3), inset -1px -1px rgba(0, 0, 0, .2); }
 html[data-theme="winxp"][data-shell] .win-bureau { height: 26px; border-radius: 3px; }
 html[data-theme="winxp"][data-shell] .win-bureau .w95-ico { width: 20px; height: 20px; }
 html[data-theme="winxp"][data-shell] .win-bureau:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .18); }
 @media (min-width: 901px) and (min-height: 501px) { html[data-theme="winxp"][data-shell] .nav-grid { grid-template-rows: repeat(auto-fill, 90px); grid-auto-columns: 104px; } }
 @media (pointer: coarse) { html[data-theme="winxp"][data-shell] { --win-titre-h: 40px; } html[data-theme="winxp"][data-shell] .win-boutons button { background-size: 28px 28px; } }
+
+/* Icônes du bureau comme dans XP : nom blanc à ombre portée, sans fond ; rien au survol */
+html[data-theme="winxp"][data-shell] .nav-grid .tile-label { padding: 1px 3px; border: 1px dotted transparent; background: none; color: #fff; font-size: 13px; line-height: 1.2; text-shadow: 1px 1px 2px #000, 0 0 2px rgba(0, 0, 0, .55); }
+html[data-theme="winxp"][data-shell] .nav-grid .tile:is(.est-choisie, :focus-visible) .tile-label { border-color: transparent; background: #316ac5; text-shadow: none; }
+html[data-theme="winxp"][data-shell] .nav-grid .tile:focus-visible .tile-label { border-color: #ffd98a; }

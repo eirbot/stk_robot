@@ -98,7 +98,7 @@ window.Bureau = (function () {
         if (zone.dataset.cle === cle) return;
         zone.dataset.cle = cle;
         const avecFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fen : null;
-        zone.innerHTML = ouvertes.map(f => `<button type="button" class="w95-task${f.classList.contains('est-active') ? ' is-active' : ''}" data-fen="${f.id}" aria-pressed="${visible(f)}" title="${f.dataset.fenetre}">${iconeWindows(f.dataset.icone)}<span>${f.dataset.fenetre}</span></button>`).join('');
+        zone.innerHTML = ouvertes.map(f => `<button type="button" class="w95-task${f.classList.contains('est-active') ? ' is-active' : ''}" data-fen="${f.id}" aria-pressed="${visible(f)}" title="${f.dataset.fenetre}">${iconeWindows(f.dataset.icone, 'w95-ico', f.dataset.iconeXp)}<span>${f.dataset.fenetre}</span></button>`).join('');
         if (avecFocus) { const b = zone.querySelector(`[data-fen="${avecFocus}"]`); if (b) b.focus(); }
     }
 
@@ -167,6 +167,21 @@ window.Bureau = (function () {
         });
     }
 
+    // --- Icônes : comme sous Windows, un clic choisit, un double-clic ouvre ---
+    // Au doigt et au clavier (Entrée), une seule action suffit. Rien ne change au survol.
+    function choisir(tuile) {
+        home.querySelectorAll('.tile.est-choisie').forEach(t => { if (t !== tuile) t.classList.remove('est-choisie'); });
+        if (tuile) tuile.classList.add('est-choisie');
+    }
+
+    let pointeur = 'mouse';
+    function clicIcone(e) {
+        const tuile = e.target.closest('.tile');
+        if (!tuile || !actif || e.detail === 0 || pointeur !== 'mouse' || e.ctrlKey || e.metaKey) return;
+        choisir(tuile);
+        if (e.detail < 2) { e.preventDefault(); e.stopPropagation(); }   // 2e clic : lien ou bouton suivi normalement
+    }
+
     // --- Clic droit sur le bureau ---
     function menuContextuel(e) {
         if (!actif || e.target.closest('.fenetre, a, button, .w95-taskbar')) return;
@@ -206,7 +221,7 @@ window.Bureau = (function () {
             t.tabIndex = 0;
             t.setAttribute('role', 'group');
             t.setAttribute('aria-label', `Barre de titre ${f.dataset.fenetre} : flèches pour déplacer, Maj et flèches pour redimensionner`);
-            t.innerHTML = `${iconeWindows(f.dataset.icone, 'w95-ico win-titre-ico')}<span>${f.dataset.fenetre}</span>${boutonsFenetre(f.dataset.fenetre)}`;
+            t.innerHTML = `${iconeWindows(f.dataset.icone, 'w95-ico win-titre-ico', f.dataset.iconeXp)}<span>${f.dataset.fenetre}</span>${boutonsFenetre(f.dataset.fenetre)}`;
             f.prepend(t);
             t.querySelector('[data-b="min"]').addEventListener('click', () => cacher(f, 'reduite'));
             t.querySelector('[data-b="max"]').addEventListener('click', () => agrandir(f));
@@ -219,6 +234,15 @@ window.Bureau = (function () {
             glisser(f, t);
         });
         home.querySelectorAll('[data-ouvre]').forEach(b => b.addEventListener('click', () => ouvrir(document.getElementById(b.dataset.ouvre), true)));
+        const grille = home.querySelector('.nav-grid');
+        grille.addEventListener('click', clicIcone, true);
+        grille.addEventListener('dragstart', (e) => e.preventDefault());
+        document.addEventListener('pointerdown', (e) => {
+            pointeur = e.pointerType;
+            if (actif && !e.target.closest('.tile')) choisir(null);
+        });
+        // Icône choisie : teintée de la couleur de sélection (windows.css, --win-selection)
+        document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="win-selection" color-interpolation-filters="sRGB"><feFlood result="c"/><feComposite in="c" in2="SourceGraphic" operator="in"/><feComponentTransfer result="t"><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge></filter></svg>');
         document.addEventListener('contextmenu', menuContextuel);
         document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target)) fermerMenu(); });
         window.addEventListener('resize', placer);
